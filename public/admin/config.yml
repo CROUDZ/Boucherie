@@ -1,6 +1,10 @@
 backend:
-  name: git-gateway
+  name: test-repo
+  # name: git-gateway  # Décommentez pour production
   branch: main # Ou 'master' selon votre branche principale
+
+# Configuration pour le développement local
+# local_backend: true  # Pour utiliser avec netlify-cms-proxy-server
   
 # Configuration de l'authentification
 site_url: https://votre-site.netlify.app # Remplacez par votre URL
