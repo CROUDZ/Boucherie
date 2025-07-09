@@ -1,2 +1,5 @@
+# Redirections pour l'admin CMS
 /admin/*  /admin/index.html  200
-/*        /index.html       200
+
+# SPA fallback pour Next.js (géré par le plugin, mais bon d'avoir en backup)
+/*        /index.html       200!

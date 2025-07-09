@@ -7,7 +7,6 @@
     "format": "prettier --write .",
     "clean": "rm -rf dist .next node_modules",
     "build": "next build",
-    "build:netlify": "npm run clean && npm install && next build",
     "build:analyze": "ANALYZE=true next build",
     "start": "next start",
     "lint": "next lint",
