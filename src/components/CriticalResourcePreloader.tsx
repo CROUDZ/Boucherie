@@ -17,6 +17,8 @@ export function CriticalResourcePreloader() {
       {/* Prefetch des pages importantes */}
       <link rel="prefetch" href="/api/content/home.json" />
       <link rel="prefetch" href="/api/content/products.json" />
+      <link rel="prefetch" href="/content/home.json" />
+      <link rel="prefetch" href="/content/products.json" />
       
       {/* Preconnect pour les domaines externes critiques */}
       <link rel="preconnect" href="https://fonts.googleapis.com" />

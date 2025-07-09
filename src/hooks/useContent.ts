@@ -38,20 +38,33 @@ export function useContent<T = ContentData>(contentFile: string): {
         return;
       }
       
-      const response = await fetch(`/api/content/${contentFile}`, {
+      // Pour static export, charger directement depuis /api/content/
+      let response = await fetch(`/api/content/${contentFile}`, {
         headers: {
           'Cache-Control': 'public, max-age=300', // 5 minutes
         },
       });
       
+      // Si ça ne marche pas, essayer le fallback
       if (!response.ok) {
-        throw new Error(`Failed to load content: ${response.status}`);
+        console.warn(`Failed to load from /api/content/${contentFile}, trying fallback...`);
+        
+        // Essayer de charger directement depuis le répertoire content copié dans public
+        response = await fetch(`/content/${contentFile}`, {
+          headers: {
+            'Cache-Control': 'public, max-age=300',
+          },
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Failed to load content: ${contentFile} (${response.status})`);
+        }
       }
       
-      const data = await response.json();
+      const data = await response.json() as T;
       
       // Mettre en cache
-      contentCache.set(contentFile, data);
+      contentCache.set(contentFile, data as ContentData);
       cacheTimestamps.set(contentFile, Date.now());
       
       setContent(data);

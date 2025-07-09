@@ -3,12 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "npm run copy-content && next dev",
     "format": "prettier --write .",
-    "clean": "rm -rf dist .next node_modules",
-    "build": "next build",
+    "clean": "rm -rf dist .next out node_modules",
+    "build": "npm run copy-content && next build",
     "build:analyze": "ANALYZE=true next build",
-    "start": "next start",
+    "start": "npm run start:static",
+    "start:static": "npx serve@latest out -p 3000",
+    "copy-content": "mkdir -p public/api/content public/content && cp content/*.json public/api/content/ && cp content/*.json public/content/",
     "lint": "next lint",
     "optimize": "npm run clean && npm install && npm run build",
     "speed-test": "npm run build && npx lighthouse http://localhost:3000 --view"

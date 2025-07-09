@@ -3,6 +3,7 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   output: 'export',
   trailingSlash: true,
+  distDir: 'out',
   images: {
     unoptimized: true,
     formats: ['image/webp', 'image/avif'],
@@ -21,6 +22,10 @@ const nextConfig: NextConfig = {
     'framer-motion': {
       transform: 'framer-motion/dist/{{member}}',
     },
+  },
+  // Copy content files to public during build
+  async generateBuildId() {
+    return 'static-export';
   },
 };
 
