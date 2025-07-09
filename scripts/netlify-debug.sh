@@ -1,6 +1,16 @@
 #!/bin/bash
 
-# Script de débogage et déploiement Netlify
+# Script de débogage et decho "🚀 Configuration prête pour Netlify !"
+echo ""
+echo "📋 Instructions de déploiement :"
+echo "1. Connectez votre repo GitHub à Netlify"
+echo "2. Dans Site Settings > Build & deploy > Build settings :"
+echo "   - Build command: npm run build"
+echo "   - Publish directory: out"
+echo "   - Node version: 18"
+echo "3. Redéployez !"
+echo ""
+echo "✅ RÉSOLU: Export statique Next.js - Fonctionne avec tous les hébergeurs !"Netlify
 echo "🔍 Vérification de la configuration Netlify..."
 
 # Vérifier que tous les fichiers nécessaires existent
