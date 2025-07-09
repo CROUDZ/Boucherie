@@ -1,49 +1,45 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import '../styles/globals.css';
+import { siteConfig, businessInfo } from '@/lib/seo-config';
+import CriticalResourcePreloader from '@/components/CriticalResourcePreloader';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  themeColor: '#722F37',
+};
 
 export const metadata: Metadata = {
   title: {
-    default: 'Boucherie Artisanale - Tradition et Qualité Halal à Paris',
+    default: siteConfig.title,
     template: '%s | Boucherie Artisanale Paris'
   },
-  description: 'Boucherie artisanale halal à Paris depuis 1985. Viandes fraîches d\'exception, volailles fermières, charcuteries maison. Élevage local, traçabilité garantie. Livraison gratuite dès 50€.',
-  keywords: [
-    'boucherie halal paris',
-    'viande fraîche halal',
-    'boucherie artisanale',
-    'volaille fermière',
-    'charcuterie maison',
-    'côte de bœuf',
-    'agneau de lait',
-    'élevage local',
-    'certification halal',
-    'livraison viande paris',
-    'boucher traditionnel',
-    'qualité supérieure'
-  ],
-  authors: [{ name: 'Boucherie Artisanale', url: 'https://boucherie-artisanale.fr' }],
-  creator: 'Boucherie Artisanale',
-  publisher: 'Boucherie Artisanale',
+  description: siteConfig.description,
+  keywords: siteConfig.keywords,
+  authors: [{ name: siteConfig.author.name, url: siteConfig.author.url }],
+  creator: siteConfig.author.name,
+  publisher: siteConfig.author.name,
   formatDetection: {
     email: false,
     address: false,
     telephone: false,
   },
-  metadataBase: new URL('https://boucherie-artisanale.fr'),
+  metadataBase: new URL(siteConfig.url),
   alternates: {
-    canonical: 'https://boucherie-artisanale.fr',
+    canonical: siteConfig.url,
   },
   openGraph: {
-    title: 'Boucherie Artisanale - Viandes Halal d\'Exception à Paris',
-    description: 'Depuis 1985, découvrez notre savoir-faire artisanal : viandes fraîches halal, volailles fermières, charcuteries maison. Qualité supérieure garantie.',
-    url: 'https://boucherie-artisanale.fr',
-    siteName: 'Boucherie Artisanale Paris',
+    title: siteConfig.title,
+    description: siteConfig.description,
+    url: siteConfig.url,
+    siteName: siteConfig.name,
     images: [
       {
-        url: '/og-image.jpg',
+        url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: 'Boucherie Artisanale - Viandes halal de qualité supérieure à Paris',
+        alt: `${siteConfig.name} - Viandes halal de qualité supérieure à Paris`,
       },
     ],
     locale: 'fr_FR',
@@ -51,9 +47,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Boucherie Artisanale - Viandes Halal d\'Exception',
-    description: 'Depuis 1985, découvrez notre savoir-faire artisanal : viandes fraîches halal de qualité supérieure.',
-    images: ['/og-image.jpg'],
+    title: siteConfig.title,
+    description: siteConfig.description,
+    images: [siteConfig.ogImage],
     creator: '@boucherie_artisanale',
   },
   robots: {
@@ -81,16 +77,17 @@ export default function RootLayout({
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
-    '@id': 'https://boucherie-artisanale.fr/#business',
-    name: 'Boucherie Artisanale',
-    description: 'Boucherie artisanale halal à Paris depuis 1985. Spécialiste des viandes fraîches d\'exception, volailles fermières et charcuteries maison.',
-    url: 'https://boucherie-artisanale.fr',
-    telephone: '+33123456789',
-    email: 'contact@boucherie-artisanale.fr',
-    foundingDate: '1985',
-    hasMap: 'https://maps.google.com/?q=48.8566,2.3522',
-    logo: 'https://boucherie-artisanale.fr/logo.png',
-    image: 'https://boucherie-artisanale.fr/og-image.jpg',
+    '@id': `${siteConfig.url}/#business`,
+    name: businessInfo.name,
+    legalName: businessInfo.legalName,
+    description: siteConfig.description,
+    url: siteConfig.url,
+    telephone: businessInfo.telephone,
+    email: businessInfo.email,
+    foundingDate: businessInfo.foundingDate,
+    hasMap: `https://maps.google.com/?q=${businessInfo.geo.latitude},${businessInfo.geo.longitude}`,
+    logo: `${siteConfig.url}/logo.png`,
+    image: siteConfig.ogImage,
     slogan: 'Tradition et qualité halal depuis 1985',
     currenciesAccepted: 'EUR',
     paymentAccepted: ['Cash', 'Credit Card', 'Debit Card'],
@@ -98,16 +95,16 @@ export default function RootLayout({
     servesCuisine: 'French',
     address: {
       '@type': 'PostalAddress',
-      streetAddress: '123 Rue de la Boucherie',
-      addressLocality: 'Paris',
-      postalCode: '75001',
-      addressRegion: 'Île-de-France',
-      addressCountry: 'FR',
+      streetAddress: businessInfo.address.streetAddress,
+      addressLocality: businessInfo.address.addressLocality,
+      postalCode: businessInfo.address.postalCode,
+      addressRegion: businessInfo.address.addressRegion,
+      addressCountry: businessInfo.address.addressCountry,
     },
     geo: {
       '@type': 'GeoCoordinates',
-      latitude: 48.8566,
-      longitude: 2.3522,
+      latitude: businessInfo.geo.latitude,
+      longitude: businessInfo.geo.longitude,
     },
     openingHoursSpecification: [
       {
@@ -258,11 +255,25 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#722F37" />
-        <link rel="canonical" href="https://boucherie-artisanale.fr" />
+        <link rel="canonical" href={siteConfig.url} />
         <link rel="icon" href="/favicon.ico" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="msapplication-TileColor" content="#722F37" />
+        <meta name="msapplication-config" content="/browserconfig.xml" />
+        
+        {/* Preconnect pour optimiser les ressources externes */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        
+        {/* DNS-prefetch pour les ressources critiques */}
+        <link rel="dns-prefetch" href="//fonts.googleapis.com" />
+        <link rel="dns-prefetch" href="//fonts.gstatic.com" />
+        
+        {/* Preload des ressources critiques - seulement si disponibles */}
+        <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossOrigin="anonymous" media="(prefers-reduced-motion: no-preference)" />
+        
+        {/* Structured Data - JSON-LD */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -273,6 +284,7 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <CriticalResourcePreloader />
         {children}
       </body>
     </html>

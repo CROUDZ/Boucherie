@@ -1,8 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 
 interface ContentData {
   [key: string]: unknown;
 }
+
+// Cache en mémoire pour éviter les appels répétés
+const contentCache = new Map<string, ContentData>();
+const cacheTimestamps = new Map<string, number>();
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
 
 export function useContent<T = ContentData>(contentFile: string): {
   content: T | null;
@@ -13,30 +18,55 @@ export function useContent<T = ContentData>(contentFile: string): {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const loadContent = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        
-        const response = await fetch(`/api/content/${contentFile}`);
-        
-        if (!response.ok) {
-          throw new Error(`Failed to load content: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        setContent(data);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Unknown error');
-        console.error('Error loading content:', err);
-      } finally {
+  // Fonction de vérification du cache
+  const isCacheValid = useCallback((key: string): boolean => {
+    const timestamp = cacheTimestamps.get(key);
+    return timestamp ? (Date.now() - timestamp) < CACHE_DURATION : false;
+  }, []);
+
+  // Fonction de chargement du contenu avec cache
+  const loadContent = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      // Vérifier le cache en premier
+      if (contentCache.has(contentFile) && isCacheValid(contentFile)) {
+        const cachedContent = contentCache.get(contentFile) as T;
+        setContent(cachedContent);
         setLoading(false);
+        return;
       }
-    };
+      
+      const response = await fetch(`/api/content/${contentFile}`, {
+        headers: {
+          'Cache-Control': 'public, max-age=300', // 5 minutes
+        },
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Failed to load content: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      
+      // Mettre en cache
+      contentCache.set(contentFile, data);
+      cacheTimestamps.set(contentFile, Date.now());
+      
+      setContent(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unknown error');
+      console.error('Error loading content:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, [contentFile, isCacheValid]);
 
+  useEffect(() => {
     loadContent();
-  }, [contentFile]);
+  }, [loadContent]);
 
-  return { content, loading, error };
+  // Mémoriser le résultat pour éviter les re-renders inutiles
+  return useMemo(() => ({ content, loading, error }), [content, loading, error]);
 }

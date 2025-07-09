@@ -2,7 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { promises as fs } from 'fs';
 import path from 'path';
 
-export const dynamic = 'force-dynamic';
+// Désactiver le cache dynamique pour permettre un cache personnalisé
+export const dynamic = 'force-static';
+export const revalidate = 3600; // Revalider toutes les heures
+
+// Cache en mémoire simple
+const contentCache = new Map<string, { data: unknown; timestamp: number }>();
+const CACHE_DURATION = 300000; // 5 minutes en millisecondes
 
 export async function GET(
   request: NextRequest,
@@ -19,6 +25,21 @@ export async function GET(
       );
     }
 
+    // Vérifier le cache en premier
+    const cached = contentCache.get(filename);
+    const now = Date.now();
+    
+    if (cached && (now - cached.timestamp) < CACHE_DURATION) {
+      return NextResponse.json(cached.data, {
+        headers: {
+          'Cache-Control': 'public, max-age=300, s-maxage=3600',
+          'CDN-Cache-Control': 'public, max-age=3600',
+          'Vary': 'Accept-Encoding',
+          'X-Cache': 'HIT',
+        },
+      });
+    }
+
     // Construire le chemin vers le fichier de contenu
     const filePath = path.join(process.cwd(), 'content', filename);
     
@@ -26,10 +47,16 @@ export async function GET(
     const fileContent = await fs.readFile(filePath, 'utf8');
     const jsonContent = JSON.parse(fileContent);
     
+    // Mettre en cache
+    contentCache.set(filename, { data: jsonContent, timestamp: now });
+    
     return NextResponse.json(jsonContent, {
       headers: {
-        'Cache-Control': 'public, max-age=60, stale-while-revalidate=300'
-      }
+        'Cache-Control': 'public, max-age=300, s-maxage=3600',
+        'CDN-Cache-Control': 'public, max-age=3600',
+        'Vary': 'Accept-Encoding',
+        'X-Cache': 'MISS',
+      },
     });
     
   } catch (error) {

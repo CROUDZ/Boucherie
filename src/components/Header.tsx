@@ -42,21 +42,20 @@ const Header = () => {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16 w-full">
-          {/* Logo et nom - Design conforme au cahier des charges */}
+          {/* Logo et nom - Design amélioré */}
           <motion.div 
             className="flex items-center space-x-4"
             whileHover={{ scale: 1.02 }}
             transition={{ type: 'spring', stiffness: 400, damping: 10 }}
           >
             <div className="relative">
-              {/* Logo sobre avec couleurs du cahier des charges */}
-              <div className="w-12 h-12 bg-gradient-to-br from-secondary to-primary rounded-xl flex items-center justify-center shadow-elegant">
+              <div className="w-12 h-12 bg-gradient-to-br from-secondary to-black rounded-xl flex items-center justify-center shadow-elegant">
                 <span className="text-white font-bold text-xl font-display">B</span>
               </div>
               <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-secondary rounded-full"></div>
             </div>
             <div>
-              <h1 className="text-xl lg:text-2xl font-bold text-primary font-display">
+              <h1 className="text-xl lg:text-2xl font-bold text-black font-display">
                 Boucherie
               </h1>
               <p className="text-sm text-secondary font-medium -mt-1">
@@ -65,7 +64,7 @@ const Header = () => {
             </div>
           </motion.div>
 
-          {/* Menu desktop - Design sobre conforme au cahier des charges */}
+          {/* Menu desktop - Design amélioré */}
           <nav className="hidden lg:flex space-x-1" role="navigation" aria-label="Menu principal">
             {menuItems.map((item, index) => (
               <motion.div
@@ -138,7 +137,7 @@ const Header = () => {
                   >
                     <span className="relative z-10">{item.label}</span>
                     <motion.div
-                      className="absolute inset-0 bg-gradient-to-r from-secondary to-primary rounded-xl"
+                      className="absolute inset-0 bg-gradient-to-r from-secondary to-black rounded-xl"
                       initial={{ x: "-100%" }}
                       whileHover={{ x: 0 }}
                       transition={{ duration: 0.3 }}

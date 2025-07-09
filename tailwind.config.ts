@@ -7,9 +7,8 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: '#000000', // Noir - Couleur principale
-        secondary: '#722F37', // Bordeaux - Couleur secondaire du cahier des charges
-        noir: '#000000',
+        primary: '#000000', // Noir
+        secondary: '#722F37', // Bordeaux
         bordeaux: {
           50: '#fdf8f8',
           100: '#fbeaea',
@@ -18,7 +17,7 @@ export default {
           400: '#e28888',
           500: '#d25959',
           600: '#b33b3b',
-          700: '#722F37', // Notre bordeaux principal du cahier des charges
+          700: '#722F37', // Notre bordeaux principal
           800: '#5a242a',
           900: '#4a1f24',
           950: '#2b1315',
@@ -39,8 +38,7 @@ export default {
       },
       fontFamily: {
         'sans': ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
-        'serif': ['Playfair Display', 'Georgia', 'Times New Roman', 'serif'],
-        'display': ['Inter', 'system-ui', 'sans-serif'], // Police sobre sans empattement comme demandé
+        'display': ['Playfair Display', 'Georgia', 'serif'],
       },
       animation: {
         'bounce-slow': 'bounce 3s infinite',

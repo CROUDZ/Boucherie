@@ -16,7 +16,7 @@ interface GalleryImage {
 const GallerySection: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   
-  // Images avec descriptions et gradients sobres selon le cahier des charges
+  // Images avec descriptions et gradients améliorés
   const galleryImages: GalleryImage[] = [
     {
       id: 1,
@@ -24,7 +24,7 @@ const GallerySection: React.FC = () => {
       icon: FaStore,
       category: "boutique",
       description: "Notre belle vitrine accueillante",
-      gradient: "from-secondary to-primary"
+      gradient: "from-blue-600 to-purple-600"
     },
     {
       id: 2,
@@ -32,7 +32,7 @@ const GallerySection: React.FC = () => {
       icon: FaCut,
       category: "viandes",
       description: "Sélection de viandes de première qualité",
-      gradient: "from-primary to-secondary"
+      gradient: "from-red-600 to-pink-600"
     },
     {
       id: 3,
@@ -40,7 +40,7 @@ const GallerySection: React.FC = () => {
       icon: FaUserCheck,
       category: "savoir-faire",
       description: "L'art de la découpe traditionnelle",
-      gradient: "from-secondary to-primary"
+      gradient: "from-secondary to-red-700"
     },
     {
       id: 4,
@@ -48,7 +48,7 @@ const GallerySection: React.FC = () => {
       icon: FaCarrot,
       category: "charcuterie",
       description: "Nos spécialités faites maison",
-      gradient: "from-primary to-secondary"
+      gradient: "from-orange-600 to-yellow-600"
     },
     {
       id: 5,
@@ -56,7 +56,7 @@ const GallerySection: React.FC = () => {
       icon: FaDrumstickBite,
       category: "volailles",
       description: "Élevage au grain, qualité supérieure",
-      gradient: "from-secondary to-primary"
+      gradient: "from-amber-600 to-orange-600"
     },
     {
       id: 6,
@@ -64,7 +64,7 @@ const GallerySection: React.FC = () => {
       icon: FaShoppingCart,
       category: "boutique",
       description: "Un accueil chaleureux et professionnel",
-      gradient: "from-primary to-secondary"
+      gradient: "from-green-600 to-teal-600"
     },
     {
       id: 7,
@@ -72,7 +72,7 @@ const GallerySection: React.FC = () => {
       icon: FaUtensils,
       category: "savoir-faire",
       description: "Techniques transmises de père en fils",
-      gradient: "from-secondary to-primary"
+      gradient: "from-indigo-600 to-blue-600"
     },
     {
       id: 8,
@@ -80,7 +80,7 @@ const GallerySection: React.FC = () => {
       icon: FaStar,
       category: "viandes",
       description: "Garantie halal et traçabilité",
-      gradient: "from-primary to-secondary"
+      gradient: "from-yellow-600 to-red-600"
     }
   ];
 
@@ -104,9 +104,8 @@ const GallerySection: React.FC = () => {
       aria-label="Galerie photos de la boucherie"
     >
       {/* Éléments décoratifs */}
-      {/* Éléments décoratifs sobres */}
       <div className="absolute top-20 right-10 w-32 h-32 bg-secondary/10 rounded-full blur-3xl"></div>
-      <div className="absolute bottom-20 left-10 w-40 h-40 bg-primary/5 rounded-full blur-3xl"></div>
+      <div className="absolute bottom-20 left-10 w-40 h-40 bg-black/5 rounded-full blur-3xl"></div>
       
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* En-tête de section amélioré */}
@@ -131,7 +130,7 @@ const GallerySection: React.FC = () => {
             Notre <span className="text-secondary">Galerie</span>
           </h2>
           
-          <div className="w-24 h-1 bg-gradient-to-r from-secondary to-primary mx-auto mb-8"></div>
+          <div className="w-24 h-1 bg-gradient-to-r from-secondary to-black mx-auto mb-8"></div>
           
           <p className="section-subtitle">
             Plongez dans l'univers de notre boucherie artisanale 
@@ -261,14 +260,14 @@ const GallerySection: React.FC = () => {
         >
           <div className="bg-white rounded-3xl p-8 lg:p-12 shadow-elegant border border-gray-100">
             <motion.div 
-              className="w-20 h-20 bg-gradient-to-br from-secondary to-primary rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-elegant"
+              className="w-20 h-20 bg-gradient-to-br from-secondary to-black rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-elegant"
               animate={{ rotate: [0, 5, -5, 0] }}
               transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
             >
               <FaCamera className="w-10 h-10 text-white" />
             </motion.div>
             
-            <h3 className="text-3xl lg:text-4xl font-bold mb-6 font-display text-primary">
+            <h3 className="text-3xl lg:text-4xl font-bold mb-6 font-display text-black">
               Venez Découvrir <span className="text-secondary">En Réel</span>
             </h3>
             

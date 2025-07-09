@@ -8,17 +8,22 @@
     "clean": "rm -rf dist .next node_modules",
     "build": "node scripts/admin-manager.js backup && node scripts/admin-manager.js remove && next build && node scripts/admin-manager.js restore",
     "build:admin": "next build",
+    "build:analyze": "ANALYZE=true next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "optimize": "npm run clean && npm install && npm run build",
+    "speed-test": "npm run build && npx lighthouse http://localhost:3000 --view"
   },
   "dependencies": {
     "@netlify/plugin-nextjs": "^5.11.4",
+    "@next/third-parties": "^15.3.5",
     "framer-motion": "^12.20.2",
     "next": "15.3.4",
     "prettier": "^3.6.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-icons": "^5.5.0"
+    "react-icons": "^5.5.0",
+    "schema-dts": "^1.1.5"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

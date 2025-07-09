@@ -1,0 +1,2 @@
+Route (app)                                 Size  First Load JS
++ First Load JS shared by all             101 kB
