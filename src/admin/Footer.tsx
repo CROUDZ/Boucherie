@@ -1,0 +1,383 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { FaTimes, FaHeart, FaCode, FaArrowUp } from "react-icons/fa";
+
+const Footer = () => {
+  const [showLegalModal, setShowLegalModal] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  // Fonction pour remonter en haut de la page
+  const scrollToTop = () => {
+    if (typeof window !== "undefined") {
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+    }
+  };
+
+  // Détection du scroll pour afficher le bouton "Remonter"
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const handleScroll = () => {
+      setShowScrollTop(window.scrollY > 500);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  return (
+    <>
+      <footer className="bg-gradient-to-r from-black via-secondary to-black text-white relative overflow-hidden">
+        {/* Texture décorative */}
+        <div className="absolute inset-0 texture-bg opacity-10"></div>
+
+        <div className="relative">
+          {/* Section principale du footer */}
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+              {/* Logo et description */}
+              <motion.div
+                className="lg:col-span-2"
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6 }}
+              >
+                <div className="flex items-center space-x-4 mb-6">
+                  <div className="relative">
+                    <div className="w-16 h-16 bg-gradient-to-br from-white/20 to-white/10 rounded-2xl flex items-center justify-center">
+                      <span className="text-white font-bold text-2xl font-display">
+                        B
+                      </span>
+                    </div>
+                    <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-white rounded-full"></div>
+                  </div>
+                  <div>
+                    <h3 className="text-2xl font-bold font-display">
+                      Boucherie
+                    </h3>
+                    <p className="text-white/80 font-medium">Artisanale</p>
+                  </div>
+                </div>
+
+                <p className="text-white/80 leading-relaxed mb-6 max-w-md">
+                  Votre boucherie de confiance depuis plus de 20 ans. Nous
+                  mettons notre savoir-faire artisanal au service de la qualité
+                  et du respect des traditions halal.
+                </p>
+
+                <div className="flex items-center space-x-4 text-sm text-white/60">
+                  <span>100% Halal</span>
+                  <span>•</span>
+                  <span>Artisanal</span>
+                  <span>•</span>
+                  <span>Qualité Premium</span>
+                </div>
+              </motion.div>
+
+              {/* Liens rapides */}
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.1 }}
+              >
+                <h4 className="text-lg font-bold mb-6 font-display">
+                  Navigation
+                </h4>
+                <ul className="space-y-3">
+                  {[
+                    { label: "Accueil", href: "#accueil" },
+                    { label: "Nos Produits", href: "#produits" },
+                    { label: "Nos Engagements", href: "#engagements" },
+                    { label: "Galerie", href: "#galerie" },
+                    { label: "Contact", href: "#contact" },
+                  ].map((link, index) => (
+                    <motion.li
+                      key={link.label}
+                      initial={{ opacity: 0, x: -20 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                    >
+                      <a
+                        href={link.href}
+                        className="text-white/80 hover:text-white transition-colors duration-300 flex items-center group"
+                      >
+                        <span className="w-2 h-2 bg-white/40 rounded-full mr-3 group-hover:bg-white transition-colors duration-300"></span>
+                        {link.label}
+                      </a>
+                    </motion.li>
+                  ))}
+                </ul>
+              </motion.div>
+
+              {/* Informations contact */}
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+              >
+                <h4 className="text-lg font-bold mb-6 font-display">Contact</h4>
+                <div className="space-y-4">
+                  <div>
+                    <p className="text-white/60 text-sm mb-1">Adresse</p>
+                    <p className="text-white/80">
+                      123 Rue de la Boucherie
+                      <br />
+                      75001 Paris
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-white/60 text-sm mb-1">Téléphone</p>
+                    <a
+                      href="tel:+33123456789"
+                      className="text-white/80 hover:text-white transition-colors duration-300"
+                    >
+                      01 23 45 67 89
+                    </a>
+                  </div>
+
+                  <div>
+                    <p className="text-white/60 text-sm mb-1">Horaires</p>
+                    <p className="text-white/80 text-sm">
+                      Mar-Dim: 8h-19h
+                      <br />
+                      Lundi: Fermé
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          </div>
+
+          {/* Ligne de séparation */}
+          <div className="border-t border-white/20"></div>
+
+          {/* Section copyright */}
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+              <motion.div
+                className="flex items-center space-x-2 text-white/60"
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                transition={{ duration: 0.6 }}
+              >
+                <span>© 2025 Boucherie Artisanale.</span>
+                <FaHeart className="w-3 h-3 text-red-400" />
+                <span>Tous droits réservés.</span>
+              </motion.div>
+
+              <motion.div
+                className="flex items-center space-x-6 text-sm"
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+              >
+                <motion.button
+                  onClick={() => setShowLegalModal(true)}
+                  className="text-white/60 hover:text-white transition-colors duration-300 underline underline-offset-2"
+                  whileHover={{ scale: 1.05 }}
+                >
+                  Mentions légales
+                </motion.button>
+
+                <div className="flex items-center space-x-2 text-white/40">
+                  <span>Créé avec</span>
+                  <FaCode className="w-3 h-3" />
+                  <span>par nos soins</span>
+                </div>
+              </motion.div>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      {/* Bouton pour remonter en haut */}
+      <AnimatePresence>
+        {showScrollTop && (
+          <motion.button
+            onClick={scrollToTop}
+            className="fixed bottom-8 right-8 w-12 h-12 bg-gradient-to-br from-secondary to-black text-white rounded-full flex items-center justify-center shadow-elegant z-40"
+            initial={{ opacity: 0, scale: 0.8, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.8, y: 20 }}
+            whileHover={{ scale: 1.1, y: -2 }}
+            whileTap={{ scale: 0.9 }}
+            aria-label="Remonter en haut de la page"
+          >
+            <FaArrowUp className="w-4 h-4" />
+          </motion.button>
+        )}
+      </AnimatePresence>
+
+      {/* Modal mentions légales améliorée */}
+      <AnimatePresence>
+        {showLegalModal && (
+          <motion.div
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setShowLegalModal(false)}
+          >
+            <motion.div
+              className="bg-white rounded-2xl max-w-4xl w-full max-h-[85vh] overflow-hidden"
+              initial={{ scale: 0.8, opacity: 0, y: 50 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.8, opacity: 0, y: 50 }}
+              transition={{ duration: 0.3 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* En-tête de la modal */}
+              <div className="bg-gradient-to-r from-secondary to-black text-white p-6">
+                <div className="flex justify-between items-center">
+                  <h2 className="text-2xl lg:text-3xl font-bold font-display">
+                    Mentions Légales
+                  </h2>
+                  <motion.button
+                    onClick={() => setShowLegalModal(false)}
+                    className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center hover:bg-white/30 transition-colors duration-200"
+                    whileHover={{ scale: 1.1, rotate: 90 }}
+                    whileTap={{ scale: 0.9 }}
+                  >
+                    <FaTimes className="w-5 h-5" />
+                  </motion.button>
+                </div>
+              </div>
+
+              {/* Contenu de la modal */}
+              <div className="p-6 lg:p-8 max-h-[60vh] overflow-y-auto">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <motion.div
+                    className="space-y-6"
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.1 }}
+                  >
+                    <div className="bg-gray-50 rounded-xl p-6">
+                      <h3 className="font-bold text-black mb-3 text-lg">
+                        Raison sociale
+                      </h3>
+                      <p className="text-gray-700">Boucherie Artisanale SARL</p>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-xl p-6">
+                      <h3 className="font-bold text-black mb-3 text-lg">
+                        Forme juridique
+                      </h3>
+                      <p className="text-gray-700">
+                        SARL (Société à Responsabilité Limitée)
+                      </p>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-xl p-6">
+                      <h3 className="font-bold text-black mb-3 text-lg">
+                        Adresse du siège social
+                      </h3>
+                      <p className="text-gray-700">
+                        123 Rue de la Boucherie
+                        <br />
+                        75001 Paris, France
+                      </p>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-xl p-6">
+                      <h3 className="font-bold text-black mb-3 text-lg">
+                        Numéro SIRET
+                      </h3>
+                      <p className="text-gray-700 font-mono">
+                        123 456 789 00012
+                      </p>
+                    </div>
+                  </motion.div>
+
+                  <motion.div
+                    className="space-y-6"
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.2 }}
+                  >
+                    <div className="bg-gray-50 rounded-xl p-6">
+                      <h3 className="font-bold text-black mb-3 text-lg">
+                        Email de contact
+                      </h3>
+                      <p className="text-gray-700">
+                        contact@boucherie-artisanale.fr
+                      </p>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-xl p-6">
+                      <h3 className="font-bold text-black mb-3 text-lg">
+                        Responsable de la publication
+                      </h3>
+                      <p className="text-gray-700">M. Jean Dupont, Gérant</p>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-xl p-6">
+                      <h3 className="font-bold text-black mb-3 text-lg">
+                        Hébergeur
+                      </h3>
+                      <p className="text-gray-700">
+                        Netlify, Inc.
+                        <br />
+                        2325 3rd Street, Suite 296
+                        <br />
+                        San Francisco, CA 94107, USA
+                      </p>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-xl p-6">
+                      <h3 className="font-bold text-black mb-3 text-lg">
+                        Numéro RCS
+                      </h3>
+                      <p className="text-gray-700 font-mono">
+                        Paris B 123 456 789
+                      </p>
+                    </div>
+                  </motion.div>
+                </div>
+
+                {/* Section additionnelle */}
+                <motion.div
+                  className="mt-8 bg-gradient-to-r from-secondary/10 to-black/10 rounded-xl p-6"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
+                >
+                  <h3 className="font-bold text-black mb-3 text-lg">
+                    Protection des données
+                  </h3>
+                  <p className="text-gray-700 leading-relaxed">
+                    Conformément au Règlement Général sur la Protection des
+                    Données (RGPD), vous disposez d'un droit d'accès, de
+                    rectification et de suppression des données vous concernant.
+                    Pour exercer ces droits, contactez-nous à l'adresse email
+                    ci-dessus.
+                  </p>
+                </motion.div>
+              </div>
+
+              {/* Pied de la modal */}
+              <div className="bg-gray-50 p-6 text-center">
+                <motion.button
+                  onClick={() => setShowLegalModal(false)}
+                  className="bg-gradient-to-r from-secondary to-black text-white px-8 py-3 rounded-xl font-semibold"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  Fermer
+                </motion.button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+};
+
+export default Footer;

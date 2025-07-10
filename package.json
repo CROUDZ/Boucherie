@@ -4,11 +4,21 @@
   "private": true,
   "scripts": {
     "dev": "npm run copy-content && next dev",
+<<<<<<< HEAD
     "dev:admin": "node server-admin.js",
     "format": "prettier --write .",
     "clean": "rm -rf dist .next out node_modules",
     "build": "npm run copy-content && next build && npm run post-build",
     "post-build": "cp public/admin-static.html out/admin.html && cp public/_redirects out/ && cp public/admin/simple.html out/admin/ && cp public/admin/dev.html out/admin/ && cp public/admin/config-dev.yml out/admin/",
+=======
+    "dev:admin": "npm run copy-content && NEXT_PUBLIC_ADMIN_MODE=true next dev",
+    "format": "prettier --write .",
+    "clean": "rm -rf dist .next out node_modules",
+    "build": "npm run copy-content && next build",
+    "build:admin": "npm run copy-content && NEXT_PUBLIC_ADMIN_MODE=true next build",
+    "deploy:admin": "npm run build:admin && mkdir -p deploy/admin && cp -r .next/static deploy/admin/ && cp -r .next/server deploy/admin/",
+    "deploy:prod": "npm run build:prod && mkdir -p deploy/prod && cp -r .next/static deploy/prod/ && cp -r .next/server deploy/prod/",
+>>>>>>> b858133c054e702348a79d1f223f54839826f6ef
     "start": "npm run start:static",
     "start:static": "npx serve@latest out -p 3000",
     "copy-content": "mkdir -p public/api/content public/content && cp content/*.json public/api/content/ && cp content/*.json public/content/",
