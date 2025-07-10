@@ -258,7 +258,6 @@ export default function RootLayout({
         <link rel="canonical" href={siteConfig.url} />
         <link rel="icon" href="/favicon.ico" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="manifest" href="/manifest.json" />
         <meta name="msapplication-TileColor" content="#722F37" />
         <meta name="msapplication-config" content="/browserconfig.xml" />
         
