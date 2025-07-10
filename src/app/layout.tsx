@@ -298,8 +298,30 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
         />
+        
+        {/* Netlify Identity Widget */}
+        <script src="https://identity.netlify.com/v1/netlify-identity-widget.js" async></script>
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        
+        {/* Script pour gérer les redirections Netlify Identity */}
+        <script dangerouslySetInnerHTML={{
+          __html: `
+            if (window.netlifyIdentity) {
+              window.netlifyIdentity.on("init", user => {
+                if (!user) {
+                  window.netlifyIdentity.on("login", () => {
+                    if (window.location.pathname === "/admin" || window.location.pathname.startsWith("/admin/")) {
+                      document.location.reload();
+                    }
+                  });
+                }
+              });
+            }
+          `
+        }} />
+      </body>
     </html>
   );
 }

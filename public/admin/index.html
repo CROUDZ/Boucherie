@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administration - Boucherie</title>
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+</head>
+<body>
+  <!-- Redirection vers notre page admin Next.js -->
+  <script>
+    window.location.href = '/admin';
+  </script>
+  
+  <!-- Fallback pour les utilisateurs avec JavaScript désactivé -->
+  <noscript>
+    <meta http-equiv="refresh" content="0; url=/admin">
+  </noscript>
+  
+  <div style="text-align: center; margin-top: 50px;">
+    <p>Redirection vers l'administration...</p>
+    <p><a href="/admin">Cliquez ici si la redirection ne fonctionne pas</a></p>
+  </div>
+</body>
+</html>
