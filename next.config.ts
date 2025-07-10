@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   output: 'export',
   trailingSlash: true,
   distDir: 'out',
+  skipTrailingSlashRedirect: true,
   images: {
     unoptimized: true,
     formats: ['image/webp', 'image/avif'],
@@ -15,6 +16,12 @@ const nextConfig: NextConfig = {
   },
   compress: true,
   poweredByHeader: false,
+  eslint: {
+    ignoreDuringBuilds: false,
+  },
+  typescript: {
+    ignoreBuildErrors: false,
+  },
   modularizeImports: {
     'react-icons': {
       transform: 'react-icons/{{matches.[1]}}/{{member}}',
@@ -23,7 +30,7 @@ const nextConfig: NextConfig = {
       transform: 'framer-motion/dist/{{member}}',
     },
   },
-  // Copy content files to public during build
+  // Configuration spécifique pour l'export statique
   async generateBuildId() {
     return 'static-export';
   },

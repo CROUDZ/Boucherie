@@ -5,20 +5,9 @@
 [build.environment]
   NODE_VERSION = "18"
   NPM_VERSION = "10"
+  NODE_OPTIONS = "--max-old-space-size=4096"
 
-# Redirections pour le CMS Admin
-[[redirects]]
-  from = "/admin/*"
-  to = "/admin/index.html"
-  status = 200
-
-# Gestion des erreurs 404
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
-
-# Headers de performance
+# Headers de performance et sécurité
 [[headers]]
   for = "/*"
   [headers.values]
@@ -26,8 +15,9 @@
     X-XSS-Protection = "1; mode=block"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
 
-# Cache pour les assets statiques
+# Cache pour les assets statiques Next.js
 [[headers]]
   for = "/_next/static/*"
   [headers.values]
@@ -35,6 +25,25 @@
 
 # Cache pour les fichiers de contenu
 [[headers]]
-  for = "/api/content/*"
+  for = "/content/*"
   [headers.values]
     Cache-Control = "public, max-age=300"
+    Content-Type = "application/json"
+
+# Cache pour les assets publics
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000"
+
+# Redirections pour les API vers les fichiers statiques
+[[redirects]]
+  from = "/api/content/*"
+  to = "/content/:splat"
+  status = 200
+
+# Redirection pour les fichiers manquants vers la page d'accueil
+[[redirects]]
+  from = "/*"
+  to = "/"
+  status = 404

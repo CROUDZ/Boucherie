@@ -1,13 +1,9 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import { getStaticContent, loadContentClientSide } from '@/lib/static-content';
 
 interface ContentData {
   [key: string]: unknown;
 }
-
-// Cache en mémoire pour éviter les appels répétés
-const contentCache = new Map<string, ContentData>();
-const cacheTimestamps = new Map<string, number>();
-const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
 
 export function useContent<T = ContentData>(contentFile: string): {
   content: T | null;
@@ -18,63 +14,39 @@ export function useContent<T = ContentData>(contentFile: string): {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Fonction de vérification du cache
-  const isCacheValid = useCallback((key: string): boolean => {
-    const timestamp = cacheTimestamps.get(key);
-    return timestamp ? (Date.now() - timestamp) < CACHE_DURATION : false;
-  }, []);
-
-  // Fonction de chargement du contenu avec cache
+  // Fonction de chargement du contenu
   const loadContent = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
       
-      // Vérifier le cache en premier
-      if (contentCache.has(contentFile) && isCacheValid(contentFile)) {
-        const cachedContent = contentCache.get(contentFile) as T;
-        setContent(cachedContent);
+      // Pour l'export statique, utiliser le contenu statique d'abord
+      if (typeof window === 'undefined') {
+        // Côté serveur, utiliser le contenu statique
+        const staticContent = getStaticContent<T>(contentFile);
+        setContent(staticContent);
         setLoading(false);
         return;
       }
       
-      // Pour static export, charger directement depuis /api/content/
-      let response = await fetch(`/api/content/${contentFile}`, {
-        headers: {
-          'Cache-Control': 'public, max-age=300', // 5 minutes
-        },
-      });
-      
-      // Si ça ne marche pas, essayer le fallback
-      if (!response.ok) {
-        console.warn(`Failed to load from /api/content/${contentFile}, trying fallback...`);
-        
-        // Essayer de charger directement depuis le répertoire content copié dans public
-        response = await fetch(`/content/${contentFile}`, {
-          headers: {
-            'Cache-Control': 'public, max-age=300',
-          },
-        });
-        
-        if (!response.ok) {
-          throw new Error(`Failed to load content: ${contentFile} (${response.status})`);
-        }
+      // Côté client, essayer de charger dynamiquement avec fallback
+      try {
+        const dynamicContent = await loadContentClientSide<T>(contentFile);
+        setContent(dynamicContent);
+      } catch (clientError) {
+        console.warn('Falling back to static content:', clientError);
+        // Fallback vers le contenu statique
+        const staticContent = getStaticContent<T>(contentFile);
+        setContent(staticContent);
       }
       
-      const data = await response.json() as T;
-      
-      // Mettre en cache
-      contentCache.set(contentFile, data as ContentData);
-      cacheTimestamps.set(contentFile, Date.now());
-      
-      setContent(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
       console.error('Error loading content:', err);
     } finally {
       setLoading(false);
     }
-  }, [contentFile, isCacheValid]);
+  }, [contentFile]);
 
   useEffect(() => {
     loadContent();
