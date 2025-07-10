@@ -6,15 +6,34 @@
 [build.environment]
   NODE_VERSION = "20.18.0"
 
+# Configuration d'Identity
+[context.production.environment]
+  NODE_ENV = "production"
+
+# Configuration d'Identity pour tous les environnements
+[context.deploy-preview.environment]
+  NODE_ENV = "development"
+
+[context.branch-deploy.environment]
+  NODE_ENV = "development"
+
 # Redirection pour le SPA (Single Page Application)
 [[redirects]]
   from = "/admin/*"
   to = "/admin/index.html"
   status = 200
 
-# Configuration d'Identity
-[context.production]
-  environment = { NODE_ENV = "production" }
+# Redirection pour Netlify Identity
+[[redirects]]
+  from = "/.netlify/identity/*"
+  to = "/.netlify/identity/:splat"
+  status = 200
+
+# Redirection pour Git Gateway
+[[redirects]]
+  from = "/.netlify/git/*"
+  to = "/.netlify/git/:splat"
+  status = 200
 
 # Headers de sécurité
 [[headers]]

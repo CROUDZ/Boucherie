@@ -7,6 +7,22 @@ backend:
 media_folder: "public/images/uploads"
 public_folder: "/images/uploads"
 
+# Configuration locale
+locale: 'fr'
+
+# Configuration d'affichage
+display_url: https://fictif-boucherie.netlify.app
+logo_url: https://fictif-boucherie.netlify.app/icon-192x192.png
+
+# Configuration de l'éditeur
+editor:
+  preview: true
+
+# Slug configuration
+slug:
+  encoding: "ascii"
+  clean_accents: true
+
 # Collections de contenu
 collections:
   - name: "content"

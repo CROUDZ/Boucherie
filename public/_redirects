@@ -1,0 +1,14 @@
+# Configuration de redirection pour le développement local
+# Copier dans _redirects après le build pour Netlify
+
+# Redirection pour Netlify Identity API
+/.netlify/identity/*  /.netlify/identity/:splat  200
+
+# Redirection pour la gestion Git Gateway
+/.netlify/git/*       /.netlify/git/:splat       200
+
+# Redirection pour l'admin
+/admin/*              /admin/index.html          200
+
+# Fallback pour SPA
+/*                    /index.html                200

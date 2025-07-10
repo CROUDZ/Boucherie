@@ -273,16 +273,6 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="//fonts.googleapis.com" />
         <link rel="dns-prefetch" href="//fonts.gstatic.com" />
 
-        {/* Preload des ressources critiques - seulement si disponibles */}
-        <link
-          rel="preload"
-          href="/fonts/inter-var.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-          media="(prefers-reduced-motion: no-preference)"
-        />
-
         {/* Prefetch des pages importantes */}
         <link rel="prefetch" href="/api/content/home.json" />
         <link rel="prefetch" href="/api/content/products.json" />

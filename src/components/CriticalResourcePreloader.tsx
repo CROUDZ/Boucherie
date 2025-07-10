@@ -5,15 +5,6 @@ import Script from "next/script";
 export function CriticalResourcePreloader() {
   return (
     <>
-      {/* Preload des polices critiques */}
-      <link
-        rel="preload"
-        href="/fonts/inter-var.woff2"
-        as="font"
-        type="font/woff2"
-        crossOrigin="anonymous"
-      />
-
       {/* Prefetch des pages importantes */}
       <link rel="prefetch" href="/api/content/home.json" />
       <link rel="prefetch" href="/api/content/products.json" />

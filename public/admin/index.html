@@ -3,23 +3,73 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
   <title>Administration - Boucherie</title>
+  
+  <!-- Netlify Identity Widget -->
   <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  
+  <!-- Style de base -->
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      flex-direction: column;
+    }
+    
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #722F37;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
 </head>
 <body>
-  <!-- Redirection vers notre page admin Next.js -->
-  <script>
-    window.location.href = '/admin';
-  </script>
-  
-  <!-- Fallback pour les utilisateurs avec JavaScript désactivé -->
-  <noscript>
-    <meta http-equiv="refresh" content="0; url=/admin">
-  </noscript>
-  
-  <div style="text-align: center; margin-top: 50px;">
-    <p>Redirection vers l'administration...</p>
-    <p><a href="/admin">Cliquez ici si la redirection ne fonctionne pas</a></p>
+  <div id="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Chargement de l'administration...</p>
   </div>
+  
+  <!-- Netlify CMS -->
+  <script src="https://unpkg.com/netlify-cms@^2.0.0/dist/netlify-cms.js"></script>
+  
+  <script>
+    // Configuration de Netlify Identity
+    if (window.netlifyIdentity) {
+      window.netlifyIdentity.on("init", user => {
+        if (!user) {
+          window.netlifyIdentity.on("login", () => {
+            document.location.reload();
+          });
+        }
+      });
+    }
+
+    // Cacher le chargement une fois que CMS est chargé
+    window.addEventListener('load', function() {
+      setTimeout(() => {
+        const loading = document.getElementById('loading');
+        if (loading) {
+          loading.style.display = 'none';
+        }
+      }, 1000);
+    });
+  </script>
 </body>
 </html>
