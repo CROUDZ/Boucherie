@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "npm run copy-content && next dev",
-    "dev:admin": "./dev-admin.sh",
+    "dev:admin": "node server-admin.js",
     "format": "prettier --write .",
     "clean": "rm -rf dist .next out node_modules",
     "build": "npm run copy-content && next build && npm run post-build",
@@ -23,6 +23,8 @@
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "autoprefixer": "^10.4.21",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
     "framer-motion": "^12.20.2",
     "js-yaml": "^4.1.0",
     "netlify-identity-widget": "^1.9.2",
