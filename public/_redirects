@@ -8,8 +8,8 @@
 /.netlify/git/*       /.netlify/git/:splat       200
 
 # Redirection pour l'admin - seulement les chemins exacts
-/admin                /admin/index.html          301
-/admin/               /admin/index.html          301
+/admin                /admin.html                301
+/admin/               /admin.html                301
 
 # Fallback pour SPA
 /*                    /index.html                200

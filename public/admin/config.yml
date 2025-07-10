@@ -3,6 +3,9 @@ backend:
   name: git-gateway
   branch: main # ou master selon votre branche principale
 
+# Configuration pour le développement local
+local_backend: true
+
 # Configuration des médias (optionnel)
 media_folder: "public/images/uploads"
 public_folder: "/images/uploads"

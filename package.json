@@ -8,7 +8,7 @@
     "format": "prettier --write .",
     "clean": "rm -rf dist .next out node_modules",
     "build": "npm run copy-content && next build && npm run post-build",
-    "post-build": "cp public/admin-static.html out/admin.html && cp public/_redirects out/ && cp public/admin/simple.html out/admin/",
+    "post-build": "cp public/admin-static.html out/admin.html && cp public/_redirects out/ && cp public/admin/simple.html out/admin/ && cp public/admin/dev.html out/admin/ && cp public/admin/config-dev.yml out/admin/",
     "start": "npm run start:static",
     "start:static": "npx serve@latest out -p 3000",
     "copy-content": "mkdir -p public/api/content public/content && cp content/*.json public/api/content/ && cp content/*.json public/content/",

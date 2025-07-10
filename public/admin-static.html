@@ -18,10 +18,17 @@
       
       <div class="space-y-4">
         <a 
+          href="admin/dev.html" 
+          class="inline-block w-full px-6 py-3 bg-yellow-600 text-white font-medium rounded-md hover:bg-yellow-700 transition-colors"
+        >
+          🧪 CMS Développement (backend test)
+        </a>
+        
+        <a 
           href="admin/index.html" 
           class="inline-block w-full px-6 py-3 bg-red-600 text-white font-medium rounded-md hover:bg-red-700 transition-colors"
         >
-          🔧 Administration Netlify CMS
+          🔧 Administration Netlify CMS (production)
         </a>
         
         <a 
@@ -40,12 +47,14 @@
       </div>
       
       <div class="mt-6 text-sm text-gray-500">
-        <p>Si vous rencontrez des problèmes, utilisez la page de diagnostic.</p>
+        <p><strong>🧪 Développement :</strong> Utilisez la version développement pour tester sans Netlify Identity</p>
+        <p><strong>🔧 Production :</strong> Version complète qui nécessite Netlify Identity configuré</p>
       </div>
 
-      <div class="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-md text-sm">
-        <strong>ℹ️ Note :</strong> Cette page fonctionne en mode statique.<br>
-        Pour le développement, utilisez <code>netlify dev</code> pour les redirections automatiques.
+      <div class="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-md text-sm">
+        <strong>💡 Recommandation :</strong><br>
+        • <strong>En local :</strong> Utilisez "CMS Développement" (backend test)<br>
+        • <strong>Sur Netlify :</strong> Utilisez "Administration Netlify CMS" (production)
       </div>
     </div>
   </div>
