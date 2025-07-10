@@ -83,15 +83,18 @@
     Content-Type = "font/woff2"
     Cache-Control = "public, max-age=31536000"
 
-# Redirections pour les API vers les fichiers statiques
-[[redirects]]
-  from = "/api/content/*"
-  to = "/content/:splat"
-  status = 200
+# Headers pour le manifeste web
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+    Cache-Control = "public, max-age=86400"
 
-# Redirection SPA pour Next.js - DOIT être la dernière règle
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
-  force = false
+# Headers pour les fichiers JSON
+[[headers]]
+  for = "/*.json"
+  [headers.values]
+    Content-Type = "application/json"
+    Cache-Control = "public, max-age=86400"
+
+# Redirections gérées par le fichier _redirects

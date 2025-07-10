@@ -15,4 +15,4 @@
 /api/content/*  /content/:splat  200
 
 # SPA fallback - seulement pour les routes sans extension
-/*  /index.html  200!
+/*  /index.html  200
