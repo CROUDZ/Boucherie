@@ -1,0 +1,18 @@
+#!/bin/bash
+
+echo "🧪 Test des pages admin"
+echo "======================="
+echo ""
+echo "📁 Fichiers admin disponibles :"
+ls -la out/admin* 2>/dev/null || echo "❌ Aucun fichier admin trouvé"
+echo ""
+echo "📂 Contenu du dossier admin :"
+ls -la out/admin/ 2>/dev/null || echo "❌ Dossier admin non trouvé"
+echo ""
+echo "🌐 Serveur disponible sur :"
+echo "   • Page admin statique  : http://localhost:3000/admin.html"
+echo "   • Interface Netlify CMS: http://localhost:3000/admin/index.html"
+echo "   • Version test simple  : http://localhost:3000/admin/simple.html"
+echo "   • Page de debug        : http://localhost:3000/admin/debug.html"
+echo ""
+echo "✅ Le serveur doit être démarré avec: npx serve out -l 3000"
