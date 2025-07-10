@@ -1,5 +1,16 @@
 # Redirections spécifiques pour les assets et API
 /api/content/*  /content/:splat  200
 
+# Exclusions explicites pour les assets statiques (pas de redirection)
+/_next/*        /_next/:splat     200
+/fonts/*        /fonts/:splat     200
+/*.js           /:splat.js        200
+/*.css          /:splat.css       200
+/*.png          /:splat.png       200
+/*.ico          /:splat.ico       200
+/*.woff2        /:splat.woff2     200
+/*.json         /:splat.json      200
+/*.webmanifest  /:splat.webmanifest 200
+
 # SPA fallback pour Next.js - DOIT être la dernière règle
 /*        /index.html       200

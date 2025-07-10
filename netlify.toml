@@ -82,9 +82,10 @@
   to = "/content/:splat"
   status = 200
 
-# Redirection SPA pour Next.js - DOIT être la dernière règle
+# Redirection SPA pour Next.js - Exclut explicitement les assets statiques
 [[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
   force = false
+  # Cette redirection ne doit PAS s'appliquer aux fichiers statiques
