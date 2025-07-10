@@ -7,13 +7,16 @@
     "format": "prettier --write .",
     "clean": "rm -rf dist .next out node_modules",
     "build": "npm run copy-content && next build",
+    "build:static": "npm run copy-content && next build",
     "build:analyze": "ANALYZE=true next build",
     "start": "npm run start:static",
     "start:static": "npx serve@latest out -p 3000",
+    "preview": "npm run build && npm run start:static",
     "copy-content": "mkdir -p public/api/content public/content && cp content/*.json public/api/content/ && cp content/*.json public/content/",
     "lint": "next lint",
     "optimize": "npm run clean && npm install && npm run build",
-    "speed-test": "npm run build && npx lighthouse http://localhost:3000 --view"
+    "speed-test": "npm run build && npx lighthouse http://localhost:3000 --view",
+    "test:netlify": "./scripts/test-netlify.sh"
   },
   "dependencies": {
     "@netlify/plugin-nextjs": "^5.11.4",
