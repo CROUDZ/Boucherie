@@ -65,8 +65,8 @@ export default function AdminHome() {
   return (
     <main className="min-h-screen bg-white overflow-x-hidden">
       <AdminBanner onPreview={handlePreview} onPublish={handlePublish} />
-      <div className="pt-16"> {/* Décalage pour le bandeau fixe */}
-        
+      <div className="pt-32"> {/* Décalage pour le bandeau fixe + header */}
+        <Header />
         <HeroSection />
         <ProductsSection />
         <CommitmentsSection />
