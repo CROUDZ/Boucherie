@@ -2,10 +2,11 @@ import type { NextConfig } from "next";
 import path from "path";
 
 const isAdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === 'true';
+const isNetlify = process.env.NETLIFY === 'true';
 
 const nextConfig: NextConfig = {
-  // Only use static export for production builds
-  ...(isAdminMode ? {} : { output: 'export' }),
+  // Only use static export for local production builds, not on Netlify
+  ...(isAdminMode || isNetlify ? {} : { output: 'export' }),
   trailingSlash: true,
   eslint: {
     ignoreDuringBuilds: true,
