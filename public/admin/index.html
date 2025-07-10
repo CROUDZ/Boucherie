@@ -55,20 +55,43 @@
       window.netlifyIdentity.on("init", user => {
         if (!user) {
           window.netlifyIdentity.on("login", () => {
-            document.location.reload();
+            // Ne recharger que si nécessaire
+            console.log('Utilisateur connecté, rechargement du CMS...');
+            setTimeout(() => {
+              document.location.reload();
+            }, 100);
           });
         }
       });
     }
 
+    // Gestion du chargement du CMS
+    let cmsLoaded = false;
+    
     // Cacher le chargement une fois que CMS est chargé
+    function hideLoding() {
+      const loading = document.getElementById('loading');
+      if (loading && !cmsLoaded) {
+        loading.style.display = 'none';
+        cmsLoaded = true;
+      }
+    }
+
+    // Vérifier si le CMS Netlify est chargé
+    function checkCMSLoaded() {
+      if (window.CMS || document.querySelector('[data-netlify-cms]')) {
+        hideLoding();
+      } else {
+        setTimeout(checkCMSLoaded, 100);
+      }
+    }
+
     window.addEventListener('load', function() {
-      setTimeout(() => {
-        const loading = document.getElementById('loading');
-        if (loading) {
-          loading.style.display = 'none';
-        }
-      }, 1000);
+      // Attendre que le CMS soit vraiment chargé
+      setTimeout(checkCMSLoaded, 500);
+      
+      // Fallback après 5 secondes
+      setTimeout(hideLoding, 5000);
     });
   </script>
 </body>

@@ -19,9 +19,14 @@
 
 # Redirection pour le SPA (Single Page Application)
 [[redirects]]
-  from = "/admin/*"
+  from = "/admin"
   to = "/admin/index.html"
-  status = 200
+  status = 301
+
+[[redirects]]
+  from = "/admin/"
+  to = "/admin/index.html"
+  status = 301
 
 # Redirection pour Netlify Identity
 [[redirects]]

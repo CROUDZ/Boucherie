@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Administration Simple - Boucherie</title>
+  
+  <!-- Netlify Identity Widget -->
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .status {
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 4px;
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+    }
+    
+    button {
+      background: #722F37;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    
+    button:hover {
+      background: #5a252a;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔧 Administration Simple</h1>
+    
+    <div class="status">
+      <strong>Version sans rechargement automatique</strong> - Pour tester sans boucles de redirection
+    </div>
+
+    <h2>Navigation</h2>
+    <button onclick="window.location.href='/admin/index.html'">🔧 Admin CMS Complet</button>
+    <button onclick="window.location.href='/admin/debug.html'">🔍 Page de Debug</button>
+    <button onclick="window.location.href='/admin'">⬅️ Retour à /admin</button>
+
+    <h2>Test Netlify Identity</h2>
+    <button onclick="testLogin()">🔐 Ouvrir Login</button>
+    <button onclick="checkUser()">👤 Vérifier Utilisateur</button>
+
+    <div id="user-info" style="margin-top: 20px; padding: 10px; background: #f8f9fa; border-radius: 4px;">
+      <strong>Statut utilisateur :</strong> <span id="user-status">Vérification...</span>
+    </div>
+
+    <h2>Netlify CMS (sans rechargement)</h2>
+    <div id="cms-container" style="min-height: 400px; border: 1px solid #ddd; margin-top: 20px;">
+      <p style="text-align: center; margin-top: 100px;">
+        <button onclick="loadCMS()">Charger Netlify CMS</button>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function testLogin() {
+      if (window.netlifyIdentity) {
+        window.netlifyIdentity.open('login');
+      } else {
+        alert('Netlify Identity non disponible');
+      }
+    }
+
+    function checkUser() {
+      if (window.netlifyIdentity) {
+        const user = window.netlifyIdentity.currentUser();
+        const status = document.getElementById('user-status');
+        if (user) {
+          status.textContent = `Connecté: ${user.email}`;
+          status.style.color = 'green';
+        } else {
+          status.textContent = 'Non connecté';
+          status.style.color = 'orange';
+        }
+      } else {
+        document.getElementById('user-status').textContent = 'Widget non disponible';
+      }
+    }
+
+    function loadCMS() {
+      const container = document.getElementById('cms-container');
+      container.innerHTML = '<p style="text-align: center;">Chargement du CMS...</p>';
+      
+      // Charger Netlify CMS manuellement
+      const script = document.createElement('script');
+      script.src = 'https://unpkg.com/netlify-cms@^2.0.0/dist/netlify-cms.js';
+      script.onload = function() {
+        container.innerHTML = '';
+        // Le CMS devrait s'injecter automatiquement dans le body
+      };
+      script.onerror = function() {
+        container.innerHTML = '<p style="color: red; text-align: center;">Erreur de chargement du CMS</p>';
+      };
+      document.head.appendChild(script);
+    }
+
+    // Initialisation
+    window.addEventListener('load', function() {
+      checkUser();
+      
+      if (window.netlifyIdentity) {
+        window.netlifyIdentity.on('login', function(user) {
+          checkUser();
+        });
+        
+        window.netlifyIdentity.on('logout', function() {
+          checkUser();
+        });
+      }
+    });
+  </script>
+</body>
+</html>
