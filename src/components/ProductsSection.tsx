@@ -1,15 +1,15 @@
-'use client';
+"use client";
 
-import { motion } from 'framer-motion';
-import { 
-  FaHeart, 
-  FaDrumstickBite, 
-  FaCut, 
+import { motion } from "framer-motion";
+import {
+  FaHeart,
+  FaDrumstickBite,
+  FaCut,
   FaUtensils,
-  FaCertificate
-} from 'react-icons/fa';
-import { useContent } from '@/hooks/useContent';
-import { ProductsContent } from '@/types/content';
+  FaCertificate,
+} from "react-icons/fa";
+import { useContent } from "@/hooks/useContent";
+import { ProductsContent } from "@/types/content";
 
 interface Product {
   title: string;
@@ -20,7 +20,8 @@ interface Product {
 }
 
 const ProductsSection = () => {
-  const { content, loading, error } = useContent<ProductsContent>('products.json');
+  const { content, loading, error } =
+    useContent<ProductsContent>("products.json");
 
   // Icônes et couleurs par défaut
   const defaultIcons = [FaHeart, FaDrumstickBite, FaCut, FaUtensils];
@@ -28,7 +29,7 @@ const ProductsSection = () => {
     "from-red-500/10 to-secondary/10",
     "from-yellow-500/10 to-orange-500/10",
     "from-blue-500/10 to-cyan-500/10",
-    "from-green-500/10 to-emerald-500/10"
+    "from-green-500/10 to-emerald-500/10",
   ];
 
   if (loading) {
@@ -57,17 +58,17 @@ const ProductsSection = () => {
     description: item.description,
     icon: defaultIcons[index % defaultIcons.length],
     features: [item.price, "Qualité premium", "Fraîcheur garantie"],
-    color: defaultColors[index % defaultColors.length]
+    color: defaultColors[index % defaultColors.length],
   }));
 
   return (
     <section id="produits" className="section-padding bg-white relative">
       {/* Texture de fond */}
       <div className="absolute inset-0 texture-bg opacity-30"></div>
-      
+
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* En-tête de section amélioré */}
-        <motion.div 
+        <motion.div
           className="text-center mb-20"
           initial={{ opacity: 0, y: 50 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -83,23 +84,19 @@ const ProductsSection = () => {
             <FaCertificate className="mr-2" />
             Nos Spécialités
           </motion.div>
-          
-          <h2 className="section-title">
-            {content.title}
-          </h2>
-          
+
+          <h2 className="section-title">{content.title}</h2>
+
           <div className="w-24 h-1 bg-gradient-to-r from-secondary to-black mx-auto mb-8"></div>
-          
-          <p className="section-subtitle">
-            {content.description}
-          </p>
+
+          <p className="section-subtitle">{content.description}</p>
         </motion.div>
 
         {/* Grille de produits améliorée */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
           {products.map((product, index) => (
-            <motion.div 
-              key={index} 
+            <motion.div
+              key={index}
               className="group"
               initial={{ opacity: 0, y: 50 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -112,13 +109,13 @@ const ProductsSection = () => {
                 transition={{ duration: 0.3 }}
               >
                 {/* Gradient de fond animé */}
-                <motion.div 
+                <motion.div
                   className={`absolute inset-0 bg-gradient-to-br ${product.color} opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
                 />
-                
+
                 <div className="relative z-10 text-center h-full flex flex-col">
                   {/* Icône avec animation */}
-                  <motion.div 
+                  <motion.div
                     className="mb-6 text-secondary mx-auto"
                     whileHover={{ scale: 1.2, rotate: 10 }}
                     transition={{ duration: 0.3 }}
@@ -127,15 +124,15 @@ const ProductsSection = () => {
                       <product.icon className="w-8 h-8 text-white" />
                     </div>
                   </motion.div>
-                  
+
                   <h3 className="text-xl lg:text-2xl font-bold text-black mb-4 group-hover:text-secondary transition-colors duration-300 font-display">
                     {product.title}
                   </h3>
-                  
+
                   <p className="text-gray-600 leading-relaxed mb-6 flex-grow">
                     {product.description}
                   </p>
-                  
+
                   {/* Caractéristiques avec design amélioré */}
                   <div className="space-y-3">
                     {product.features.map((feature, featureIndex) => (
@@ -144,7 +141,7 @@ const ProductsSection = () => {
                         className="flex items-center justify-center text-sm font-medium"
                         initial={{ opacity: 0, x: -20 }}
                         whileInView={{ opacity: 1, x: 0 }}
-                        transition={{ delay: (index * 0.1) + (featureIndex * 0.1) }}
+                        transition={{ delay: index * 0.1 + featureIndex * 0.1 }}
                       >
                         <div className="w-full bg-gray-50 group-hover:bg-secondary/10 rounded-xl px-4 py-2 transition-colors duration-300">
                           <span className="text-secondary mr-2">✓</span>
@@ -173,30 +170,36 @@ const ProductsSection = () => {
             <h3 className="text-3xl lg:text-4xl font-bold mb-6 font-display">
               Pourquoi Choisir Notre Boucherie ?
             </h3>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
               <div className="text-center">
                 <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
                   <FaCertificate className="w-8 h-8 text-white" />
                 </div>
                 <h4 className="text-xl font-semibold mb-2">100% Halal</h4>
-                <p className="text-white/80">Certification halal garantie sur tous nos produits</p>
+                <p className="text-white/80">
+                  Certification halal garantie sur tous nos produits
+                </p>
               </div>
-              
+
               <div className="text-center">
                 <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
                   <FaHeart className="w-8 h-8 text-white" />
                 </div>
                 <h4 className="text-xl font-semibold mb-2">Qualité Premium</h4>
-                <p className="text-white/80">Sélection rigoureuse de nos fournisseurs locaux</p>
+                <p className="text-white/80">
+                  Sélection rigoureuse de nos fournisseurs locaux
+                </p>
               </div>
-              
+
               <div className="text-center">
                 <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
                   <FaCut className="w-8 h-8 text-white" />
                 </div>
                 <h4 className="text-xl font-semibold mb-2">Savoir-faire</h4>
-                <p className="text-white/80">Plus de 20 ans d'expérience artisanale</p>
+                <p className="text-white/80">
+                  Plus de 20 ans d'expérience artisanale
+                </p>
               </div>
             </div>
 

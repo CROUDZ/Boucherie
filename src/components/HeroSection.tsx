@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { motion, Variants } from 'framer-motion';
-import { FaChevronDown, FaHeart, FaAward, FaUsers } from 'react-icons/fa';
-import { useContent } from '@/hooks/useContent';
-import { HomeContent } from '@/types/content';
-import { memo, useCallback } from 'react';
+import { motion, Variants } from "framer-motion";
+import { FaChevronDown, FaHeart, FaAward, FaUsers } from "react-icons/fa";
+import { useContent } from "@/hooks/useContent";
+import { HomeContent } from "@/types/content";
+import { memo, useCallback } from "react";
 
 // Variants d'animation optimisées
 const containerVariants: Variants = {
@@ -30,22 +30,25 @@ const itemVariants: Variants = {
 };
 
 const HeroSection = memo(() => {
-  const { content, loading, error } = useContent<HomeContent>('home.json');
+  const { content, loading, error } = useContent<HomeContent>("home.json");
 
   // Fonction de scroll optimisée
   const scrollToProducts = useCallback(() => {
-    const element = document.getElementById('produits');
+    const element = document.getElementById("produits");
     if (element) {
-      element.scrollIntoView({ 
-        behavior: 'smooth',
-        block: 'start'
+      element.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
       });
     }
   }, []);
 
   if (loading) {
     return (
-      <section id="accueil" className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 via-white to-gray-100 pt-20">
+      <section
+        id="accueil"
+        className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 via-white to-gray-100 pt-20"
+      >
         <div className="text-center">
           <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-secondary mx-auto"></div>
           <p className="mt-4 text-gray-600">Chargement...</p>
@@ -56,7 +59,10 @@ const HeroSection = memo(() => {
 
   if (error || !content) {
     return (
-      <section id="accueil" className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 via-white to-gray-100 pt-20">
+      <section
+        id="accueil"
+        className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 via-white to-gray-100 pt-20"
+      >
         <div className="text-center text-red-600">
           <p>Erreur lors du chargement du contenu</p>
         </div>
@@ -65,23 +71,26 @@ const HeroSection = memo(() => {
   }
 
   return (
-    <section id="accueil" className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 via-white to-gray-100 pt-20 overflow-hidden">
+    <section
+      id="accueil"
+      className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 via-white to-gray-100 pt-20 overflow-hidden"
+    >
       {/* Texture subtile en arrière-plan */}
       <div className="absolute inset-0 texture-bg opacity-50"></div>
-      
+
       {/* Formes décoratives */}
       <div className="absolute top-20 right-10 w-32 h-32 bg-secondary/10 rounded-full blur-3xl"></div>
       <div className="absolute bottom-20 left-10 w-40 h-40 bg-black/5 rounded-full blur-3xl"></div>
-      
+
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <motion.div 
+        <motion.div
           className="grid lg:grid-cols-2 gap-16 items-center"
           variants={containerVariants}
           initial="hidden"
           animate="visible"
         >
           {/* Contenu textuel */}
-          <motion.div 
+          <motion.div
             className="text-center lg:text-left space-y-8"
             variants={itemVariants}
           >
@@ -91,19 +100,19 @@ const HeroSection = memo(() => {
               </h1>
               <div className="w-24 h-1 bg-gradient-to-r from-secondary to-black mx-auto lg:mx-0 mb-8"></div>
             </motion.div>
-            
-            <motion.p 
+
+            <motion.p
               className="text-xl lg:text-2xl text-gray-600 mb-8 max-w-2xl leading-relaxed font-light"
               variants={itemVariants}
             >
               {content.heroSubtitle}
             </motion.p>
-            
-            <motion.div 
+
+            <motion.div
               className="flex flex-col sm:flex-row gap-6 justify-center lg:justify-start"
               variants={itemVariants}
             >
-              <motion.a 
+              <motion.a
                 href="#produits"
                 className="group relative px-8 py-4 bg-secondary text-white font-semibold rounded-full overflow-hidden transition-all duration-300 hover:bg-black focus:ring-4 focus:ring-secondary/20"
                 whileHover={{ scale: 1.05 }}
@@ -112,8 +121,8 @@ const HeroSection = memo(() => {
                 <span className="relative z-10">Nos Produits</span>
                 <div className="absolute inset-0 bg-black transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"></div>
               </motion.a>
-              
-              <motion.a 
+
+              <motion.a
                 href="#contact"
                 className="group px-8 py-4 border-2 border-black text-black font-semibold rounded-full transition-all duration-300 hover:bg-black hover:text-white focus:ring-4 focus:ring-black/20"
                 whileHover={{ scale: 1.05 }}
@@ -122,9 +131,9 @@ const HeroSection = memo(() => {
                 Nous Contacter
               </motion.a>
             </motion.div>
-            
+
             {/* Stats rapides */}
-            <motion.div 
+            <motion.div
               className="grid grid-cols-3 gap-8 pt-8 border-t border-gray-200"
               variants={itemVariants}
             >
@@ -144,10 +153,7 @@ const HeroSection = memo(() => {
           </motion.div>
 
           {/* Visuel */}
-          <motion.div 
-            className="relative"
-            variants={itemVariants}
-          >
+          <motion.div className="relative" variants={itemVariants}>
             {/* Image principale avec overlay interactif */}
             <div className="relative overflow-hidden rounded-3xl shadow-elegant">
               <div className="aspect-[4/5] bg-gradient-to-br from-gray-200 to-gray-300 flex items-center justify-center">
@@ -159,26 +165,28 @@ const HeroSection = memo(() => {
                   <p className="text-sm">Boucherie de qualité</p>
                 </div>
               </div>
-              
+
               {/* Overlay interactif */}
-              <motion.div 
+              <motion.div
                 className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-8"
                 whileHover={{ opacity: 1 }}
               >
-                <motion.div 
+                <motion.div
                   className="text-white text-center"
                   initial={{ y: 20, opacity: 0 }}
                   whileHover={{ y: 0, opacity: 1 }}
                   transition={{ duration: 0.3 }}
                 >
-                  <h3 className="text-xl font-semibold mb-2">Tradition & Excellence</h3>
+                  <h3 className="text-xl font-semibold mb-2">
+                    Tradition & Excellence
+                  </h3>
                   <p className="text-sm opacity-90">Depuis 1985</p>
                 </motion.div>
               </motion.div>
             </div>
 
             {/* Badges flottants */}
-            <motion.div 
+            <motion.div
               className="absolute -top-4 -right-4 bg-secondary text-white p-4 rounded-2xl shadow-elegant"
               animate={{ y: [0, -10, 0] }}
               transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
@@ -186,10 +194,15 @@ const HeroSection = memo(() => {
               <FaAward className="w-6 h-6" />
             </motion.div>
 
-            <motion.div 
+            <motion.div
               className="absolute -bottom-4 -left-4 bg-black text-white p-4 rounded-2xl shadow-elegant"
               animate={{ y: [0, 10, 0] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+              transition={{
+                duration: 4,
+                repeat: Infinity,
+                ease: "easeInOut",
+                delay: 1,
+              }}
             >
               <FaUsers className="w-6 h-6" />
             </motion.div>
@@ -197,7 +210,7 @@ const HeroSection = memo(() => {
         </motion.div>
 
         {/* Indicateur de scroll amélioré */}
-        <motion.div 
+        <motion.div
           className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -223,6 +236,6 @@ const HeroSection = memo(() => {
   );
 });
 
-HeroSection.displayName = 'HeroSection';
+HeroSection.displayName = "HeroSection";
 
 export default HeroSection;

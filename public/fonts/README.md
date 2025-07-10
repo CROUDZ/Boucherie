@@ -10,6 +10,7 @@ Pour de meilleures performances et une typographie optimale, remplacez le fichie
    - Extraire le fichier `Inter-Variable.woff2` depuis `/fonts/`
 
 2. **Installation :**
+
    ```bash
    # Renommer et copier le fichier
    cp Inter-Variable.woff2 public/fonts/inter-var.woff2

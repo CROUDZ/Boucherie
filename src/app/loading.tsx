@@ -6,7 +6,9 @@ export default function Loading() {
         {/* Logo animé */}
         <div className="relative mx-auto">
           <div className="w-20 h-20 bg-gradient-to-br from-bordeaux-600 to-bordeaux-800 rounded-3xl flex items-center justify-center shadow-2xl shadow-bordeaux-500/20 animate-pulse">
-            <span className="text-white font-bold text-3xl font-display">B</span>
+            <span className="text-white font-bold text-3xl font-display">
+              B
+            </span>
           </div>
           {/* Cercles animés autour du logo */}
           <div className="absolute inset-0 rounded-3xl border-2 border-bordeaux-300 animate-ping"></div>
@@ -28,7 +30,7 @@ export default function Loading() {
           <p className="text-lg text-gray-600 animate-pulse">
             Chargement en cours...
           </p>
-          
+
           {/* Barre de progression stylisée */}
           <div className="w-64 h-2 bg-gray-200 rounded-full overflow-hidden mx-auto">
             <div className="h-full bg-gradient-to-r from-bordeaux-500 to-gold-500 rounded-full animate-pulse"></div>

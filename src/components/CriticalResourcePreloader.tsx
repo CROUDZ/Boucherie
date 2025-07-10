@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import Script from 'next/script';
+import Script from "next/script";
 
 export function CriticalResourcePreloader() {
   return (
@@ -13,17 +13,21 @@ export function CriticalResourcePreloader() {
         type="font/woff2"
         crossOrigin="anonymous"
       />
-      
+
       {/* Prefetch des pages importantes */}
       <link rel="prefetch" href="/api/content/home.json" />
       <link rel="prefetch" href="/api/content/products.json" />
       <link rel="prefetch" href="/content/home.json" />
       <link rel="prefetch" href="/content/products.json" />
-      
+
       {/* Preconnect pour les domaines externes critiques */}
       <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      
+      <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossOrigin="anonymous"
+      />
+
       {/* Script pour le préchargement intelligent des composants */}
       <Script
         id="intelligent-preloader"

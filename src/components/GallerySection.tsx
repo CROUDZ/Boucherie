@@ -1,8 +1,18 @@
-'use client';
+"use client";
 
-import { motion } from 'framer-motion';
-import { FaStore, FaCut, FaUserCheck, FaCarrot, FaDrumstickBite, FaShoppingCart, FaUtensils, FaStar, FaCamera } from 'react-icons/fa';
-import { useState } from 'react';
+import { motion } from "framer-motion";
+import {
+  FaStore,
+  FaCut,
+  FaUserCheck,
+  FaCarrot,
+  FaDrumstickBite,
+  FaShoppingCart,
+  FaUtensils,
+  FaStar,
+  FaCamera,
+} from "react-icons/fa";
+import { useState } from "react";
 
 interface GalleryImage {
   id: number;
@@ -14,8 +24,8 @@ interface GalleryImage {
 }
 
 const GallerySection: React.FC = () => {
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+
   // Images avec descriptions et gradients améliorés
   const galleryImages: GalleryImage[] = [
     {
@@ -24,7 +34,7 @@ const GallerySection: React.FC = () => {
       icon: FaStore,
       category: "boutique",
       description: "Notre belle vitrine accueillante",
-      gradient: "from-blue-600 to-purple-600"
+      gradient: "from-blue-600 to-purple-600",
     },
     {
       id: 2,
@@ -32,7 +42,7 @@ const GallerySection: React.FC = () => {
       icon: FaCut,
       category: "viandes",
       description: "Sélection de viandes de première qualité",
-      gradient: "from-red-600 to-pink-600"
+      gradient: "from-red-600 to-pink-600",
     },
     {
       id: 3,
@@ -40,7 +50,7 @@ const GallerySection: React.FC = () => {
       icon: FaUserCheck,
       category: "savoir-faire",
       description: "L'art de la découpe traditionnelle",
-      gradient: "from-secondary to-red-700"
+      gradient: "from-secondary to-red-700",
     },
     {
       id: 4,
@@ -48,7 +58,7 @@ const GallerySection: React.FC = () => {
       icon: FaCarrot,
       category: "charcuterie",
       description: "Nos spécialités faites maison",
-      gradient: "from-orange-600 to-yellow-600"
+      gradient: "from-orange-600 to-yellow-600",
     },
     {
       id: 5,
@@ -56,7 +66,7 @@ const GallerySection: React.FC = () => {
       icon: FaDrumstickBite,
       category: "volailles",
       description: "Élevage au grain, qualité supérieure",
-      gradient: "from-amber-600 to-orange-600"
+      gradient: "from-amber-600 to-orange-600",
     },
     {
       id: 6,
@@ -64,7 +74,7 @@ const GallerySection: React.FC = () => {
       icon: FaShoppingCart,
       category: "boutique",
       description: "Un accueil chaleureux et professionnel",
-      gradient: "from-green-600 to-teal-600"
+      gradient: "from-green-600 to-teal-600",
     },
     {
       id: 7,
@@ -72,7 +82,7 @@ const GallerySection: React.FC = () => {
       icon: FaUtensils,
       category: "savoir-faire",
       description: "Techniques transmises de père en fils",
-      gradient: "from-indigo-600 to-blue-600"
+      gradient: "from-indigo-600 to-blue-600",
     },
     {
       id: 8,
@@ -80,36 +90,59 @@ const GallerySection: React.FC = () => {
       icon: FaStar,
       category: "viandes",
       description: "Garantie halal et traçabilité",
-      gradient: "from-yellow-600 to-red-600"
-    }
+      gradient: "from-yellow-600 to-red-600",
+    },
   ];
 
   const categories = [
-    { id: 'all', label: 'Tout voir', count: galleryImages.length },
-    { id: 'viandes', label: 'Viandes', count: galleryImages.filter(img => img.category === 'viandes').length },
-    { id: 'charcuterie', label: 'Charcuterie', count: galleryImages.filter(img => img.category === 'charcuterie').length },
-    { id: 'volailles', label: 'Volailles', count: galleryImages.filter(img => img.category === 'volailles').length },
-    { id: 'savoir-faire', label: 'Savoir-faire', count: galleryImages.filter(img => img.category === 'savoir-faire').length },
-    { id: 'boutique', label: 'Boutique', count: galleryImages.filter(img => img.category === 'boutique').length }
+    { id: "all", label: "Tout voir", count: galleryImages.length },
+    {
+      id: "viandes",
+      label: "Viandes",
+      count: galleryImages.filter((img) => img.category === "viandes").length,
+    },
+    {
+      id: "charcuterie",
+      label: "Charcuterie",
+      count: galleryImages.filter((img) => img.category === "charcuterie")
+        .length,
+    },
+    {
+      id: "volailles",
+      label: "Volailles",
+      count: galleryImages.filter((img) => img.category === "volailles").length,
+    },
+    {
+      id: "savoir-faire",
+      label: "Savoir-faire",
+      count: galleryImages.filter((img) => img.category === "savoir-faire")
+        .length,
+    },
+    {
+      id: "boutique",
+      label: "Boutique",
+      count: galleryImages.filter((img) => img.category === "boutique").length,
+    },
   ];
 
-  const filteredImages = selectedCategory === 'all' 
-    ? galleryImages 
-    : galleryImages.filter(image => image.category === selectedCategory);
+  const filteredImages =
+    selectedCategory === "all"
+      ? galleryImages
+      : galleryImages.filter((image) => image.category === selectedCategory);
 
   return (
-    <section 
-      id="galerie" 
+    <section
+      id="galerie"
       className="section-padding bg-gradient-to-br from-gray-50 via-white to-gray-100 relative overflow-hidden"
       aria-label="Galerie photos de la boucherie"
     >
       {/* Éléments décoratifs */}
       <div className="absolute top-20 right-10 w-32 h-32 bg-secondary/10 rounded-full blur-3xl"></div>
       <div className="absolute bottom-20 left-10 w-40 h-40 bg-black/5 rounded-full blur-3xl"></div>
-      
+
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* En-tête de section amélioré */}
-        <motion.div 
+        <motion.div
           className="text-center mb-20"
           initial={{ opacity: 0, y: 50 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -125,21 +158,21 @@ const GallerySection: React.FC = () => {
             <FaCamera className="mr-2" />
             Découvrez notre univers
           </motion.div>
-          
+
           <h2 className="section-title">
             Notre <span className="text-secondary">Galerie</span>
           </h2>
-          
+
           <div className="w-24 h-1 bg-gradient-to-r from-secondary to-black mx-auto mb-8"></div>
-          
+
           <p className="section-subtitle">
-            Plongez dans l'univers de notre boucherie artisanale 
-            et découvrez notre savoir-faire traditionnel à travers ces moments capturés
+            Plongez dans l'univers de notre boucherie artisanale et découvrez
+            notre savoir-faire traditionnel à travers ces moments capturés
           </p>
         </motion.div>
 
         {/* Filtres de catégories améliorés */}
-        <motion.div 
+        <motion.div
           className="flex flex-wrap justify-center gap-3 mb-16"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -152,8 +185,8 @@ const GallerySection: React.FC = () => {
               onClick={() => setSelectedCategory(category.id)}
               className={`group relative px-6 py-3 rounded-2xl font-semibold transition-all duration-300 overflow-hidden ${
                 selectedCategory === category.id
-                  ? 'text-white shadow-elegant'
-                  : 'bg-white text-gray-700 hover:bg-gray-50 shadow-soft'
+                  ? "text-white shadow-elegant"
+                  : "bg-white text-gray-700 hover:bg-gray-50 shadow-soft"
               }`}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -171,11 +204,13 @@ const GallerySection: React.FC = () => {
               )}
               <span className="relative z-10 flex items-center space-x-2">
                 <span>{category.label}</span>
-                <span className={`text-xs px-2 py-1 rounded-full ${
-                  selectedCategory === category.id 
-                    ? 'bg-white/20 text-white' 
-                    : 'bg-secondary/10 text-secondary'
-                }`}>
+                <span
+                  className={`text-xs px-2 py-1 rounded-full ${
+                    selectedCategory === category.id
+                      ? "bg-white/20 text-white"
+                      : "bg-secondary/10 text-secondary"
+                  }`}
+                >
                   {category.count}
                 </span>
               </span>
@@ -184,15 +219,15 @@ const GallerySection: React.FC = () => {
         </motion.div>
 
         {/* Grille d'images améliorée */}
-        <motion.div 
+        <motion.div
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-16"
           layout
         >
           {filteredImages.map((image, index) => {
             const IconComponent = image.icon;
             return (
-              <motion.div 
-                key={image.id} 
+              <motion.div
+                key={image.id}
                 className="group relative aspect-square bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-elegant cursor-pointer"
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -204,12 +239,12 @@ const GallerySection: React.FC = () => {
                 tabIndex={0}
               >
                 {/* Gradient de fond */}
-                <motion.div 
+                <motion.div
                   className={`absolute inset-0 bg-gradient-to-br ${image.gradient} opacity-90`}
                   whileHover={{ scale: 1.1 }}
                   transition={{ duration: 0.4 }}
                 />
-                
+
                 {/* Contenu principal */}
                 <div className="relative z-10 h-full flex flex-col items-center justify-center text-white p-6">
                   <motion.div
@@ -219,18 +254,18 @@ const GallerySection: React.FC = () => {
                   >
                     <IconComponent className="w-16 h-16" aria-hidden="true" />
                   </motion.div>
-                  
+
                   <h3 className="text-lg font-bold mb-2 text-center">
                     {image.alt}
                   </h3>
-                  
+
                   <p className="text-sm text-center opacity-90 group-hover:opacity-100 transition-opacity duration-300">
                     {image.description}
                   </p>
                 </div>
-                
+
                 {/* Overlay d'interaction */}
-                <motion.div 
+                <motion.div
                   className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-300 flex items-center justify-center"
                   initial={{ opacity: 0 }}
                   whileHover={{ opacity: 1 }}
@@ -240,8 +275,18 @@ const GallerySection: React.FC = () => {
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.9 }}
                   >
-                    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    <svg
+                      className="w-6 h-6 text-white"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                      />
                     </svg>
                   </motion.div>
                 </motion.div>
@@ -251,7 +296,7 @@ const GallerySection: React.FC = () => {
         </motion.div>
 
         {/* Section de call-to-action améliorée */}
-        <motion.div 
+        <motion.div
           className="text-center"
           initial={{ opacity: 0, y: 50 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -259,24 +304,24 @@ const GallerySection: React.FC = () => {
           transition={{ duration: 0.8, delay: 0.4 }}
         >
           <div className="bg-white rounded-3xl p-8 lg:p-12 shadow-elegant border border-gray-100">
-            <motion.div 
+            <motion.div
               className="w-20 h-20 bg-gradient-to-br from-secondary to-black rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-elegant"
               animate={{ rotate: [0, 5, -5, 0] }}
               transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
             >
               <FaCamera className="w-10 h-10 text-white" />
             </motion.div>
-            
+
             <h3 className="text-3xl lg:text-4xl font-bold mb-6 font-display text-black">
               Venez Découvrir <span className="text-secondary">En Réel</span>
             </h3>
-            
+
             <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
-              Ces images ne représentent qu'un aperçu de notre passion. 
-              Venez découvrir nos produits directement en boutique et laissez-vous 
+              Ces images ne représentent qu'un aperçu de notre passion. Venez
+              découvrir nos produits directement en boutique et laissez-vous
               séduire par la qualité de notre savoir-faire artisanal !
             </p>
-            
+
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <motion.a
                 href="#contact"
@@ -286,7 +331,7 @@ const GallerySection: React.FC = () => {
               >
                 Nous rendre visite
               </motion.a>
-              
+
               <motion.a
                 href="#produits"
                 className="btn-outline"

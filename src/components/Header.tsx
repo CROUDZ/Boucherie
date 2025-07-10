@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FaBars, FaTimes } from 'react-icons/fa';
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { FaBars, FaTimes } from "react-icons/fa";
 
 interface MenuItem {
   label: string;
@@ -10,11 +10,11 @@ interface MenuItem {
 }
 
 const menuItems: MenuItem[] = [
-  { label: 'Accueil', href: '#accueil' },
-  { label: 'Produits', href: '#produits' },
-  { label: 'Engagements', href: '#engagements' },
-  { label: 'Galerie', href: '#galerie' },
-  { label: 'Contact', href: '#contact' },
+  { label: "Accueil", href: "#accueil" },
+  { label: "Produits", href: "#produits" },
+  { label: "Engagements", href: "#engagements" },
+  { label: "Galerie", href: "#galerie" },
+  { label: "Contact", href: "#contact" },
 ];
 
 const Header = () => {
@@ -26,31 +26,33 @@ const Header = () => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   return (
-    <motion.header 
+    <motion.header
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ${
-        isScrolled 
-          ? 'bg-white/95 backdrop-blur-sm shadow-elegant py-2' 
-          : 'bg-white/90 backdrop-blur-sm py-4'
+        isScrolled
+          ? "bg-white/95 backdrop-blur-sm shadow-elegant py-2"
+          : "bg-white/90 backdrop-blur-sm py-4"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16 w-full">
           {/* Logo et nom - Design amélioré */}
-          <motion.div 
+          <motion.div
             className="flex items-center space-x-4"
             whileHover={{ scale: 1.02 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 10 }}
+            transition={{ type: "spring", stiffness: 400, damping: 10 }}
           >
             <div className="relative">
               <div className="w-12 h-12 bg-gradient-to-br from-secondary to-black rounded-xl flex items-center justify-center shadow-elegant">
-                <span className="text-white font-bold text-xl font-display">B</span>
+                <span className="text-white font-bold text-xl font-display">
+                  B
+                </span>
               </div>
               <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-secondary rounded-full"></div>
             </div>
@@ -65,7 +67,11 @@ const Header = () => {
           </motion.div>
 
           {/* Menu desktop - Design amélioré */}
-          <nav className="hidden lg:flex space-x-1" role="navigation" aria-label="Menu principal">
+          <nav
+            className="hidden lg:flex space-x-1"
+            role="navigation"
+            aria-label="Menu principal"
+          >
             {menuItems.map((item, index) => (
               <motion.div
                 key={item.label}
@@ -103,10 +109,11 @@ const Header = () => {
               animate={{ rotate: isMenuOpen ? 180 : 0 }}
               transition={{ duration: 0.3 }}
             >
-              {isMenuOpen ? 
-                <FaTimes size={24} className="text-secondary" /> : 
+              {isMenuOpen ? (
+                <FaTimes size={24} className="text-secondary" />
+              ) : (
                 <FaBars size={24} className="text-gray-700" />
-              }
+              )}
             </motion.div>
           </motion.button>
         </div>
