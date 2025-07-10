@@ -7,6 +7,38 @@
   NPM_VERSION = "10"
   NODE_OPTIONS = "--max-old-space-size=4096"
 
+# Configuration pour Next.js avec export statique
+[build.processing]
+  skip_processing = false
+
+[build.processing.css]
+  bundle = true
+  minify = true
+
+[build.processing.js]
+  bundle = true
+  minify = true
+
+# Headers spécifiques pour les fichiers JavaScript
+[[headers]]
+  for = "/_next/static/chunks/*.js"
+  [headers.values]
+    Content-Type = "application/javascript; charset=utf-8"
+    Cache-Control = "public, immutable, max-age=31536000"
+
+# Headers pour les fichiers CSS
+[[headers]]
+  for = "/_next/static/css/*.css"
+  [headers.values]
+    Content-Type = "text/css; charset=utf-8"
+    Cache-Control = "public, immutable, max-age=31536000"
+
+# Headers pour tous les assets Next.js
+[[headers]]
+  for = "/_next/*"
+  [headers.values]
+    Cache-Control = "public, immutable, max-age=31536000"
+
 # Headers de performance et sécurité
 [[headers]]
   for = "/*"
@@ -16,12 +48,6 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-
-# Cache pour les assets statiques Next.js
-[[headers]]
-  for = "/_next/static/*"
-  [headers.values]
-    Cache-Control = "public, immutable, max-age=31536000"
 
 # Cache pour les fichiers de contenu
 [[headers]]
@@ -36,14 +62,29 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000"
 
+# Headers pour les icônes
+[[headers]]
+  for = "/*.png"
+  [headers.values]
+    Content-Type = "image/png"
+    Cache-Control = "public, max-age=31536000"
+
+# Headers pour les polices
+[[headers]]
+  for = "/*.woff2"
+  [headers.values]
+    Content-Type = "font/woff2"
+    Cache-Control = "public, max-age=31536000"
+
 # Redirections pour les API vers les fichiers statiques
 [[redirects]]
   from = "/api/content/*"
   to = "/content/:splat"
   status = 200
 
-# Redirection pour les fichiers manquants vers la page d'accueil
+# Redirection SPA pour Next.js - DOIT être la dernière règle
 [[redirects]]
   from = "/*"
-  to = "/"
-  status = 404
+  to = "/index.html"
+  status = 200
+  force = false

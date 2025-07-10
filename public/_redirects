@@ -1,9 +1,5 @@
 # Redirections spécifiques pour les assets et API
 /api/content/*  /content/:splat  200
-/_next/*        /_next/:splat    200
 
-# Redirections pour l'admin CMS
-/admin/*  /admin/index.html  200
-
-# Fallback pour toutes les autres routes vers la page d'accueil
-/*        /  404
+# SPA fallback pour Next.js - DOIT être la dernière règle
+/*        /index.html       200
