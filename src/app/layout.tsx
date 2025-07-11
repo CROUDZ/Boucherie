@@ -288,16 +288,20 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
         />
-        
+
         {/* Netlify Identity Widget */}
-        <script src="https://identity.netlify.com/v1/netlify-identity-widget.js" async></script>
+        <script
+          src="https://identity.netlify.com/v1/netlify-identity-widget.js"
+          async
+        ></script>
       </head>
       <body>
         {children}
-        
+
         {/* Script pour gérer les redirections Netlify Identity */}
-        <script dangerouslySetInnerHTML={{
-          __html: `
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
             if (window.netlifyIdentity) {
               window.netlifyIdentity.on("init", user => {
                 if (!user) {
@@ -309,8 +313,9 @@ export default function RootLayout({
                 }
               });
             }
-          `
-        }} />
+          `,
+          }}
+        />
       </body>
     </html>
   );

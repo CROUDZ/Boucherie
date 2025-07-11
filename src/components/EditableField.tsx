@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useAdmin } from '@/contexts/AdminContext';
+import React, { useState, useEffect } from "react";
+import { useAdmin } from "@/contexts/AdminContext";
 
 interface EditableFieldProps {
   value: string;
@@ -14,16 +14,16 @@ interface EditableFieldProps {
 export default function EditableField({
   value,
   onSave,
-  placeholder = '',
+  placeholder = "",
   multiline = false,
-  className = '',
+  className = "",
   label,
   saving = false,
 }: EditableFieldProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(value);
   const [isSaving, setIsSaving] = useState(false);
-  
+
   const { previewMode, setHasUnsavedChanges, addNotification } = useAdmin();
 
   useEffect(() => {
@@ -44,22 +44,22 @@ export default function EditableField({
         // NE PAS marquer comme non sauvé - c'est déjà sauvé !
         // setHasUnsavedChanges(true); // ❌ ERREUR - supprimé
         addNotification({
-          type: 'success',
-          title: 'Sauvegardé',
-          message: 'Modification enregistrée avec succès'
+          type: "success",
+          title: "Sauvegardé",
+          message: "Modification enregistrée avec succès",
         });
       } else {
         addNotification({
-          type: 'error',
-          title: 'Erreur',
-          message: 'Impossible de sauvegarder la modification'
+          type: "error",
+          title: "Erreur",
+          message: "Impossible de sauvegarder la modification",
         });
       }
     } catch (error) {
       addNotification({
-        type: 'error',
-        title: 'Erreur',
-        message: 'Une erreur est survenue lors de la sauvegarde'
+        type: "error",
+        title: "Erreur",
+        message: "Une erreur est survenue lors de la sauvegarde",
       });
     } finally {
       setIsSaving(false);
@@ -72,40 +72,36 @@ export default function EditableField({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !multiline) {
+    if (e.key === "Enter" && !multiline) {
       e.preventDefault();
       handleSave();
     }
-    if (e.key === 'Escape') {
+    if (e.key === "Escape") {
       handleCancel();
     }
   };
 
   // Mode aperçu - pas d'édition possible
   if (previewMode) {
-    return (
-      <div className={className}>
-        {value || placeholder}
-      </div>
-    );
+    return <div className={className}>{value || placeholder}</div>;
   }
 
   // Mode édition actif
   if (isEditing) {
-    const InputComponent = multiline ? 'textarea' : 'input';
-    
+    const InputComponent = multiline ? "textarea" : "input";
+
     return (
       <div className="relative">
         <div className="flex items-start gap-2 bg-white border-2 border-blue-400 rounded-lg p-3 shadow-lg">
           <InputComponent
-            type={multiline ? undefined : 'text'}
+            type={multiline ? undefined : "text"}
             value={editValue}
             onChange={(e) => setEditValue(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
             className={`
               flex-1 border-0 outline-none resize-none text-gray-900 placeholder-gray-400
-              ${multiline ? 'min-h-[60px]' : ''}
+              ${multiline ? "min-h-[60px]" : ""}
               ${className}
             `}
             autoFocus
@@ -121,7 +117,7 @@ export default function EditableField({
               {isSaving || saving ? (
                 <div className="w-3 h-3 border border-white border-t-transparent rounded-full animate-spin"></div>
               ) : (
-                '✓'
+                "✓"
               )}
             </button>
             <button
@@ -152,10 +148,12 @@ export default function EditableField({
       >
         <span className="flex-1">
           {value || (
-            <span className="text-gray-400 italic">{placeholder || 'Cliquer pour éditer...'}</span>
+            <span className="text-gray-400 italic">
+              {placeholder || "Cliquer pour éditer..."}
+            </span>
           )}
         </span>
-        
+
         {/* Icône d'édition qui apparaît au survol */}
         <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 ml-2">
           <div className="bg-blue-500 text-white px-2 py-1 rounded text-xs font-medium">

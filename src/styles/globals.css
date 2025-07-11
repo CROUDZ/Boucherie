@@ -145,7 +145,7 @@ button:focus {
 }
 
 .admin-editable:hover::before {
-  content: '';
+  content: "";
   position: absolute;
   top: -2px;
   left: -2px;
@@ -158,7 +158,7 @@ button:focus {
 }
 
 .admin-editable:hover::after {
-  content: '✏️ Cliquez pour éditer';
+  content: "✏️ Cliquez pour éditer";
   position: absolute;
   top: -30px;
   left: 0;
@@ -210,9 +210,15 @@ body.admin-preview-mode .admin-toolbar {
 }
 
 @keyframes savedPulse {
-  0% { background-color: rgba(34, 197, 94, 0.2); }
-  50% { background-color: rgba(34, 197, 94, 0.4); }
-  100% { background-color: transparent; }
+  0% {
+    background-color: rgba(34, 197, 94, 0.2);
+  }
+  50% {
+    background-color: rgba(34, 197, 94, 0.4);
+  }
+  100% {
+    background-color: transparent;
+  }
 }
 
 /* Styles pour la notification de changements */
@@ -221,7 +227,7 @@ body.admin-preview-mode .admin-toolbar {
 }
 
 .admin-unsaved-indicator::before {
-  content: '';
+  content: "";
   position: absolute;
   top: -4px;
   right: -4px;

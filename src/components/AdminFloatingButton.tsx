@@ -1,16 +1,16 @@
 "use client";
 
-import React from 'react';
-import { useAdmin } from '@/contexts/AdminContext';
-import { useAuth } from '@/hooks/useAuth';
+import React from "react";
+import { useAdmin } from "@/contexts/AdminContext";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function AdminFloatingButton() {
-  const { 
-    previewMode, 
-    setPreviewMode, 
-    isSaving, 
+  const {
+    previewMode,
+    setPreviewMode,
+    isSaving,
     hasUnsavedChanges,
-    lastSaved
+    lastSaved,
   } = useAdmin();
   const { isAuthenticated } = useAuth();
 
@@ -21,13 +21,13 @@ export default function AdminFloatingButton() {
   const togglePreviewMode = () => {
     const newPreviewMode = !previewMode;
     setPreviewMode(newPreviewMode);
-    
+
     if (newPreviewMode) {
       // Activer le mode aperçu - masquer les contrôles d'édition
-      document.body.classList.add('admin-preview-mode');
+      document.body.classList.add("admin-preview-mode");
     } else {
       // Désactiver le mode aperçu - afficher les contrôles d'édition
-      document.body.classList.remove('admin-preview-mode');
+      document.body.classList.remove("admin-preview-mode");
     }
   };
 
@@ -38,9 +38,10 @@ export default function AdminFloatingButton() {
         onClick={togglePreviewMode}
         className={`
           px-4 py-3 rounded-lg font-medium text-sm shadow-lg transition-all duration-200 flex items-center gap-2
-          ${previewMode 
-            ? 'bg-purple-600 hover:bg-purple-700 text-white' 
-            : 'bg-white hover:bg-gray-50 text-gray-800 border border-gray-200'
+          ${
+            previewMode
+              ? "bg-purple-600 hover:bg-purple-700 text-white"
+              : "bg-white hover:bg-gray-50 text-gray-800 border border-gray-200"
           }
         `}
         title={previewMode ? "Retour au mode édition" : "Mode aperçu"}

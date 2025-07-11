@@ -11,15 +11,21 @@ const AdminMenu = dynamic(() => import("@/components/AdminMenu"), {
   ssr: false,
 });
 
-const NotificationManager = dynamic(() => import("@/components/admin/NotificationManager"), {
-  loading: () => null,
-  ssr: false,
-});
+const NotificationManager = dynamic(
+  () => import("@/components/admin/NotificationManager"),
+  {
+    loading: () => null,
+    ssr: false,
+  },
+);
 
-const BeforeUnloadHandler = dynamic(() => import("@/components/admin/BeforeUnloadHandler"), {
-  loading: () => null,
-  ssr: false,
-});
+const BeforeUnloadHandler = dynamic(
+  () => import("@/components/admin/BeforeUnloadHandler"),
+  {
+    loading: () => null,
+    ssr: false,
+  },
+);
 
 interface AdminWrapperProps {
   children: React.ReactNode;

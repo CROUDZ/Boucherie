@@ -64,8 +64,12 @@
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 /* Styles pour les boutons admin */
@@ -103,7 +107,7 @@
     bottom: 1rem;
     right: 1rem;
   }
-  
+
   .admin-editable {
     font-size: 14px;
   }

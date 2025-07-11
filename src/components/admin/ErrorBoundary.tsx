@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React from 'react';
+import React from "react";
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -13,28 +13,31 @@ interface ErrorBoundaryProps {
   fallback?: React.ComponentType<{ error?: Error; resetError: () => void }>;
 }
 
-export default class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
+export default class ErrorBoundary extends React.Component<
+  ErrorBoundaryProps,
+  ErrorBoundaryState
+> {
   constructor(props: ErrorBoundaryProps) {
     super(props);
     this.state = { hasError: false };
   }
 
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
-    return { 
-      hasError: true, 
-      error 
+    return {
+      hasError: true,
+      error,
     };
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error('ErrorBoundary caught an error:', error, errorInfo);
+    console.error("ErrorBoundary caught an error:", error, errorInfo);
     this.setState({
       error,
-      errorInfo
+      errorInfo,
     });
 
     // Log to error tracking service in production
-    if (process.env.NODE_ENV === 'production') {
+    if (process.env.NODE_ENV === "production") {
       // Example: Sentry.captureException(error, { extra: errorInfo });
     }
   }
@@ -47,7 +50,12 @@ export default class ErrorBoundary extends React.Component<ErrorBoundaryProps, E
     if (this.state.hasError) {
       if (this.props.fallback) {
         const FallbackComponent = this.props.fallback;
-        return <FallbackComponent error={this.state.error} resetError={this.resetError} />;
+        return (
+          <FallbackComponent
+            error={this.state.error}
+            resetError={this.resetError}
+          />
+        );
       }
 
       return (
@@ -73,10 +81,11 @@ export default class ErrorBoundary extends React.Component<ErrorBoundaryProps, E
               </h3>
               <div className="mt-2 text-sm text-red-700">
                 <p className="mb-2">
-                  {this.state.error?.message || 'Une erreur inattendue s\'est produite dans l\'interface d\'administration.'}
+                  {this.state.error?.message ||
+                    "Une erreur inattendue s'est produite dans l'interface d'administration."}
                 </p>
-                
-                {process.env.NODE_ENV === 'development' && this.state.error && (
+
+                {process.env.NODE_ENV === "development" && this.state.error && (
                   <details className="mt-4">
                     <summary className="cursor-pointer font-medium text-red-800 hover:text-red-900">
                       Détails techniques
@@ -87,7 +96,9 @@ export default class ErrorBoundary extends React.Component<ErrorBoundaryProps, E
                       </pre>
                       {this.state.errorInfo && (
                         <div className="mt-2">
-                          <p className="font-medium text-red-800">Informations du composant:</p>
+                          <p className="font-medium text-red-800">
+                            Informations du composant:
+                          </p>
                           <pre className="text-xs text-red-900 whitespace-pre-wrap">
                             {this.state.errorInfo.componentStack}
                           </pre>

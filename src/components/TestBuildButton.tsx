@@ -1,26 +1,27 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { useAdmin } from '@/contexts/AdminContext';
+import React from "react";
+import { useAdmin } from "@/contexts/AdminContext";
 
 export default function TestBuildButton() {
-  const { setHasUnsavedChanges, hasUnsavedChanges, addNotification } = useAdmin();
+  const { setHasUnsavedChanges, hasUnsavedChanges, addNotification } =
+    useAdmin();
 
   const triggerBuildPopup = () => {
     setHasUnsavedChanges(true);
     addNotification({
-      type: 'info',
-      title: 'Test Build',
-      message: 'Popup de build déclenchée manuellement'
+      type: "info",
+      title: "Test Build",
+      message: "Popup de build déclenchée manuellement",
     });
   };
 
   const resetChanges = () => {
     setHasUnsavedChanges(false);
     addNotification({
-      type: 'success', 
-      title: 'Reset',
-      message: 'Changements réinitialisés'
+      type: "success",
+      title: "Reset",
+      message: "Changements réinitialisés",
     });
   };
 

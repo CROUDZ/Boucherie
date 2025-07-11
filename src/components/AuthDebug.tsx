@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { useAuth } from '@/hooks/useAuth';
-import { useAdmin } from '@/contexts/AdminContext';
+import React from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { useAdmin } from "@/contexts/AdminContext";
 
 export default function AuthDebug() {
   const { user, loading, error, isAuthenticated, isAdmin } = useAuth();
@@ -15,20 +15,20 @@ export default function AuthDebug() {
         <div>Loading: {loading.toString()}</div>
         <div>Authenticated: {isAuthenticated.toString()}</div>
         <div>Is Admin: {isAdmin.toString()}</div>
-        <div>User: {user ? user.email : 'null'}</div>
-        <div>Error: {error || 'none'}</div>
+        <div>User: {user ? user.email : "null"}</div>
+        <div>Error: {error || "none"}</div>
         <div>Has Unsaved Changes: {hasUnsavedChanges.toString()}</div>
         <div>Admin Mode Env: {process.env.NEXT_PUBLIC_ADMIN_MODE}</div>
         <div>Node Env: {process.env.NODE_ENV}</div>
       </div>
       <div className="mt-2 space-x-2">
-        <button 
+        <button
           onClick={() => setHasUnsavedChanges(true)}
           className="px-2 py-1 bg-red-500 text-white rounded text-xs"
         >
           Set Changes
         </button>
-        <button 
+        <button
           onClick={() => setHasUnsavedChanges(false)}
           className="px-2 py-1 bg-green-500 text-white rounded text-xs"
         >

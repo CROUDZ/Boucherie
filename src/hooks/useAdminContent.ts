@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from "react";
 
 export interface ContentData {
   [key: string]: unknown;
@@ -13,78 +13,85 @@ export function useAdminContent(fileName: string) {
 
   // Check if we're in admin mode
   useEffect(() => {
-    setIsAdminMode(process.env.NEXT_PUBLIC_ADMIN_MODE === 'true');
+    setIsAdminMode(process.env.NEXT_PUBLIC_ADMIN_MODE === "true");
   }, []);
 
   // Charger le contenu
   const loadContent = useCallback(async () => {
     try {
       setLoading(true);
-      
+
       if (isAdminMode) {
         // In admin mode, use the admin API route
         const response = await fetch(`/api/admin-content?file=${fileName}`);
-        if (!response.ok) throw new Error('Failed to load content from API');
+        if (!response.ok) throw new Error("Failed to load content from API");
         const data = await response.json();
         setContent(data);
       } else {
         // In production mode, use static files
         const response = await fetch(`/content/${fileName}.json`);
-        if (!response.ok) throw new Error('Failed to load content from static files');
+        if (!response.ok)
+          throw new Error("Failed to load content from static files");
         const data = await response.json();
         setContent(data);
       }
-      
+
       setError(null);
     } catch (err) {
-      setError('Erreur lors du chargement du contenu');
-      console.error('Error loading content:', err);
+      setError("Erreur lors du chargement du contenu");
+      console.error("Error loading content:", err);
     } finally {
       setLoading(false);
     }
   }, [fileName, isAdminMode]);
 
   // Sauvegarder le contenu
-  const saveContent = useCallback(async (newContent: ContentData) => {
-    if (!isAdminMode) {
-      // In production mode, content saving is disabled
-      setError('Sauvegarde non disponible en mode production');
-      return false;
-    }
+  const saveContent = useCallback(
+    async (newContent: ContentData) => {
+      if (!isAdminMode) {
+        // In production mode, content saving is disabled
+        setError("Sauvegarde non disponible en mode production");
+        return false;
+      }
 
-    try {
-      setSaving(true);
-      const response = await fetch('/api/admin-content', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          file: fileName,
-          content: newContent,
-        }),
-      });
+      try {
+        setSaving(true);
+        const response = await fetch("/api/admin-content", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            file: fileName,
+            content: newContent,
+          }),
+        });
 
-      if (!response.ok) throw new Error('Failed to save content');
-      
-      setContent(newContent);
-      setError(null);
-      return true;
-    } catch (err) {
-      setError('Erreur lors de la sauvegarde');
-      console.error('Error saving content:', err);
-      return false;
-    } finally {
-      setSaving(false);
-    }
-  }, [fileName, isAdminMode]);
+        if (!response.ok) throw new Error("Failed to save content");
+
+        setContent(newContent);
+        setError(null);
+        return true;
+      } catch (err) {
+        setError("Erreur lors de la sauvegarde");
+        console.error("Error saving content:", err);
+        return false;
+      } finally {
+        setSaving(false);
+      }
+    },
+    [fileName, isAdminMode],
+  );
 
   // Mettre à jour une propriété spécifique
-  const updateField = useCallback((field: string, value: unknown) => {
-    const newContent = { ...content, [field]: value };
-    setContent(newContent);
-    return newContent;
-  }, [content]);
+  const updateField = useCallback(
+    (field: string, value: unknown) => {
+      const newContent = { ...content, [field]: value };
+      setContent(newContent);
+      return newContent;
+    },
+    [content],
+  );
 
   useEffect(() => {
     loadContent();

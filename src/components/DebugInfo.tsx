@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
 
 export default function DebugInfo() {
   const [debugInfo, setDebugInfo] = useState<any>({});
@@ -9,8 +9,11 @@ export default function DebugInfo() {
     setDebugInfo({
       NEXT_PUBLIC_ADMIN_MODE: process.env.NEXT_PUBLIC_ADMIN_MODE,
       NODE_ENV: process.env.NODE_ENV,
-      window: typeof window !== 'undefined' ? 'defined' : 'undefined',
-      netlifyIdentity: typeof window !== 'undefined' && window.netlifyIdentity ? 'loaded' : 'not loaded'
+      window: typeof window !== "undefined" ? "defined" : "undefined",
+      netlifyIdentity:
+        typeof window !== "undefined" && window.netlifyIdentity
+          ? "loaded"
+          : "not loaded",
     });
   }, []);
 

@@ -17,7 +17,14 @@ export interface NetlifyIdentityConfig {
 export interface ContentField {
   key: string;
   value: string;
-  type: 'text' | 'textarea' | 'image' | 'rich-text' | 'number' | 'boolean' | 'select';
+  type:
+    | "text"
+    | "textarea"
+    | "image"
+    | "rich-text"
+    | "number"
+    | "boolean"
+    | "select";
   label: string;
   required?: boolean;
   validation?: {
@@ -49,7 +56,7 @@ export interface GitCommitRequest {
 
 export interface AdminNotification {
   id: string;
-  type: 'success' | 'error' | 'warning' | 'info';
+  type: "success" | "error" | "warning" | "info";
   title: string;
   message: string;
   timestamp: Date;

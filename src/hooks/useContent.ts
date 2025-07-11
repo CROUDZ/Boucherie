@@ -18,55 +18,58 @@ export function useContent<T = ContentData>(
   const [error, setError] = useState<string | null>(null);
 
   // Fonction de chargement du contenu
-  const loadContent = useCallback(async (forceRefresh = false) => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      // Pour l'export statique, utiliser le contenu statique d'abord
-      if (typeof window === "undefined") {
-        // Côté serveur, utiliser le contenu statique
-        const staticContent = getStaticContent<T>(contentFile);
-        setContent(staticContent);
-        setLoading(false);
-        return;
-      }
-
-      // Côté client, essayer de charger dynamiquement avec fallback
+  const loadContent = useCallback(
+    async (forceRefresh = false) => {
       try {
-        // Si forceRefresh est true, charger directement depuis l'API sans cache
-        if (forceRefresh) {
-          const response = await fetch(`/api/content/${contentFile}`, {
-            cache: "no-store",
-            headers: {
-              'Cache-Control': 'no-cache',
-              'Pragma': 'no-cache',
-            },
-          });
-          
-          if (response.ok) {
-            const dynamicContent = await response.json() as T;
-            setContent(dynamicContent);
-            return;
-          }
+        setLoading(true);
+        setError(null);
+
+        // Pour l'export statique, utiliser le contenu statique d'abord
+        if (typeof window === "undefined") {
+          // Côté serveur, utiliser le contenu statique
+          const staticContent = getStaticContent<T>(contentFile);
+          setContent(staticContent);
+          setLoading(false);
+          return;
         }
-        
-        // Sinon, utiliser la fonction normale avec cache
-        const dynamicContent = await loadContentClientSide<T>(contentFile);
-        setContent(dynamicContent);
-      } catch (clientError) {
-        console.warn("Falling back to static content:", clientError);
-        // Fallback vers le contenu statique
-        const staticContent = getStaticContent<T>(contentFile);
-        setContent(staticContent);
+
+        // Côté client, essayer de charger dynamiquement avec fallback
+        try {
+          // Si forceRefresh est true, charger directement depuis l'API sans cache
+          if (forceRefresh) {
+            const response = await fetch(`/api/content/${contentFile}`, {
+              cache: "no-store",
+              headers: {
+                "Cache-Control": "no-cache",
+                Pragma: "no-cache",
+              },
+            });
+
+            if (response.ok) {
+              const dynamicContent = (await response.json()) as T;
+              setContent(dynamicContent);
+              return;
+            }
+          }
+
+          // Sinon, utiliser la fonction normale avec cache
+          const dynamicContent = await loadContentClientSide<T>(contentFile);
+          setContent(dynamicContent);
+        } catch (clientError) {
+          console.warn("Falling back to static content:", clientError);
+          // Fallback vers le contenu statique
+          const staticContent = getStaticContent<T>(contentFile);
+          setContent(staticContent);
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Unknown error");
+        console.error("Error loading content:", err);
+      } finally {
+        setLoading(false);
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unknown error");
-      console.error("Error loading content:", err);
-    } finally {
-      setLoading(false);
-    }
-  }, [contentFile]);
+    },
+    [contentFile],
+  );
 
   useEffect(() => {
     loadContent(false);

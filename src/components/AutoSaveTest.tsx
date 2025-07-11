@@ -1,11 +1,12 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { useAdmin } from '@/contexts/AdminContext';
+import React, { useState } from "react";
+import { useAdmin } from "@/contexts/AdminContext";
 
 export default function AutoSaveTest() {
-  const [testValue, setTestValue] = useState('');
-  const { hasUnsavedChanges, setHasUnsavedChanges, autoSave, isSaving } = useAdmin();
+  const [testValue, setTestValue] = useState("");
+  const { hasUnsavedChanges, setHasUnsavedChanges, autoSave, isSaving } =
+    useAdmin();
 
   const handleChange = (value: string) => {
     setTestValue(value);
@@ -25,16 +26,17 @@ export default function AutoSaveTest() {
   return (
     <div className="fixed bottom-4 left-4 z-40 bg-white p-4 rounded-lg shadow-lg border max-w-sm">
       <h3 className="font-bold text-sm mb-3">Test Sauvegarde</h3>
-      
+
       <div className="space-y-2 text-xs">
         <div>
-          <strong>Sauvegarde:</strong> {autoSave ? '✅ AUTO (désactivée)' : '❌ MANUELLE UNIQUEMENT'}
+          <strong>Sauvegarde:</strong>{" "}
+          {autoSave ? "✅ AUTO (désactivée)" : "❌ MANUELLE UNIQUEMENT"}
         </div>
         <div>
-          <strong>Has Changes:</strong> {hasUnsavedChanges ? '⚠️ YES' : '✅ NO'}
+          <strong>Has Changes:</strong> {hasUnsavedChanges ? "⚠️ YES" : "✅ NO"}
         </div>
         <div>
-          <strong>Is Saving:</strong> {isSaving ? '💾 YES' : '⏸️ NO'}
+          <strong>Is Saving:</strong> {isSaving ? "💾 YES" : "⏸️ NO"}
         </div>
       </div>
 
@@ -46,7 +48,7 @@ export default function AutoSaveTest() {
           placeholder="Tapez pour tester..."
           className="w-full px-2 py-1 border rounded text-xs"
         />
-        
+
         <div className="flex gap-1">
           <button
             onClick={triggerUnsavedChanges}

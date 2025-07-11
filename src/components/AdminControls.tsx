@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 interface AdminControlsProps {
   onAddItem?: () => void;
@@ -8,12 +8,12 @@ interface AdminControlsProps {
   saving?: boolean;
 }
 
-export default function AdminControls({ 
-  onAddItem, 
-  onRemoveItem, 
-  itemCount = 0, 
+export default function AdminControls({
+  onAddItem,
+  onRemoveItem,
+  itemCount = 0,
   label = "Élément",
-  saving = false 
+  saving = false,
 }: AdminControlsProps) {
   return (
     <div className="bg-purple-50 border-2 border-purple-200 rounded-lg p-4 mb-6">
@@ -43,7 +43,8 @@ export default function AdminControls({
         </div>
       </div>
       <p className="text-purple-600 text-xs mt-2">
-        Utilisez ces boutons pour ajouter ou supprimer des {label.toLowerCase()}s
+        Utilisez ces boutons pour ajouter ou supprimer des {label.toLowerCase()}
+        s
       </p>
     </div>
   );
