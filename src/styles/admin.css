@@ -1,0 +1,110 @@
+/* Styles spécifiques pour le mode administration */
+
+/* Mode aperçu - masquer les contrôles d'édition */
+.admin-preview-mode .admin-editable {
+  pointer-events: none !important;
+  cursor: default !important;
+}
+
+.admin-preview-mode .admin-editable:hover {
+  border: none !important;
+  background: transparent !important;
+}
+
+/* Mode édition - styles pour les éléments éditables */
+.admin-editable {
+  position: relative;
+  transition: all 0.2s ease-in-out;
+}
+
+.admin-editable:hover {
+  border-color: #3b82f6 !important;
+  background-color: #eff6ff !important;
+}
+
+/* Animation d'entrée pour les notifications */
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOutRight {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+.notification-enter {
+  animation: slideInRight 0.3s ease-out;
+}
+
+.notification-exit {
+  animation: slideOutRight 0.3s ease-in;
+}
+
+/* Indicateur de chargement */
+.loading-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #f3f4f6;
+  border-top: 2px solid #3b82f6;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Styles pour les boutons admin */
+.admin-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  transition: all 0.2s ease-in-out;
+  border: none;
+  cursor: pointer;
+}
+
+.admin-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.admin-button:active {
+  transform: translateY(0);
+}
+
+.admin-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .admin-floating-button {
+    bottom: 1rem;
+    right: 1rem;
+  }
+  
+  .admin-editable {
+    font-size: 14px;
+  }
+}

@@ -11,13 +11,14 @@ export function useContent<T = ContentData>(
   content: T | null;
   loading: boolean;
   error: string | null;
+  refetch: () => Promise<void>;
 } {
   const [content, setContent] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   // Fonction de chargement du contenu
-  const loadContent = useCallback(async () => {
+  const loadContent = useCallback(async (forceRefresh = false) => {
     try {
       setLoading(true);
       setError(null);
@@ -33,6 +34,24 @@ export function useContent<T = ContentData>(
 
       // Côté client, essayer de charger dynamiquement avec fallback
       try {
+        // Si forceRefresh est true, charger directement depuis l'API sans cache
+        if (forceRefresh) {
+          const response = await fetch(`/api/content/${contentFile}`, {
+            cache: "no-store",
+            headers: {
+              'Cache-Control': 'no-cache',
+              'Pragma': 'no-cache',
+            },
+          });
+          
+          if (response.ok) {
+            const dynamicContent = await response.json() as T;
+            setContent(dynamicContent);
+            return;
+          }
+        }
+        
+        // Sinon, utiliser la fonction normale avec cache
         const dynamicContent = await loadContentClientSide<T>(contentFile);
         setContent(dynamicContent);
       } catch (clientError) {
@@ -50,12 +69,17 @@ export function useContent<T = ContentData>(
   }, [contentFile]);
 
   useEffect(() => {
-    loadContent();
+    loadContent(false);
+  }, [loadContent]);
+
+  // Fonction refetch qui force le rechargement sans cache
+  const refetch = useCallback(async () => {
+    await loadContent(true);
   }, [loadContent]);
 
   // Mémoriser le résultat pour éviter les re-renders inutiles
   return useMemo(
-    () => ({ content, loading, error }),
-    [content, loading, error],
+    () => ({ content, loading, error, refetch }),
+    [content, loading, error, refetch],
   );
 }

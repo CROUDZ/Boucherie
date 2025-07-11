@@ -7,7 +7,13 @@ const forceStaticExport = process.env.FORCE_STATIC_EXPORT === 'true';
 
 const nextConfig: NextConfig = {
   // Only use static export when explicitly requested
-  ...(forceStaticExport ? { output: 'export' } : {}),
+  ...(forceStaticExport ? { 
+    output: 'export',
+    trailingSlash: true,
+    images: {
+      unoptimized: true,
+    },
+  } : {}),
   trailingSlash: true,
   eslint: {
     ignoreDuringBuilds: true,

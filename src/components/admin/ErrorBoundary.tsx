@@ -1,48 +1,124 @@
 'use client';
 
-import { useState } from 'react';
+import React from 'react';
+
+interface ErrorBoundaryState {
+  hasError: boolean;
+  error?: Error;
+  errorInfo?: React.ErrorInfo;
+}
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
-  fallback?: React.ReactNode;
+  fallback?: React.ComponentType<{ error?: Error; resetError: () => void }>;
 }
 
-export default function ErrorBoundary({ children, fallback }: ErrorBoundaryProps) {
-  const [hasError, setHasError] = useState(false);
+export default class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  constructor(props: ErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false };
+  }
 
-  if (hasError) {
-    return (
-      fallback || (
-        <div className="bg-red-50 border border-red-200 rounded-md p-4">
-          <div className="flex">
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return { 
+      hasError: true, 
+      error 
+    };
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error('ErrorBoundary caught an error:', error, errorInfo);
+    this.setState({
+      error,
+      errorInfo
+    });
+
+    // Log to error tracking service in production
+    if (process.env.NODE_ENV === 'production') {
+      // Example: Sentry.captureException(error, { extra: errorInfo });
+    }
+  }
+
+  resetError = () => {
+    this.setState({ hasError: false, error: undefined, errorInfo: undefined });
+  };
+
+  render() {
+    if (this.state.hasError) {
+      if (this.props.fallback) {
+        const FallbackComponent = this.props.fallback;
+        return <FallbackComponent error={this.state.error} resetError={this.resetError} />;
+      }
+
+      return (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-6 m-4">
+          <div className="flex items-start">
             <div className="flex-shrink-0">
-              <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+              <svg
+                className="h-5 w-5 text-red-400"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                  clipRule="evenodd"
+                />
               </svg>
             </div>
-            <div className="ml-3">
+            <div className="ml-3 flex-1">
               <h3 className="text-sm font-medium text-red-800">
                 Une erreur s'est produite
               </h3>
               <div className="mt-2 text-sm text-red-700">
-                <p>
-                  Veuillez rafraîchir la page ou contacter l'administrateur si le problème persiste.
+                <p className="mb-2">
+                  {this.state.error?.message || 'Une erreur inattendue s\'est produite dans l\'interface d\'administration.'}
                 </p>
+                
+                {process.env.NODE_ENV === 'development' && this.state.error && (
+                  <details className="mt-4">
+                    <summary className="cursor-pointer font-medium text-red-800 hover:text-red-900">
+                      Détails techniques
+                    </summary>
+                    <div className="mt-2 p-3 bg-red-100 rounded border">
+                      <pre className="text-xs text-red-900 whitespace-pre-wrap overflow-auto">
+                        {this.state.error.stack}
+                      </pre>
+                      {this.state.errorInfo && (
+                        <div className="mt-2">
+                          <p className="font-medium text-red-800">Informations du composant:</p>
+                          <pre className="text-xs text-red-900 whitespace-pre-wrap">
+                            {this.state.errorInfo.componentStack}
+                          </pre>
+                        </div>
+                      )}
+                    </div>
+                  </details>
+                )}
               </div>
-              <div className="mt-4">
+              <div className="mt-4 flex space-x-3">
                 <button
-                  onClick={() => setHasError(false)}
-                  className="bg-red-100 px-2 py-1 text-sm text-red-800 rounded border border-red-200 hover:bg-red-200"
+                  type="button"
+                  onClick={this.resetError}
+                  className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
                 >
                   Réessayer
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.location.reload()}
+                  className="inline-flex items-center px-3 py-2 border border-red-300 text-sm leading-4 font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
+                >
+                  Recharger la page
                 </button>
               </div>
             </div>
           </div>
         </div>
-      )
-    );
-  }
+      );
+    }
 
-  return <>{children}</>;
+    return this.props.children;
+  }
 }

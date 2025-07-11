@@ -3,6 +3,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Styles pour l'interface d'administration */
+@import "./admin.css";
+
 :root {
   --primary: #000000; /* Noir */
   --secondary: #722f37; /* Bordeaux */
@@ -133,4 +136,98 @@ button:focus {
 /* Texture subtile pour certaines sections */
 .texture-bg {
   background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23000000' fill-opacity='0.02'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Styles pour le mode admin */
+.admin-editable {
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.admin-editable:hover::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  border: 2px dashed #3b82f6;
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.admin-editable:hover::after {
+  content: '✏️ Cliquez pour éditer';
+  position: absolute;
+  top: -30px;
+  left: 0;
+  background: #3b82f6;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  z-index: 20;
+  pointer-events: none;
+}
+
+/* Mode aperçu - masquer les contrôles d'édition */
+body.admin-preview-mode .admin-editable:hover::before,
+body.admin-preview-mode .admin-editable:hover::after {
+  display: none;
+}
+
+body.admin-preview-mode .admin-edit-button,
+body.admin-preview-mode .admin-toolbar {
+  display: none !important;
+}
+
+/* Styles pour les contrôles d'édition inline */
+.admin-edit-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(59, 130, 246, 0.9);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  z-index: 20;
+}
+
+.admin-editable:hover .admin-edit-button {
+  opacity: 1;
+}
+
+/* Animation pour les éléments sauvegardés */
+.admin-saved {
+  animation: savedPulse 0.6s ease-out;
+}
+
+@keyframes savedPulse {
+  0% { background-color: rgba(34, 197, 94, 0.2); }
+  50% { background-color: rgba(34, 197, 94, 0.4); }
+  100% { background-color: transparent; }
+}
+
+/* Styles pour la notification de changements */
+.admin-unsaved-indicator {
+  position: relative;
+}
+
+.admin-unsaved-indicator::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 8px;
+  height: 8px;
+  background: #ef4444;
+  border-radius: 50%;
+  animation: pulse 1.5s infinite;
 }

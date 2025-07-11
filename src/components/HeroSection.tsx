@@ -3,8 +3,14 @@
 import { motion, Variants } from "framer-motion";
 import { FaChevronDown, FaHeart, FaAward, FaUsers } from "react-icons/fa";
 import { useContent } from "@/hooks/useContent";
+import { useAdminContent } from "@/hooks/useAdminContent";
+import { useAdmin } from "@/contexts/AdminContext"; // Ajouter cet import
 import { HomeContent } from "@/types/content";
 import { memo, useCallback } from "react";
+import EditableField from "./EditableField";
+
+// Check if admin mode is enabled
+const isAdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === 'true';
 
 // Variants d'animation optimisées
 const containerVariants: Variants = {
@@ -30,7 +36,48 @@ const itemVariants: Variants = {
 };
 
 const HeroSection = memo(() => {
-  const { content, loading, error } = useContent<HomeContent>("home.json");
+  const { content, loading, error, refetch } = useContent<HomeContent>("home.json");
+  const { setHasUnsavedChanges, setLastSaved } = useAdmin();
+  
+  // Fonction de sauvegarde pour les champs éditables - vraie API
+  const handleSave = useCallback(async (field: string, newValue: string) => {
+    if (!isAdminMode) return false;
+    
+    try {
+      console.log(`Sauvegarde ${field}:`, newValue);
+      
+      const response = await fetch('/api/save-content', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          file: 'home',
+          field: field,
+          value: newValue
+        })
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Erreur HTTP: ${response.status}`);
+      }
+      
+      const result = await response.json();
+      console.log('✅ Sauvegardé:', result.message);
+      
+      // Recharger le contenu après sauvegarde réussie
+      await refetch();
+      
+      // Notifier le système admin que la sauvegarde est terminée
+      setHasUnsavedChanges(false);
+      setLastSaved(new Date());
+      
+      return true;
+    } catch (error) {
+      console.error('❌ Erreur lors de la sauvegarde:', error);
+      return false;
+    }
+  }, [refetch, setHasUnsavedChanges, setLastSaved]);
 
   // Fonction de scroll optimisée
   const scrollToProducts = useCallback(() => {
@@ -95,18 +142,37 @@ const HeroSection = memo(() => {
             variants={itemVariants}
           >
             <motion.div variants={itemVariants}>
-              <h1 className="text-5xl lg:text-7xl font-bold text-black mb-6 font-display leading-tight">
-                {content.heroTitle}
-              </h1>
+              {isAdminMode ? (
+                <EditableField
+                  value={content?.heroTitle || ""}
+                  onSave={(newValue) => handleSave("heroTitle", newValue)}
+                  className="text-5xl lg:text-7xl font-bold text-black mb-6 font-display leading-tight"
+                  placeholder="Titre principal"
+                />
+              ) : (
+                <h1 className="text-5xl lg:text-7xl font-bold text-black mb-6 font-display leading-tight">
+                  {content?.heroTitle}
+                </h1>
+              )}
               <div className="w-24 h-1 bg-gradient-to-r from-secondary to-black mx-auto lg:mx-0 mb-8"></div>
             </motion.div>
 
-            <motion.p
-              className="text-xl lg:text-2xl text-gray-600 mb-8 max-w-2xl leading-relaxed font-light"
-              variants={itemVariants}
-            >
-              {content.heroSubtitle}
-            </motion.p>
+            {isAdminMode ? (
+              <EditableField
+                value={content?.heroSubtitle || ""}
+                onSave={(newValue) => handleSave("heroSubtitle", newValue)}
+                className="text-xl lg:text-2xl text-gray-600 mb-8 max-w-2xl leading-relaxed font-light"
+                placeholder="Sous-titre"
+                multiline
+              />
+            ) : (
+              <motion.p
+                className="text-xl lg:text-2xl text-gray-600 mb-8 max-w-2xl leading-relaxed font-light"
+                variants={itemVariants}
+              >
+                {content?.heroSubtitle}
+              </motion.p>
+            )}
 
             <motion.div
               className="flex flex-col sm:flex-row gap-6 justify-center lg:justify-start"
