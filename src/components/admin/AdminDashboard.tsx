@@ -94,7 +94,13 @@ export default function AdminDashboard() {
   const getFieldType = (key: string, value: string): ContentField["type"] => {
     if (
       key.toLowerCase().includes("image") ||
-      key.toLowerCase().includes("photo")
+      key.toLowerCase().includes("photo") ||
+      key.toLowerCase().includes("img") ||
+      (value.startsWith("/") &&
+        (value.includes(".jpg") ||
+          value.includes(".png") ||
+          value.includes(".webp") ||
+          value.includes(".jpeg")))
     ) {
       return "image";
     }

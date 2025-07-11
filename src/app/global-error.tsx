@@ -19,15 +19,13 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <html>
-      <body>
-        <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
-          <motion.div
-            className="max-w-2xl w-full text-center"
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-          >
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
+      <motion.div
+        className="max-w-2xl w-full text-center"
+        initial={{ opacity: 0, y: 50 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
+      >
             {/* Icônes décoratives */}
             <motion.div
               className="flex justify-center space-x-8 mb-8"
@@ -139,7 +137,5 @@ export default function GlobalError({
             </motion.div>
           </motion.div>
         </div>
-      </body>
-    </html>
   );
 }

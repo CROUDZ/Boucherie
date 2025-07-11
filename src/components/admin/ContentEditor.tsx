@@ -122,35 +122,39 @@ export default function ContentEditor({ file, onSave }: ContentEditorProps) {
           duration: 2000,
         });
 
-        // Convert to base64 for now (in production, upload to proper storage)
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const result = e.target?.result as string;
-          updateField(key, result);
+        // Upload via API
+        const formData = new FormData();
+        formData.append("file", file);
 
-          addNotification({
-            type: "success",
-            title: "Image téléchargée",
-            message: "L'image a été téléchargée avec succès",
-            autoClose: true,
-            duration: 3000,
-          });
-        };
-        reader.onerror = () => {
-          addNotification({
-            type: "error",
-            title: "Erreur de téléchargement",
-            message:
-              "Une erreur est survenue lors du téléchargement de l'image",
-          });
-        };
-        reader.readAsDataURL(file);
+        const response = await fetch("/api/upload-image", {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || "Erreur lors de l'upload");
+        }
+
+        const result = await response.json();
+        updateField(key, result.imageUrl);
+
+        addNotification({
+          type: "success",
+          title: "Image téléchargée",
+          message: "L'image a été téléchargée avec succès",
+          autoClose: true,
+          duration: 3000,
+        });
       } catch (error) {
         console.error("Erreur lors de l'upload:", error);
         addNotification({
           type: "error",
           title: "Erreur de téléchargement",
-          message: "Une erreur est survenue lors du téléchargement de l'image",
+          message:
+            error instanceof Error
+              ? error.message
+              : "Une erreur est survenue lors du téléchargement de l'image",
         });
       }
     },

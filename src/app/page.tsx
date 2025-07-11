@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
-import AdminWrapper from "@/components/AdminWrapper";
-import PageContent from "@/components/PageContent";
-
-// Check if admin mode is enabled
-const isAdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
+import AdminWrapper from "@/components/admin/AdminWrapper";
+import PageContent from "@/components/layout/PageContent";
 
 export const metadata: Metadata = {
   title: "Boucherie Artisanale Paris - Viandes Halal depuis 1985",
@@ -16,14 +13,16 @@ export const metadata: Metadata = {
   },
 };
 
+const adminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
+
 export default function Home() {
-  if (isAdminMode) {
+  if (adminMode) {
     return (
       <AdminWrapper>
         <PageContent />
       </AdminWrapper>
     );
+  } else {
+    return <PageContent />;
   }
-
-  return <PageContent />;
 }

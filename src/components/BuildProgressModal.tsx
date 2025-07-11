@@ -101,6 +101,13 @@ export default function BuildProgressModal({
         throw new Error(errorMessage);
       }
 
+      // Parse the JSON response first
+      const buildResult = await response.json();
+      
+      if (!buildResult.success) {
+        throw new Error(buildResult.details || buildResult.message || "Build failed");
+      }
+
       updateStep("build", "completed");
       addLog("✅ Build de production terminé avec succès");
 
@@ -111,12 +118,22 @@ export default function BuildProgressModal({
       await new Promise(resolve => setTimeout(resolve, 500));
       updateStep("verify", "completed");
 
-      // Étape 5: Création ZIP
+      // Étape 5: Téléchargement de l'archive
       setCurrentStep(4);
       updateStep("zip", "running");
-      addLog("🗜️ Création de l'archive ZIP...");
+      addLog("🗜️ Téléchargement de l'archive...");
       
-      const blob = await response.blob();
+      // Maintenant faire appel à l'API de téléchargement
+      const downloadResponse = await fetch("/api/downloads/", {
+        method: "GET",
+        signal: abortControllerRef.current.signal,
+      });
+      
+      if (!downloadResponse.ok) {
+        throw new Error(`Erreur téléchargement: ${downloadResponse.status}`);
+      }
+      
+      const blob = await downloadResponse.blob();
       
       if (blob.size === 0) {
         throw new Error("Le fichier généré est vide. Vérifiez les logs du serveur.");
@@ -131,8 +148,8 @@ export default function BuildProgressModal({
       addLog("📦 Préparation du téléchargement...");
 
       // Récupérer le nom du fichier
-      const contentDisposition = response.headers.get("Content-Disposition");
-      let filename = `boucherie-build-${new Date().toISOString().slice(0, 16).replace(/[:-]/g, "")}.zip`;
+      const contentDisposition = downloadResponse.headers.get("Content-Disposition");
+      let filename = `boucherie-build-${new Date().toISOString().slice(0, 16).replace(/[:-]/g, "")}.tar.gz`;
       if (contentDisposition) {
         const match = contentDisposition.match(/filename="(.+)"/);
         if (match) filename = match[1];

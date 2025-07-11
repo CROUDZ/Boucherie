@@ -1,139 +1,143 @@
 import { NextRequest, NextResponse } from "next/server";
 import { exec } from "child_process";
 import { promisify } from "util";
-import { readFile, stat } from "fs/promises";
 import path from "path";
-import archiver from "archiver";
-import { createWriteStream } from "fs";
+import fs from "fs";
 
 const execAsync = promisify(exec);
 
-export const dynamic = "force-static";
-
 export async function POST(request: NextRequest) {
   try {
-    console.log("🚀 Début du processus de build et téléchargement...");
+    // Check if we're in development mode or build mode
+    const isDevelopment = process.env.NODE_ENV === "development";
+    const isAdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
+    
+    // Build functionality is available in development with admin mode
+    // or when explicitly not in static export mode
+    const buildingStaticSite = process.env.FORCE_STATIC_EXPORT === "true" && !isDevelopment;
 
-    // 1. Nettoyer complètement le cache et les builds précédents
-    console.log("🧹 Nettoyage complet du cache...");
-    await execAsync("rm -rf .next .next-cache out node_modules/.cache pages", {
-      cwd: process.cwd(),
-      timeout: 30000,
-    });
-
-    // 2. Nettoyer les processus zombie sans affecter le processus actuel
-    console.log("⏹️ Nettoyage des processus...");
-    // Ne pas tuer le processus actuel qui sert cette requête
-    // await execAsync('pkill -f "next" || true', {
-    //   cwd: process.cwd(),
-    //   timeout: 10000,
-    // });
-
-    // 3. Synchroniser le contenu avant le build
-    console.log("📋 Synchronisation du contenu...");
-    await execAsync("npm run copy-content", {
-      cwd: process.cwd(),
-      timeout: 30000,
-    });
-
-    // 4. Exécuter le build de production avec export statique
-    console.log("🔨 Démarrage du build de production avec export statique...");
-
-    try {
-      const { stdout, stderr } = await execAsync("npm run build:static", {
-        cwd: process.cwd(),
-        timeout: 300000, // 5 minutes timeout
-        env: {
-          ...process.env,
-          NODE_ENV: "production",
-          FORCE_STATIC_EXPORT: "true",
+    // If we're building a static site (not in dev mode), build functionality is not available
+    if (buildingStaticSite) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Build functionality not available in static export mode",
+          details: "This feature requires server-side functionality and is not available in static sites",
         },
-        // Augmenter les limites de buffer pour éviter les timeouts
-        maxBuffer: 1024 * 1024 * 10, // 10MB
-      });
-
-      console.log("✅ Build terminé:", stdout);
-      if (stderr) console.warn("⚠️ Warnings du build:", stderr);
-    } catch (buildError: any) {
-      console.error("❌ Erreur lors du build:", buildError);
-      throw new Error(`Échec du build: ${buildError.message}`);
-    }
-
-    // 4. Vérifier que le dossier out/ existe
-    const outPath = path.join(process.cwd(), "out");
-    try {
-      await stat(outPath);
-      console.log("📁 Dossier out/ trouvé");
-    } catch (error) {
-      throw new Error(
-        "Le dossier out/ n'a pas été généré. Vérifiez la configuration du build statique.",
+        { status: 501 }
       );
     }
 
-    // 5. Créer le fichier ZIP
-    const zipPath = path.join(process.cwd(), "temp-build.zip");
-    console.log("🗜️ Création du fichier ZIP...");
-
-    await new Promise<void>((resolve, reject) => {
-      const output = createWriteStream(zipPath);
-      const archive = archiver("zip", { zlib: { level: 9 } });
-
-      output.on("close", () => {
-        console.log(`✅ ZIP créé: ${archive.pointer()} bytes`);
-        resolve();
-      });
-
-      archive.on("error", (err: Error) => {
-        console.error("❌ Erreur lors de la création du ZIP:", err);
-        reject(err);
-      });
-
-      archive.pipe(output);
-      archive.directory(outPath, false);
-      archive.finalize();
-    });
-
-    // 6. Lire le fichier ZIP et le retourner
-    const zipBuffer = await readFile(zipPath);
-
-    // 7. Nettoyer le fichier temporaire
-    try {
-      const { unlink } = await import("fs/promises");
-      await unlink(zipPath);
-    } catch (error) {
-      console.warn("⚠️ Impossible de supprimer le fichier temporaire:", error);
+    // Only allow in admin mode
+    if (!isAdminMode) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Unauthorized",
+          details: "Admin mode required",
+        },
+        { status: 401 }
+      );
     }
 
-    // 8. Retourner le fichier ZIP
-    const timestamp = new Date()
-      .toISOString()
-      .slice(0, 19)
-      .replace(/[:.]/g, "-");
-    const filename = `boucherie-build-${timestamp}.zip`;
+    console.log("🚀 Starting optimized build process...");
 
-    return new NextResponse(zipBuffer, {
-      status: 200,
-      headers: {
-        "Content-Type": "application/zip",
-        "Content-Disposition": `attachment; filename="${filename}"`,
-        "Content-Length": zipBuffer.length.toString(),
-      },
+    // Get the project root directory
+    const projectRoot = process.cwd();
+    console.log("📁 Project root:", projectRoot);
+    const buildScript = path.join(projectRoot, "build-optimized.sh");
+    console.log("🔍 Looking for build script at:", buildScript);
+
+    // Check if build script exists
+    if (!fs.existsSync(buildScript)) {
+      console.error("❌ Build script not found at:", buildScript);
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Build script not found",
+          details: `build-optimized.sh not found at ${buildScript}`,
+        },
+        { status: 404 }
+      );
+    }
+
+    console.log("✅ Build script found at:", buildScript);
+
+    // Make sure the script is executable
+    await execAsync(`chmod +x "${buildScript}"`);
+
+    // Execute the build script
+    console.log("📦 Executing build script...");
+    
+    // Use a more robust execution approach that won't interfere with the dev server
+    const { stdout, stderr } = await execAsync(`bash -c 'cd "${projectRoot}" && bash build-optimized.sh'`, {
+      maxBuffer: 1024 * 1024 * 10, // 10MB buffer
+      timeout: 300000, // 5 minutes timeout
     });
+
+    // Check for critical errors, but allow warnings
+    if (stderr && stderr.includes("Error:") && !stderr.includes("warning")) {
+      console.error("Build stderr:", stderr);
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Build failed",
+          details: stderr,
+        },
+        { status: 500 }
+      );
+    }
+
+    console.log("✅ Build completed successfully");
+    console.log("Build output:", stdout);
+
+    // Check if the out directory was created
+    const outDir = path.join(projectRoot, "out");
+    const buildExists = fs.existsSync(outDir);
+    
+    // Always make download available if out directory exists, regardless of new build success
+    const downloadAvailable = buildExists;
+
+    return NextResponse.json({
+      success: true,
+      message: "Build completed successfully",
+      details: stdout,
+      buildPath: buildExists ? "/out" : null,
+      downloadPath: downloadAvailable ? "/api/downloads" : null,
+      timestamp: new Date().toISOString(),
+    });
+
   } catch (error) {
-    console.error("❌ Erreur lors du build/téléchargement:", error);
+    console.error("Build error:", error);
     return NextResponse.json(
       {
-        error: "Erreur lors du build et téléchargement",
-        details: error instanceof Error ? error.message : "Erreur inconnue",
+        success: false,
+        message: "Build failed",
+        details: error instanceof Error ? error.message : "Unknown error",
       },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }
 
+// Méthode GET pour vérifier le statut
 export async function GET() {
+  const isDevelopment = process.env.NODE_ENV === "development";
+  const isAdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
+  const isStaticExport = process.env.FORCE_STATIC_EXPORT === "true";
+  const buildingStaticSite = isStaticExport && !isDevelopment;
+  
   return NextResponse.json({
-    message:
-      "API de build et téléchargement - Utilisez POST pour déclencher le build",
+    message: "API de build disponible",
+    methods: ["GET", "POST"],
+    description: "Utilisez POST pour déclencher un build de production",
+    status: {
+      development: isDevelopment,
+      adminMode: isAdminMode,
+      staticExport: isStaticExport,
+      buildingStaticSite: buildingStaticSite,
+      available: !buildingStaticSite && isAdminMode
+    },
+    requirements: "Admin mode required for build functionality"
   });
 }

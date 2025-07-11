@@ -1,6 +1,8 @@
 {
   "title": "Notre Engagement Qualité",
   "description": "Depuis trois générations, nous perpétuons la tradition de la boucherie artisanale en sélectionnant les meilleures viandes pour nos clients.",
+  "aboutImage": "/default-image.webp",
+  "teamImage": "/default-image.webp",
   "commitments": [
     {
       "title": "Élevages Locaux",
@@ -12,7 +14,15 @@
     },
     {
       "title": "Qualité Premium",
-      "description": "Nous sélectionnons uniquement les meilleures pièces pour vous offrir une expérience gustative exceptionnelle."
+      "description": "Nous sélectionnent uniquement les meilleures pièces pour vous offrir une expérience gustative exceptionnelle."
     }
-  ]
+  ],
+  "promiseTitle": "Notre Promesse",
+  "promiseDescription": "Chaque produit que nous proposons reflète notre passion pour l'excellence et notre respect des traditions bouchères. Votre satisfaction et votre confiance sont notre priorité absolue, aujourd'hui et pour les générations futures.",
+  "stat1Value": "20+",
+  "stat1Label": "Années d'expérience",
+  "stat2Value": "100%",
+  "stat2Label": "Satisfaction client",
+  "stat3Value": "24h",
+  "stat3Label": "Fraîcheur garantie"
 }

@@ -7,8 +7,8 @@
 @import "./admin.css";
 
 :root {
-  --primary: #000000; /* Noir */
-  --secondary: #722f37; /* Bordeaux */
+  --primary: #000000;
+  --secondary: #722f37;
   --background: #ffffff;
   --text: #000000;
   --text-light: #666666;
@@ -95,35 +95,47 @@ body {
 
 /* Styles pour les sections */
 .section-padding {
-  @apply py-16 lg:py-24;
+  padding-top: 4rem;
+  padding-bottom: 4rem;
 }
 
-/* Styles pour les titres */
-.section-title {
-  @apply text-3xl lg:text-4xl xl:text-5xl font-bold text-black mb-6;
+@media (min-width: 1024px) {
+  .section-padding {
+    padding-top: 6rem;
+    padding-bottom: 6rem;
+  }
 }
 
-.section-subtitle {
-  @apply text-lg lg:text-xl text-gray-600 max-w-3xl mx-auto;
+/* Texture de fond */
+.texture-bg {
+  background-image: url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23000000" fill-opacity="0.02"%3E%3Ccircle cx="30" cy="30" r="1"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');
 }
 
-/* Styles pour les boutons */
-.btn-primary {
-  @apply bg-secondary text-white px-8 py-3 rounded-lg font-medium transition-all duration-300 hover:bg-primary hover:shadow-elegant;
+/* Performance optimizations */
+.will-change-transform {
+  will-change: transform;
 }
 
-.btn-outline {
-  @apply border-2 border-secondary text-secondary px-8 py-3 rounded-lg font-medium transition-all duration-300 hover:bg-secondary hover:text-white hover:shadow-elegant;
+.will-change-opacity {
+  will-change: opacity;
 }
 
-/* Styles pour les cards */
-.card {
-  @apply bg-white rounded-xl shadow-soft transition-all duration-300 hover:shadow-elegant hover:-translate-y-1;
+/* Image optimizations */
+img {
+  max-width: 100%;
+  height: auto;
 }
 
-/* Focus states améliorés */
-a:focus,
-button:focus {
+.hero-image {
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Focus styles pour l'accessibilité */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
   outline: 2px solid var(--secondary);
   outline-offset: 2px;
 }
