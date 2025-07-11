@@ -3,10 +3,11 @@ import path from "path";
 
 const isAdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === 'true';
 const isNetlify = process.env.NETLIFY === 'true';
+const forceStaticExport = process.env.FORCE_STATIC_EXPORT === 'true';
 
 const nextConfig: NextConfig = {
-  // Only use static export for local production builds, not on Netlify
-  ...(isAdminMode || isNetlify ? {} : { output: 'export' }),
+  // Only use static export when explicitly requested
+  ...(forceStaticExport ? { output: 'export' } : {}),
   trailingSlash: true,
   eslint: {
     ignoreDuringBuilds: true,
