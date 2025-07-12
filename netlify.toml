@@ -2,23 +2,14 @@
   # Commande de build pour le mode admin
   command = "npm install && npm run build:admin"
   
-  # Répertoire de publication (pour Next.js en mode non-statique, c'est .next)
-  publish = ".next"
-  
   # Variables d'environnement pour le build
   [build.environment]
     NEXT_PUBLIC_ADMIN_MODE = "true"
     NODE_ENV = "production"
 
-# Configuration pour les fonctions Netlify (si nécessaire)
-[functions]
-  directory = "netlify/functions"
-
-# Redirections et rewrites pour Next.js
-[[redirects]]
-  from = "/*"
-  to = "/.netlify/functions/nextjs"
-  status = 200
+# Plugin Next.js pour Netlify (gère automatiquement le déploiement)
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
 
 # Configuration pour déployer Next.js comme fonction
 [build.processing]
@@ -48,7 +39,6 @@
 [dev]
   command = "npm run dev:admin"
   port = 3000
-  publish = ".next"
   autoLaunch = false
 
 # Variables d'environnement pour différents contextes
