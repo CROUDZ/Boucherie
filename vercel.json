@@ -1,0 +1,67 @@
+{
+  "buildCommand": "npm run build:admin",
+  "outputDirectory": "out",
+  "installCommand": "npm install",
+  "devCommand": "npm run dev:admin",
+  "env": {
+    "NODE_ENV": "production",
+    "NEXT_PUBLIC_ADMIN_MODE": "true"
+  },
+  "build": {
+    "env": {
+      "NODE_ENV": "production",
+      "NEXT_PUBLIC_ADMIN_MODE": "true",
+      "NEXT_PUBLIC_STATIC_MODE": "false"
+    }
+  },
+  "functions": {
+    "src/app/api/build/route.ts": {
+      "maxDuration": 300
+    },
+    "src/app/api/save-content/route.ts": {
+      "maxDuration": 30
+    }
+  },
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Access-Control-Allow-Methods",
+          "value": "GET, POST, PUT, DELETE, OPTIONS"
+        },
+        {
+          "key": "Access-Control-Allow-Headers",
+          "value": "Content-Type, Authorization"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/admin/(.*)",
+      "destination": "/admin"
+    }
+  ]
+}
