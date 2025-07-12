@@ -9,5 +9,4 @@ export { default as ContentEditor } from "./ContentEditor";
 export { default as ErrorBoundary } from "./ErrorBoundary";
 export { default as LoginForm } from "./LoginForm";
 export { default as NotificationManager } from "./NotificationManager";
-export { default as NetlifyWarning } from "./NetlifyWarning";
-export { default as NetlifyRebuildButton } from "./NetlifyRebuildButton";
+export { default as VercelWarning } from "./VercelWarning";

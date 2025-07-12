@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from "react";
-import { netlifyIdentity } from "@/lib/netlify-identity";
 import { User } from "@/types/admin";
 
 interface AuthState {
@@ -19,164 +18,106 @@ export const useAuth = () => {
 
   const isAdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
   const isDevelopment = process.env.NODE_ENV === "development";
-  const isNetlify = process.env.NETLIFY === "true" || typeof window !== "undefined" && window.location.hostname.includes('netlify');
 
   const initAuth = useCallback(async (retryCount = 0) => {
     try {
       setState((prev) => ({ ...prev, loading: true, error: null }));
 
-      // En mode admin + développement OU build admin local, simule un utilisateur authentifié
-      if (isAdminMode && (isDevelopment || !isNetlify)) {
-        console.log(
-          "🔧 Mode admin local détecté - simulation utilisateur authentifié",
-        );
+      // En mode admin + développement, simule un utilisateur authentifié
+      if (isAdminMode && isDevelopment) {
+        console.log("✅ Mode admin en développement - Utilisateur authentifié automatiquement");
+        
         const mockUser: User = {
           id: "dev-user",
           email: "admin@dev.local",
-          user_metadata: { full_name: "Admin Dev" },
-          app_metadata: { roles: ["admin"] },
+          app_metadata: {},
+          user_metadata: {
+            full_name: "Admin Dev",
+          },
         };
 
-        setState((prev) => ({
-          ...prev,
+        setState({
           user: mockUser,
           loading: false,
+          error: null,
           retryCount: 0,
-        }));
+        });
         return;
       }
 
-      // Sur Netlify en production avec mode admin, utiliser Netlify Identity
-      if (isAdminMode && isNetlify) {
-        console.log("🌐 Mode Netlify admin détecté - utilisation Netlify Identity");
-        
-        await netlifyIdentity.init();
-        const currentUser = netlifyIdentity.getCurrentUser();
-
-        // Si pas d'utilisateur connecté sur Netlify, on montre le login
-        if (!currentUser) {
-          setState((prev) => ({
-            ...prev,
-            user: null,
-            loading: false,
-            retryCount: 0,
-          }));
-          return;
-        }
-
-        setState((prev) => ({
-          ...prev,
-          user: currentUser,
-          loading: false,
-          retryCount: 0,
-        }));
-        return;
-      }
-
-      await netlifyIdentity.init();
-      const currentUser = netlifyIdentity.getCurrentUser();
-
-      setState((prev) => ({
-        ...prev,
-        user: currentUser,
+      // En production ou sans mode admin, pas d'authentification
+      setState({
+        user: null,
         loading: false,
+        error: null,
         retryCount: 0,
-      }));
-    } catch (error) {
-      console.error("Auth initialization failed:", error);
+      });
 
-      // Retry logic
-      if (retryCount < 3) {
-        const delay = Math.pow(2, retryCount) * 1000; // Exponential backoff
+    } catch (error) {
+      console.error("Erreur d'authentification:", error);
+      
+      const maxRetries = 3;
+      if (retryCount < maxRetries) {
+        console.log(`🔄 Tentative ${retryCount + 1}/${maxRetries}`);
         setTimeout(() => {
           initAuth(retryCount + 1);
-        }, delay);
-
-        setState((prev) => ({
-          ...prev,
-          loading: true,
+        }, 1000 * (retryCount + 1));
+        
+        setState((prev) => ({ 
+          ...prev, 
           retryCount: retryCount + 1,
-          error: `Tentative de reconnexion (${retryCount + 1}/3)...`,
+          error: `Tentative ${retryCount + 1}/${maxRetries}...`
         }));
       } else {
         setState((prev) => ({
           ...prev,
           loading: false,
-          error: "Impossible de se connecter au service d'authentification",
+          error: "Échec de l'authentification après plusieurs tentatives",
         }));
       }
     }
-  }, []);
+  }, [isAdminMode, isDevelopment]);
 
+  // Initialisation à l'ouverture
   useEffect(() => {
-    initAuth();
+    let isMounted = true;
 
-    const unsubscribe = netlifyIdentity.onAuthChange((user) => {
-      setState((prev) => ({
-        ...prev,
-        user,
-        loading: false,
-        error: null,
-        retryCount: 0,
-      }));
-    });
+    const setupAuth = async () => {
+      if (!isMounted) return;
+      await initAuth();
+    };
 
-    return unsubscribe;
+    setupAuth();
+
+    return () => {
+      isMounted = false;
+    };
   }, [initAuth]);
 
-  const login = useCallback(() => {
-    try {
-      setState((prev) => ({ ...prev, error: null }));
-
-      // En mode développement, simule une connexion immédiate
-      if (isAdminMode && isDevelopment) {
-        console.log("🔧 Connexion simulée en mode développement");
-        const mockUser: User = {
-          id: "dev-user",
-          email: "admin@dev.local",
-          user_metadata: { full_name: "Admin Dev" },
-          app_metadata: { roles: ["admin"] },
-        };
-        setState((prev) => ({ ...prev, user: mockUser }));
-        return;
-      }
-
-      netlifyIdentity.login();
-    } catch (error) {
-      console.error("Login failed:", error);
+  const login = useCallback(async () => {
+    if (!isAdminMode || !isDevelopment) {
       setState((prev) => ({
         ...prev,
-        error: "Échec de la connexion. Veuillez réessayer.",
+        error: "Authentification disponible uniquement en mode développement admin",
       }));
+      return;
     }
+
+    // En développement, connexion automatique
+    await initAuth();
+  }, [initAuth, isAdminMode, isDevelopment]);
+
+  const logout = useCallback(async () => {
+    setState({
+      user: null,
+      loading: false,
+      error: null,
+      retryCount: 0,
+    });
   }, []);
 
-  const logout = useCallback(() => {
-    try {
-      setState((prev) => ({ ...prev, error: null }));
-
-      // En mode développement, simule une déconnexion
-      if (isAdminMode && isDevelopment) {
-        setState((prev) => ({ ...prev, user: null }));
-        return;
-      }
-
-      netlifyIdentity.logout();
-    } catch (error) {
-      console.error("Logout failed:", error);
-      setState((prev) => ({
-        ...prev,
-        error: "Échec de la déconnexion. Veuillez réessayer.",
-      }));
-    }
-  }, []);
-
-  const isAdmin = useCallback(() => {
-    return state.user?.app_metadata?.roles?.includes("admin") || false;
-  }, [state.user]);
-
-  const retry = useCallback(() => {
-    initAuth();
+  const refreshAuth = useCallback(async () => {
+    await initAuth();
   }, [initAuth]);
 
   return {
@@ -186,8 +127,9 @@ export const useAuth = () => {
     retryCount: state.retryCount,
     login,
     logout,
-    retry,
-    isAdmin: isAdmin(),
+    refreshAuth,
     isAuthenticated: !!state.user,
+    isAdminMode,
+    isDevelopment,
   };
 };

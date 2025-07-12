@@ -4,9 +4,6 @@ import { useState, useEffect, useCallback } from "react";
 import { ContentField, ContentFile, ValidationError } from "@/types/admin";
 import { useAdmin } from "@/contexts/AdminContext";
 import { useValidation } from "@/hooks/useValidation";
-// import { useAutoSave } from '@/hooks/useAutoSave'; // Supprimé car on ne fait plus d'auto-save
-import { gitGateway } from "@/lib/git-gateway";
-import { netlifyIdentity } from "@/lib/netlify-identity";
 import Image from "next/image";
 
 interface ContentEditorProps {
@@ -183,18 +180,25 @@ export default function ContentEditor({ file, onSave }: ContentEditorProps) {
       setValidationErrors([]);
 
       try {
-        const token = await netlifyIdentity.getToken();
-        if (!token) {
-          throw new Error("Token d'authentification non disponible");
+        // Sauvegarder chaque champ via l'API
+        for (const field of currentFields) {
+          const response = await fetch("/api/save-content", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              file: file.filename.replace('.json', ''),
+              field: field.key,
+              value: field.value,
+            }),
+          });
+
+          const result = await response.json();
+          if (!result.success) {
+            throw new Error(result.message || "Erreur lors de la sauvegarde");
+          }
         }
-
-        // Convert fields to JSON object
-        const content: Record<string, string> = {};
-        currentFields.forEach((field) => {
-          content[field.key] = field.value;
-        });
-
-        await gitGateway.updateContentFile(file.filename, content, token);
 
         const now = new Date();
         setLastSaved(now);

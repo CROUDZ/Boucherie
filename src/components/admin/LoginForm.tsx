@@ -8,7 +8,7 @@ interface LoginFormProps {
 }
 
 export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
-  const { login, loading, error, retryCount, retry } = useAuth();
+  const { login, loading, error, retryCount, refreshAuth } = useAuth();
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   const handleLogin = async () => {
@@ -24,7 +24,7 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
   };
 
   const handleRetry = () => {
-    retry();
+    refreshAuth();
   };
 
   if (loading) {
@@ -152,7 +152,7 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
                     d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"
                   />
                 </svg>
-                Se connecter avec Netlify Identity
+                Se connecter en mode développement
               </>
             )}
           </button>
@@ -164,8 +164,6 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
             </p>
           </div>
         </div>
-
-        <div id="netlify-modal"></div>
       </div>
     </div>
   );

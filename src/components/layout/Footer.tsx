@@ -420,11 +420,11 @@ const Footer = () => {
                         Hébergeur
                       </h3>
                       <p className="text-gray-700">
-                        Netlify, Inc.
+                        Vercel Inc.
                         <br />
-                        2325 3rd Street, Suite 296
+                        340 S Lemon Ave #4133
                         <br />
-                        San Francisco, CA 94107, USA
+                        Walnut, CA 91789, USA
                       </p>
                     </div>
 

@@ -10,10 +10,6 @@ export interface User {
   };
 }
 
-export interface NetlifyIdentityConfig {
-  container?: string;
-}
-
 export interface ContentField {
   key: string;
   value: string;
