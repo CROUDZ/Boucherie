@@ -1,5 +1,5 @@
 [build]
-  command = "npm run dev:admin"
+  command = "npm run build:admin"
   publish = ".next"
 
 [build.environment]
@@ -7,6 +7,16 @@
   NODE_VERSION = "22"
   NEXT_PUBLIC_ADMIN_MODE = "true"
 
-# Plugin Next.js pour Netlify
+# Plugin Next.js pour Netlify avec support des fonctions serverless
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+# Configuration pour les fonctions serverless (API routes)
+[functions]
+  directory = ".netlify/functions"
+  
+# Redirections pour les API routes
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
