@@ -27,6 +27,11 @@ const VercelWarning = dynamic(() => import("./VercelWarning"), {
   ssr: false,
 });
 
+const AdminIndicator = dynamic(() => import("./AdminIndicator"), {
+  loading: () => null,
+  ssr: false,
+});
+
 interface AdminWrapperProps {
   children: React.ReactNode;
 }
@@ -42,6 +47,8 @@ function AdminContent({ children }: AdminWrapperProps) {
   return (
     <>
       {children}
+      {/* AdminIndicator s'affiche toujours en mode admin */}
+      <AdminIndicator />
       {isAuthenticated && (
         <>
           <AdminMenu />

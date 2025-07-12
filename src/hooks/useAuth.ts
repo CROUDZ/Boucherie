@@ -20,6 +20,8 @@ export const useAuth = () => {
   const isDevelopment = process.env.NODE_ENV === "development";
 
   const initAuth = useCallback(async (retryCount = 0) => {
+    console.log("🔄 initAuth appelé - isAdminMode:", isAdminMode, "isDevelopment:", isDevelopment);
+    
     try {
       setState((prev) => ({ ...prev, loading: true, error: null }));
 
@@ -46,6 +48,7 @@ export const useAuth = () => {
       }
 
       // En production ou sans mode admin, pas d'authentification
+      console.log("❌ Pas d'authentification nécessaire");
       setState({
         user: null,
         loading: false,
