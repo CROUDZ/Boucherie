@@ -4,6 +4,7 @@ import { AdminProvider } from "@/contexts/AdminContext";
 import { useAuth } from "@/hooks/useAuth";
 import dynamic from "next/dynamic";
 import ErrorBoundary from "./ErrorBoundary";
+import { FEATURES } from "@/lib/app-config";
 
 // Composants admin avec lazy loading
 const AdminMenu = dynamic(() => import("./AdminMenu"), {
@@ -26,6 +27,11 @@ interface AdminWrapperProps {
 }
 
 function AdminContent({ children }: AdminWrapperProps) {
+  // PRIORITÉ ABSOLUE : Si l'admin est désactivé ou en mode statique, retourner seulement les enfants
+  if (!FEATURES.ADMIN_ENABLED || !FEATURES.EDITING_ENABLED) {
+    return <>{children}</>;
+  }
+
   const { isAuthenticated } = useAuth();
 
   return (
@@ -43,6 +49,11 @@ function AdminContent({ children }: AdminWrapperProps) {
 }
 
 export default function AdminWrapper({ children }: AdminWrapperProps) {
+  // Si l'admin est complètement désactivé, retourner seulement les enfants sans contexte
+  if (!FEATURES.ADMIN_ENABLED) {
+    return <>{children}</>;
+  }
+
   return (
     <ErrorBoundary>
       <AdminProvider>

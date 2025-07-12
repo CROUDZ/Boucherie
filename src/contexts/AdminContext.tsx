@@ -8,6 +8,7 @@ import {
   useCallback,
 } from "react";
 import { AdminNotification, AdminState } from "@/types/admin";
+import { FEATURES } from "@/lib/app-config";
 
 interface AdminContextType extends AdminState {
   // Notifications
@@ -46,7 +47,31 @@ const initialState: AdminState = {
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
 
+// Contexte vide pour le mode statique
+const EmptyAdminContext: AdminContextType = {
+  ...initialState,
+  addNotification: () => {},
+  removeNotification: () => {},
+  clearNotifications: () => {},
+  setIsLoading: () => {},
+  setIsSaving: () => {},
+  setCurrentFile: () => {},
+  setHasUnsavedChanges: () => {},
+  setLastSaved: () => {},
+  setPreviewMode: () => {},
+  resetState: () => {},
+};
+
 export function AdminProvider({ children }: { children: ReactNode }) {
+  // PRIORITÉ ABSOLUE : En mode statique, ne JAMAIS créer de state réactif
+  if (!FEATURES.ADMIN_ENABLED || !FEATURES.EDITING_ENABLED) {
+    return (
+      <AdminContext.Provider value={EmptyAdminContext}>
+        {children}
+      </AdminContext.Provider>
+    );
+  }
+
   const [state, setState] = useState<AdminState>(initialState);
 
   const addNotification = useCallback(

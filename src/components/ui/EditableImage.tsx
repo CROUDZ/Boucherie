@@ -2,6 +2,7 @@
 
 import { useState, useRef, useId } from "react";
 import { resizeImageFile } from "@/lib/image-utils";
+import { FEATURES } from "@/lib/app-config";
 
 interface EditableImageProps {
   src: string;
@@ -22,6 +23,17 @@ export default function EditableImage({
   targetWidth = 400,
   targetHeight = 400,
 }: EditableImageProps) {
+  // PRIORITÉ ABSOLUE : Si en mode statique, JAMAIS d'édition d'images
+  if (!FEATURES.EDITING_ENABLED || !FEATURES.ADMIN_ENABLED) {
+    return (
+      <img
+        src={src}
+        alt={alt}
+        className={className}
+      />
+    );
+  }
+
   const [isUploading, setIsUploading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();

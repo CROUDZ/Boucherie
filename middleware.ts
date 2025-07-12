@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 
 export function middleware(request: NextRequest) {
-  // Ne pas exécuter en mode export statique
+  // En mode export statique, bloquer complètement l'accès aux routes API
   if (process.env.FORCE_STATIC_EXPORT === "true") {
+    if (request.nextUrl.pathname.startsWith("/api/")) {
+      return new NextResponse("API not available in static mode", { status: 404 });
+    }
     return NextResponse.next();
   }
 

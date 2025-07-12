@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import AdminWrapper from "@/components/admin/AdminWrapper";
 import PageContent from "@/components/layout/PageContent";
+import { FEATURES } from "@/lib/app-config";
 
 export const metadata: Metadata = {
   title: "Boucherie Artisanale Paris - Viandes Halal depuis 1985",
@@ -13,10 +14,9 @@ export const metadata: Metadata = {
   },
 };
 
-const adminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
-
 export default function Home() {
-  if (adminMode) {
+  // PRIORITÉ ABSOLUE : En mode statique, ne JAMAIS charger AdminWrapper
+  if (FEATURES.ADMIN_ENABLED && FEATURES.EDITING_ENABLED) {
     return (
       <AdminWrapper>
         <PageContent />

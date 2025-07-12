@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useAdmin } from "@/contexts/AdminContext";
+import { FEATURES } from "@/lib/app-config";
 
 interface EditableFieldProps {
   value: string;
@@ -20,6 +21,12 @@ export default function EditableField({
   label,
   saving = false,
 }: EditableFieldProps) {
+  // PRIORITÉ ABSOLUE : Si en mode statique, JAMAIS d'édition
+  if (!FEATURES.EDITING_ENABLED || !FEATURES.ADMIN_ENABLED) {
+    const Component = multiline ? "div" : "span";
+    return <Component className={className}>{value}</Component>;
+  }
+
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(value);
   const [isSaving, setIsSaving] = useState(false);
