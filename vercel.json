@@ -17,6 +17,9 @@
     "src/app/api/build/route.ts": {
       "maxDuration": 300
     },
+    "src/app/api/download-static/route.ts": {
+      "maxDuration": 300
+    },
     "src/app/api/save-content/route.ts": {
       "maxDuration": 30
     }

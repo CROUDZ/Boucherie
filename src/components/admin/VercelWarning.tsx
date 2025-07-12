@@ -2,18 +2,14 @@
 
 import React from "react";
 
-export default function PlatformWarning() {
-  const isNetlify = process.env.NETLIFY === "true" || 
-    (typeof window !== "undefined" && window.location.hostname.includes('netlify'));
+export default function VercelWarning() {
   const isVercel = process.env.VERCEL === "1" ||
     (typeof window !== "undefined" && (
       window.location.hostname.includes('vercel.app') || 
       window.location.hostname.includes('.vercel.app')
     ));
 
-  const platform = isNetlify ? 'Netlify' : isVercel ? 'Vercel' : null;
-
-  if (!platform) return null;
+  if (!isVercel) return null;
 
   return (
     <div className="fixed bottom-4 left-4 right-4 z-50 max-w-md mx-auto">
@@ -26,18 +22,13 @@ export default function PlatformWarning() {
           </div>
           <div className="ml-3">
             <h3 className="text-sm font-medium text-orange-800">
-              Mode {platform} Détecté
+              Mode Vercel Détecté
             </h3>
             <div className="mt-2 text-sm text-orange-700">
               <p>
-                {platform === 'Netlify' ? (
-                  <>Les modifications sont temporaires sur Netlify. Pour persister les changements, 
-                  vous devrez rebuilder le site ou utiliser un CMS externe.</>
-                ) : (
-                  <>Les modifications sont temporaires sur Vercel (système de fichiers en lecture seule). 
-                  Utilisez le bouton "Générer site statique" pour créer une version téléchargeable 
-                  avec vos modifications.</>
-                )}
+                Les modifications sont temporaires sur Vercel (système de fichiers en lecture seule). 
+                Utilisez le bouton "Générer site statique" pour créer une version téléchargeable 
+                avec vos modifications.
               </p>
             </div>
             <div className="mt-4">
@@ -45,10 +36,7 @@ export default function PlatformWarning() {
                 <button
                   onClick={() => {
                     if (typeof window !== "undefined") {
-                      const url = platform === 'Netlify' 
-                        ? "https://docs.netlify.com/cms/"
-                        : "https://vercel.com/docs/concepts/functions/serverless-functions#file-system";
-                      window.open(url, "_blank");
+                      window.open("https://vercel.com/docs/concepts/functions/serverless-functions#file-system", "_blank");
                     }
                   }}
                   className="bg-orange-50 px-2 py-1.5 rounded-md text-sm font-medium text-orange-800 hover:bg-orange-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-orange-50 focus:ring-orange-600"
