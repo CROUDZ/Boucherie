@@ -22,6 +22,16 @@ const BeforeUnloadHandler = dynamic(() => import("./BeforeUnloadHandler"), {
   ssr: false,
 });
 
+const NetlifyWarning = dynamic(() => import("./NetlifyWarning"), {
+  loading: () => null,
+  ssr: false,
+});
+
+const NetlifyRebuildButton = dynamic(() => import("./NetlifyRebuildButton"), {
+  loading: () => null,
+  ssr: false,
+});
+
 interface AdminWrapperProps {
   children: React.ReactNode;
 }
@@ -42,6 +52,8 @@ function AdminContent({ children }: AdminWrapperProps) {
           <AdminMenu />
           <NotificationManager />
           <BeforeUnloadHandler />
+          <NetlifyWarning />
+          <NetlifyRebuildButton />
         </>
       )}
     </>

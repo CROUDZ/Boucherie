@@ -6,6 +6,7 @@
   NETLIFY = "true"
   NODE_VERSION = "22"
   NEXT_PUBLIC_ADMIN_MODE = "true"
+  NODE_ENV = "production"
 
 # Plugin Next.js pour Netlify avec support des fonctions serverless
 [[plugins]]
@@ -20,3 +21,8 @@
   from = "/api/*"
   to = "/.netlify/functions/:splat"
   status = 200
+
+# Configuration pour Netlify Identity (authentification admin)
+[context.production.environment]
+  NEXT_PUBLIC_ADMIN_MODE = "true"
+  NEXT_PUBLIC_NETLIFY_FUNCTIONS = "true"

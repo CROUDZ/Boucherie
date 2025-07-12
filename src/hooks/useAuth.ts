@@ -19,13 +19,14 @@ export const useAuth = () => {
 
   const isAdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
   const isDevelopment = process.env.NODE_ENV === "development";
+  const isNetlify = process.env.NETLIFY === "true" || typeof window !== "undefined" && window.location.hostname.includes('netlify');
 
   const initAuth = useCallback(async (retryCount = 0) => {
     try {
       setState((prev) => ({ ...prev, loading: true, error: null }));
 
       // En mode admin + développement, simule un utilisateur authentifié
-      if (isAdminMode && isDevelopment) {
+      if (isAdminMode && isDevelopment && !isNetlify) {
         console.log(
           "🔧 Mode développement admin détecté - simulation utilisateur authentifié",
         );
@@ -39,6 +40,33 @@ export const useAuth = () => {
         setState((prev) => ({
           ...prev,
           user: mockUser,
+          loading: false,
+          retryCount: 0,
+        }));
+        return;
+      }
+
+      // Sur Netlify en production avec mode admin, utiliser Netlify Identity
+      if (isAdminMode && isNetlify) {
+        console.log("🌐 Mode Netlify admin détecté - utilisation Netlify Identity");
+        
+        await netlifyIdentity.init();
+        const currentUser = netlifyIdentity.getCurrentUser();
+
+        // Si pas d'utilisateur connecté sur Netlify, on montre le login
+        if (!currentUser) {
+          setState((prev) => ({
+            ...prev,
+            user: null,
+            loading: false,
+            retryCount: 0,
+          }));
+          return;
+        }
+
+        setState((prev) => ({
+          ...prev,
+          user: currentUser,
           loading: false,
           retryCount: 0,
         }));

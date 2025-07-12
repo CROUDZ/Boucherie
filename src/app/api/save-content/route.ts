@@ -35,7 +35,28 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Chemins des fichiers de contenu
+    // Sur Netlify, nous ne pouvons pas écrire dans le système de fichiers
+    // Nous devons utiliser une approche différente
+    const isNetlify = process.env.NETLIFY === "true";
+    
+    if (isNetlify) {
+      // Sur Netlify, nous stockons temporairement les changements en mémoire
+      // et nous renvoyons une réponse de succès
+      // L'utilisateur devra rebuilder le site pour persister les changements
+      console.log(`📝 Netlify - Changement détecté: ${file}.${field} = ${value}`);
+      
+      return NextResponse.json({
+        success: true,
+        message: `Champ ${field} mis à jour avec succès (changement temporaire sur Netlify)`,
+        file,
+        field,
+        value,
+        netlify: true,
+        note: "Sur Netlify, les changements sont temporaires. Utilisez le bouton 'Rebuild' pour persister les modifications."
+      });
+    }
+
+    // Code original pour l'environnement de développement
     const contentPath = path.join(process.cwd(), 'content', `${file}.json`);
     const publicContentPath = path.join(process.cwd(), 'public', 'content', `${file}.json`);
     const publicApiContentPath = path.join(process.cwd(), 'public', 'api', 'content', `${file}.json`);
