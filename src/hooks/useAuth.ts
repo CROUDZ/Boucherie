@@ -25,10 +25,10 @@ export const useAuth = () => {
     try {
       setState((prev) => ({ ...prev, loading: true, error: null }));
 
-      // En mode admin + développement, simule un utilisateur authentifié
-      if (isAdminMode && isDevelopment && !isNetlify) {
+      // En mode admin + développement OU build admin local, simule un utilisateur authentifié
+      if (isAdminMode && (isDevelopment || !isNetlify)) {
         console.log(
-          "🔧 Mode développement admin détecté - simulation utilisateur authentifié",
+          "🔧 Mode admin local détecté - simulation utilisateur authentifié",
         );
         const mockUser: User = {
           id: "dev-user",
