@@ -1,5 +1,5 @@
 [build]
-  command = "npm run build:admin"
+  command = "npm run dev:admin"
   publish = ".next"
 
 [build.environment]
