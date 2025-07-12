@@ -49,6 +49,13 @@ const TemporaryChangesIndicator = dynamic(
   },
 );
 
+const AuthDebugInfo = dynamic(
+  () => import("@/components/admin/AuthDebugInfo"),
+  {
+    ssr: false, // Ne pas renderer côté serveur pour éviter les erreurs d'hydratation
+  },
+);
+
 export default function PageContent() {
   return (
     <main className="min-h-screen bg-white overflow-x-hidden">
@@ -62,6 +69,9 @@ export default function PageContent() {
       
       {/* Indicateur des changements temporaires (Vercel uniquement) */}
       <TemporaryChangesIndicator />
+      
+      {/* Debug d'authentification */}
+      <AuthDebugInfo />
     </main>
   );
 }

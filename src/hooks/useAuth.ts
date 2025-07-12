@@ -19,6 +19,13 @@ export const useAuth = () => {
   const isAdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
   const isDevelopment = process.env.NODE_ENV === "development";
 
+  console.log("🔧 useAuth - Variables d'environnement:", {
+    isAdminMode,
+    isDevelopment,
+    NODE_ENV: process.env.NODE_ENV,
+    NEXT_PUBLIC_ADMIN_MODE: process.env.NEXT_PUBLIC_ADMIN_MODE
+  });
+
   const initAuth = useCallback(async (retryCount = 0) => {
     console.log("🔄 initAuth appelé - isAdminMode:", isAdminMode, "isDevelopment:", isDevelopment);
     
@@ -29,26 +36,28 @@ export const useAuth = () => {
       if (isAdminMode) {
         // Vérifier si l'utilisateur est déjà authentifié (token en localStorage)
         const authToken = typeof window !== 'undefined' ? localStorage.getItem('admin_auth_token') : null;
+        const userData = typeof window !== 'undefined' ? localStorage.getItem('admin_user_data') : null;
         
-        if (authToken) {
-          console.log("✅ Token d'authentification trouvé");
+        if (authToken && userData) {
+          console.log("✅ Token d'authentification et données utilisateur trouvés");
           
-          const user: User = {
-            id: "admin-user",
-            email: "admin@boucherie.local",
-            app_metadata: {},
-            user_metadata: {
-              full_name: "Administrateur",
-            },
-          };
-
-          setState({
-            user: user,
-            loading: false,
-            error: null,
-            retryCount: 0,
-          });
-          return;
+          try {
+            const user = JSON.parse(userData);
+            setState({
+              user: user,
+              loading: false,
+              error: null,
+              retryCount: 0,
+            });
+            return;
+          } catch (parseError) {
+            console.error("❌ Erreur lors du parsing des données utilisateur:", parseError);
+            // Supprimer les données corrompues
+            if (typeof window !== 'undefined') {
+              localStorage.removeItem('admin_auth_token');
+              localStorage.removeItem('admin_user_data');
+            }
+          }
         }
 
         // En développement, authentification automatique
@@ -71,9 +80,10 @@ export const useAuth = () => {
             retryCount: 0,
           });
           
-          // Stocker le token pour la cohérence
+          // Stocker le token et les données pour la cohérence
           if (typeof window !== 'undefined') {
             localStorage.setItem('admin_auth_token', 'dev-token');
+            localStorage.setItem('admin_user_data', JSON.stringify(mockUser));
           }
           return;
         }
@@ -124,6 +134,26 @@ export const useAuth = () => {
 
     setupAuth();
 
+    // Écouter les événements d'authentification réussie
+    const handleAuthSuccess = () => {
+      console.log("🔔 Événement d'authentification détecté");
+      // Forcer une vérification de l'état
+      if (isMounted) {
+        setTimeout(() => {
+          setupAuth();
+        }, 100);
+      }
+    };
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('admin-auth-success', handleAuthSuccess);
+      
+      return () => {
+        isMounted = false;
+        window.removeEventListener('admin-auth-success', handleAuthSuccess);
+      };
+    }
+
     return () => {
       isMounted = false;
     };
@@ -172,10 +202,13 @@ export const useAuth = () => {
 
       const { token, user } = await response.json();
 
-      // Stocker le token
+      // Stocker le token et les données utilisateur
       if (typeof window !== 'undefined') {
         localStorage.setItem('admin_auth_token', token);
+        localStorage.setItem('admin_user_data', JSON.stringify(user));
       }
+
+      console.log("✅ Authentification réussie - Utilisateur connecté:", user);
 
       setState({
         user: user,
@@ -183,6 +216,11 @@ export const useAuth = () => {
         error: null,
         retryCount: 0,
       });
+
+      // Forcer un re-render en déclenchant un événement personnalisé
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('admin-auth-success'));
+      }
 
       return true;
     } catch (error) {
@@ -197,10 +235,13 @@ export const useAuth = () => {
   }, [initAuth, isAdminMode, isDevelopment]);
 
   const logout = useCallback(async () => {
-    // Supprimer le token d'authentification
+    // Supprimer le token d'authentification et les données utilisateur
     if (typeof window !== 'undefined') {
       localStorage.removeItem('admin_auth_token');
+      localStorage.removeItem('admin_user_data');
     }
+
+    console.log("🚪 Déconnexion effectuée");
 
     setState({
       user: null,
@@ -222,8 +263,17 @@ export const useAuth = () => {
     login,
     logout,
     refreshAuth,
-    isAuthenticated: !!state.user,
+    isAuthenticated: !!state.user && isAdminMode,
     isAdminMode,
     isDevelopment,
+    debugInfo: {
+      hasToken: typeof window !== 'undefined' ? !!localStorage.getItem('admin_auth_token') : false,
+      hasUserData: typeof window !== 'undefined' ? !!localStorage.getItem('admin_user_data') : false,
+      stateUser: !!state.user,
+      envVars: {
+        NODE_ENV: process.env.NODE_ENV,
+        NEXT_PUBLIC_ADMIN_MODE: process.env.NEXT_PUBLIC_ADMIN_MODE
+      }
+    }
   };
 };

@@ -16,13 +16,20 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
     e.preventDefault();
     setIsLoggingIn(true);
     
+    console.log("🔐 Tentative de connexion admin...");
+    
     try {
       const success = await login(isDevelopment ? undefined : password);
+      console.log("🔐 Résultat de la connexion:", success);
+      
       if (success) {
+        console.log("✅ Connexion réussie - Appel onLoginSuccess");
         onLoginSuccess?.();
+      } else {
+        console.log("❌ Connexion échouée");
       }
     } catch (error) {
-      console.error("Erreur lors de la connexion:", error);
+      console.error("❌ Erreur lors de la connexion:", error);
     } finally {
       setIsLoggingIn(false);
     }
