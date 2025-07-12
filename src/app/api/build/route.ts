@@ -156,8 +156,32 @@ export async function POST(request: NextRequest) {
         console.log("📋 Aucun changement temporaire fourni");
       }
 
-      // Sur Vercel, nous devons utiliser le répertoire /tmp qui est accessible en écriture
-      const isVercel = process.env.VERCEL === "1" || process.env.VERCEL_ENV || process.env.NOW_REGION;
+      // Détection robuste de l'environnement Vercel
+      const isVercel = !!(
+        process.env.VERCEL === "1" || 
+        process.env.VERCEL_ENV || 
+        process.env.NOW_REGION ||
+        process.env.VERCEL_URL ||
+        process.env.NEXT_PUBLIC_VERCEL_URL ||
+        // Détection par le chemin système (sandbox Vercel)
+        process.cwd().includes('/home/sbx_') ||
+        process.cwd().includes('/var/task') ||
+        // Détection par la présence de variables Vercel spécifiques
+        process.env.VERCEL_GIT_REPO_SLUG ||
+        process.env.VERCEL_GIT_COMMIT_SHA ||
+        // Fallback: si nous ne pouvons pas écrire dans le répertoire projet
+        (() => {
+          try {
+            const testDir = path.join(process.cwd(), `test-write-${Date.now()}`);
+            fs.mkdirSync(testDir, { recursive: true });
+            fs.rmSync(testDir, { recursive: true, force: true });
+            return false; // Écriture possible, probablement pas Vercel
+          } catch {
+            return true; // Écriture impossible, probablement Vercel
+          }
+        })()
+      );
+      
       const projectRoot = process.cwd();
       const buildDir = isVercel 
         ? path.join("/tmp", `build-temp-${Date.now()}`)
@@ -167,6 +191,9 @@ export async function POST(request: NextRequest) {
         VERCEL: process.env.VERCEL,
         VERCEL_ENV: process.env.VERCEL_ENV,
         NOW_REGION: process.env.NOW_REGION,
+        VERCEL_URL: process.env.VERCEL_URL,
+        VERCEL_GIT_REPO_SLUG: process.env.VERCEL_GIT_REPO_SLUG,
+        cwd: process.cwd(),
         isVercel,
         buildDir
       });
@@ -296,7 +323,7 @@ export async function POST(request: NextRequest) {
             "node_modules/.bin/next build"
           ];
 
-          // Processus normal pour le développement local
+          // Processus normal pour le développement local avec fallback Vercel
           for (const command of buildCommands) {
             try {
               console.log(`🔨 Tentative avec: ${command}`);
@@ -314,6 +341,35 @@ export async function POST(request: NextRequest) {
 
             } catch (execError: any) {
               console.error(`❌ Erreur avec ${command}:`, execError.message);
+              
+              // Détection d'erreur Vercel spécifique - fallback vers build simplifié
+              const isVercelError = (execError.message && (
+                execError.message.includes('/home/sbx_') ||
+                execError.message.includes('npm error code ENOENT') ||
+                execError.message.includes('Invalid response body while trying to fetch https://registry.npmjs.org') ||
+                execError.message.includes('/var/task')
+              )) || (execError.stderr && (
+                execError.stderr.includes('ENOENT: no such file or directory, mkdir') ||
+                execError.stderr.includes('/home/sbx_') ||
+                execError.stderr.includes('/var/task')
+              ));
+
+              if (isVercelError) {
+                console.log("🔄 Erreur Vercel détectée - Basculement vers build simplifié...");
+                try {
+                  await createStaticBuild(buildDir, outDir, temporaryChanges);
+                  buildSuccess = true;
+                  buildResult = { 
+                    stdout: "Build statique simplifié créé avec succès (fallback Vercel)", 
+                    stderr: ""
+                  };
+                  console.log("✅ Build fallback Vercel terminé avec succès");
+                  break;
+                } catch (fallbackError) {
+                  console.error("❌ Erreur lors du fallback Vercel:", fallbackError);
+                  throw new Error(`Build normal et fallback ont échoué: ${execError.message}`);
+                }
+              }
               
               // Vérifier si le build s'est quand même créé partiellement
               if (fs.existsSync(outDir) && fs.readdirSync(outDir).length > 0) {
@@ -396,15 +452,22 @@ export async function POST(request: NextRequest) {
 
         console.log("✅ Build statique terminé avec succès");
 
-        const message = isVercel 
-          ? "Build statique terminé avec succès. Sur Vercel, utilisez le téléchargement pour récupérer les fichiers."
-          : "Build statique terminé avec succès";
+        // Déterminer le message et la plateforme selon le résultat
+        let platform = "local";
+        let message = "Build statique terminé avec succès";
+        
+        if (isVercel || (buildResult && buildResult.stdout && buildResult.stdout.includes("fallback Vercel"))) {
+          platform = "vercel";
+          message = buildResult.stdout && buildResult.stdout.includes("fallback Vercel")
+            ? "Build statique terminé avec succès (détection automatique Vercel). Utilisez le téléchargement pour récupérer les fichiers."
+            : "Build statique terminé avec succès. Sur Vercel, utilisez le téléchargement pour récupérer les fichiers.";
+        }
 
         return NextResponse.json({
           success: true,
           message,
           output: stdout,
-          platform: isVercel ? "vercel" : "local",
+          platform,
           downloadAvailable: true,
           fileCount: outFiles.length
         });
