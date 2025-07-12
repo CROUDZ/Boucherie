@@ -50,3 +50,34 @@ logs
 # Temporary folders
 tmp/
 temp/
+
+# Test files et fichiers temporaires
+test-*.js
+test-*.sh
+test-*.html
+*-test.*
+*-temp.*
+*-backup.*
+debug-*.sh
+verify-*.sh
+
+# Documentation temporaire
+*_SUCCESS.md
+*_CRITIQUE_*.md
+*_URGENTE.md
+*_FINALE.md
+*_FIX.md
+STATUT_*.md
+PROTECTION_*.md
+DEPLOIEMENT_*.md
+
+# Archives et builds temporaires
+*.tar.gz
+*.zip
+build-temp-*
+api-backup-temp/
+page-backup-temp.*
+
+# Configuration temporaire
+*.config.static.*
+netlify.toml

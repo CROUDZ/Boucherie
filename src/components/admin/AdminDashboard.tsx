@@ -7,6 +7,7 @@ import { ContentFile, ContentField } from "@/types/admin";
 import ContentEditor from "./ContentEditor";
 import ErrorBoundary from "./ErrorBoundary";
 import NotificationManager from "./NotificationManager";
+import DownloadBuildButton from "./DownloadBuildButton";
 
 export default function AdminDashboard() {
   const { user, logout } = useAuth();
@@ -322,6 +323,12 @@ export default function AdminDashboard() {
                     </button>
                   ))}
                 </nav>
+                
+                {/* Section Téléchargement */}
+                <div className="border-t p-4">
+                  <h3 className="text-sm font-medium text-gray-900 mb-3">Déploiement</h3>
+                  <DownloadBuildButton />
+                </div>
               </div>
             </div>
 

@@ -14,3 +14,4 @@ export { default as NotificationManager } from "./NotificationManager";
 export { default as VercelWarning } from "./VercelWarning";
 export { default as InlineTextEditor } from "./InlineTextEditor";
 export { default as InlineImageEditor } from "./InlineImageEditor";
+export { default as DownloadBuildButton } from "./DownloadBuildButton";

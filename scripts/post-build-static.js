@@ -7,6 +7,8 @@ const outDir = path.join(process.cwd(), 'out');
 const apiDir = path.join(outDir, 'api');
 const apiBackupDir = path.join(process.cwd(), 'api-backup-temp');
 const apiRestoreDir = path.join(process.cwd(), 'src', 'app', 'api');
+const pageFile = path.join(process.cwd(), 'src', 'app', 'page.tsx');
+const pageBackupFile = path.join(process.cwd(), 'page-backup-temp.tsx');
 
 console.log('🧹 Nettoyage du build statique...');
 
@@ -23,6 +25,13 @@ if (fs.existsSync(apiBackupDir)) {
   }
   fs.renameSync(apiBackupDir, apiRestoreDir);
   console.log('✅ Routes API restaurées');
+}
+
+// Restaurer le fichier page.tsx original
+if (fs.existsSync(pageBackupFile)) {
+  fs.copyFileSync(pageBackupFile, pageFile);
+  fs.rmSync(pageBackupFile, { force: true });
+  console.log('✅ Page principale restaurée');
 }
 
 // Créer un fichier _redirects pour Netlify (optionnel)
