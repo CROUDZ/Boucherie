@@ -157,32 +157,39 @@ export async function POST(request: NextRequest) {
       }
 
       // Détection robuste de l'environnement Vercel
-      const isVercel = !!(
-        process.env.VERCEL === "1" || 
-        process.env.VERCEL_ENV || 
-        process.env.NOW_REGION ||
-        process.env.VERCEL_URL ||
-        process.env.NEXT_PUBLIC_VERCEL_URL ||
-        // Détection par le chemin système (sandbox Vercel)
-        process.cwd().includes('/home/sbx_') ||
-        process.cwd().includes('/var/task') ||
-        // Détection par la présence de variables Vercel spécifiques
-        process.env.VERCEL_GIT_REPO_SLUG ||
-        process.env.VERCEL_GIT_COMMIT_SHA ||
-        // Fallback: si nous ne pouvons pas écrire dans le répertoire projet
-        (() => {
-          try {
-            const testDir = path.join(process.cwd(), `test-write-${Date.now()}`);
-            fs.mkdirSync(testDir, { recursive: true });
-            fs.rmSync(testDir, { recursive: true, force: true });
-            return false; // Écriture possible, probablement pas Vercel
-          } catch {
-            return true; // Écriture impossible, probablement Vercel
-          }
-        })()
-      );
-      
       const projectRoot = process.cwd();
+      let isVercel = false;
+      
+      // Méthode 1: Variables d'environnement
+      if (process.env.VERCEL === "1" || 
+          process.env.VERCEL_ENV || 
+          process.env.NOW_REGION ||
+          process.env.VERCEL_URL ||
+          process.env.NEXT_PUBLIC_VERCEL_URL ||
+          process.env.VERCEL_GIT_REPO_SLUG ||
+          process.env.VERCEL_GIT_COMMIT_SHA) {
+        isVercel = true;
+      }
+      
+      // Méthode 2: Détection par chemin système (sandbox Vercel)
+      if (!isVercel && (projectRoot.includes('/home/sbx_') || projectRoot.includes('/var/task'))) {
+        isVercel = true;
+        console.log("🔍 Détection Vercel par chemin système:", projectRoot);
+      }
+      
+      // Méthode 3: Test d'écriture dans le répertoire projet
+      if (!isVercel) {
+        try {
+          const testDir = path.join(projectRoot, `test-write-${Date.now()}`);
+          fs.mkdirSync(testDir, { recursive: true });
+          fs.rmSync(testDir, { recursive: true, force: true });
+          // Écriture possible, probablement pas Vercel
+        } catch {
+          isVercel = true; // Écriture impossible, probablement Vercel
+          console.log("🔍 Détection Vercel par limitation d'écriture");
+        }
+      }
+      
       const buildDir = isVercel 
         ? path.join("/tmp", `build-temp-${Date.now()}`)
         : path.join(projectRoot, `build-temp-${Date.now()}`);
@@ -327,6 +334,23 @@ export async function POST(request: NextRequest) {
           for (const command of buildCommands) {
             try {
               console.log(`🔨 Tentative avec: ${command}`);
+              
+              // Vérification de sécurité supplémentaire juste avant exécution
+              if (command.includes('npx') && (
+                process.cwd().includes('/home/sbx_') || 
+                process.cwd().includes('/var/task')
+              )) {
+                console.log("🔄 Détection Vercel de dernière minute - Basculement vers build simplifié...");
+                await createStaticBuild(buildDir, outDir, temporaryChanges);
+                buildSuccess = true;
+                buildResult = { 
+                  stdout: "Build statique simplifié créé avec succès (détection de sécurité)", 
+                  stderr: ""
+                };
+                console.log("✅ Build fallback de sécurité terminé avec succès");
+                break;
+              }
+              
               buildResult = await execAsync(command, {
                 cwd: buildDir,
                 timeout: 900000, // 15 minutes
