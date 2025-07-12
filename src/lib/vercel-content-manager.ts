@@ -139,6 +139,11 @@ class VercelContentManager {
     }
   }
 
+  // Obtenir toutes les modifications
+  getAllChanges(): Map<string, TemporaryChange> {
+    return new Map(this.changes);
+  }
+
   // Obtenir un résumé des modifications
   getChangesSummary(): { file: string; changes: number }[] {
     const summary = new Map<string, number>();

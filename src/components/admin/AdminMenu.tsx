@@ -4,11 +4,13 @@ import React, { useState, useRef, useEffect } from "react";
 import { useAdmin } from "@/contexts/AdminContext";
 import { useAuth } from "@/hooks/useAuth";
 import BuildProgressModal from "../utils/BuildProgressModal";
+import { vercelContentManager } from "@/lib/vercel-content-manager";
 
 export default function AdminMenu() {
   const [isOpen, setIsOpen] = useState(false);
   const [showBuildModal, setShowBuildModal] = useState(false);
   const [isBuilding, setIsBuilding] = useState(false);
+  const [buildTemporaryChanges, setBuildTemporaryChanges] = useState<Record<string, Record<string, any>>>({});
   const menuRef = useRef<HTMLDivElement>(null);
 
   const {
@@ -52,6 +54,21 @@ export default function AdminMenu() {
   };
 
   const handleBuildDownload = () => {
+    // Préparer les changements temporaires pour le build
+    const temporaryChanges: Record<string, Record<string, any>> = {};
+    
+    // Convertir les changements du gestionnaire Vercel au format attendu par l'API
+    for (const [key, change] of vercelContentManager.getAllChanges()) {
+      const { file, field, value } = change;
+      if (!temporaryChanges[file]) {
+        temporaryChanges[file] = {};
+      }
+      temporaryChanges[file][field] = value;
+    }
+
+    console.log("📝 Changements temporaires à inclure dans le build:", temporaryChanges);
+
+    setBuildTemporaryChanges(temporaryChanges);
     setIsBuilding(true);
     setShowBuildModal(true);
     setIsOpen(false);
@@ -361,6 +378,7 @@ export default function AdminMenu() {
         }}
         onBuildComplete={handleBuildComplete}
         onBuildError={handleBuildError}
+        temporaryChanges={buildTemporaryChanges}
       />
     </>
   );

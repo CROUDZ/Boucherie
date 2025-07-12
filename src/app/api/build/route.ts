@@ -30,13 +30,112 @@ async function copyDirectory(src: string, dest: string) {
   }
 }
 
+// Fonction pour créer un build statique simplifié sur Vercel
+async function createStaticBuild(buildDir: string, outDir: string, temporaryChanges: Record<string, any> = {}) {
+  console.log("📄 Création d'un build statique simplifié...");
+  
+  // Copier les fichiers statiques
+  const publicDir = path.join(buildDir, 'public');
+  if (fs.existsSync(publicDir)) {
+    await copyDirectory(publicDir, outDir);
+  }
+  
+  // Créer une page HTML de base avec le contenu JSON (incluant les changements temporaires)
+  const contentDir = path.join(buildDir, 'content');
+  let contentData: Record<string, any> = {};
+  
+  if (fs.existsSync(contentDir)) {
+    const files = fs.readdirSync(contentDir).filter(f => f.endsWith('.json'));
+    for (const file of files) {
+      const fileContent = fs.readFileSync(path.join(contentDir, file), 'utf8');
+      const key = file.replace('.json', '');
+      let data = JSON.parse(fileContent);
+      
+      // Appliquer les changements temporaires
+      if (temporaryChanges[key]) {
+        console.log(`📝 Application des changements temporaires pour ${key}`);
+        data = { ...data, ...temporaryChanges[key] };
+      }
+      
+      contentData[key] = data;
+    }
+  }
+  
+  // Créer une page HTML simple
+  const htmlContent = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boucherie Artisanale - Site Statique</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .content-section { margin: 30px 0; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        h1, h2 { color: #722F37; }
+        .note { background: #f0f8ff; padding: 15px; border-left: 4px solid #722F37; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🥩 Boucherie Artisanale - Site Statique</h1>
+        
+        <div class="note">
+            <strong>Note:</strong> Ceci est une version statique simplifiée générée sur Vercel. 
+            Le contenu ci-dessous reflète vos dernières modifications.
+        </div>
+        
+        <div class="content-section">
+            <h2>Contenu du Site</h2>
+            <pre>${JSON.stringify(contentData, null, 2)}</pre>
+        </div>
+        
+        <div class="content-section">
+            <h2>Instructions</h2>
+            <p>Cette archive contient :</p>
+            <ul>
+                <li>Tous les fichiers JSON de contenu mis à jour</li>
+                <li>Les images téléchargées</li>
+                <li>Cette page de démonstration</li>
+            </ul>
+            <p>Vous pouvez utiliser ces fichiers pour reconstruire votre site avec vos modifications.</p>
+        </div>
+    </div>
+</body>
+</html>`;
+  
+  fs.writeFileSync(path.join(outDir, 'index.html'), htmlContent);
+  
+  // Créer un fichier README
+  const readmeContent = `# Boucherie Artisanale - Build Statique
+
+Ce build a été généré sur Vercel le ${new Date().toLocaleDateString('fr-FR')}.
+
+## Contenu
+
+- \`content/\` - Fichiers JSON avec vos modifications
+- \`uploads/\` - Images téléchargées  
+- \`index.html\` - Page de démonstration
+
+## Utilisation
+
+Vous pouvez utiliser ces fichiers pour rebuilder votre site localement avec vos modifications.
+
+Les fichiers de contenu peuvent être copiés dans votre projet local dans le dossier \`content/\`.
+`;
+  
+  fs.writeFileSync(path.join(outDir, 'README.md'), readmeContent);
+  
+  console.log("✅ Build statique simplifié créé");
+}
+
 export async function POST(request: NextRequest) {
   const maxRetries = 2;
   let lastError: Error | null = null;
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
-      console.log(`🚀 Démarrage du build statique (tentative ${attempt}/${maxRetries})...`);
+      console.log(`🚀 Démarrage du build et préparation du téléchargement...`);
       
       // Vérifier que nous sommes en mode admin
       const isAdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
@@ -45,6 +144,16 @@ export async function POST(request: NextRequest) {
           { success: false, message: "Mode admin requis" },
           { status: 401 }
         );
+      }
+
+      // Récupérer les changements temporaires depuis le body de la requête si fournis
+      let temporaryChanges: Record<string, any> = {};
+      try {
+        const body = await request.json();
+        temporaryChanges = body.temporaryChanges || {};
+      } catch (e) {
+        // Pas de changements temporaires fournis, continuer normalement
+        console.log("📋 Aucun changement temporaire fourni");
       }
 
       // Sur Vercel, nous devons utiliser le répertoire /tmp qui est accessible en écriture
@@ -93,11 +202,27 @@ export async function POST(request: NextRequest) {
         fs.mkdirSync(publicApiContentDir, { recursive: true });
         fs.mkdirSync(publicContentDir, { recursive: true });
 
-        // Copier les fichiers JSON de contenu
+        // Copier les fichiers JSON de contenu et appliquer les changements temporaires
         const contentDir = path.join(buildDir, 'content');
         if (fs.existsSync(contentDir)) {
           const contentFiles = fs.readdirSync(contentDir).filter(file => file.endsWith('.json'));
           for (const file of contentFiles) {
+            const fileName = file.replace('.json', '');
+            let contentData = JSON.parse(fs.readFileSync(path.join(contentDir, file), 'utf8'));
+            
+            // Appliquer les changements temporaires s'il y en a pour ce fichier
+            if (temporaryChanges[fileName]) {
+              console.log(`📝 Application des changements temporaires pour ${fileName}`);
+              contentData = { ...contentData, ...temporaryChanges[fileName] };
+              
+              // Sauvegarder le contenu modifié
+              fs.writeFileSync(
+                path.join(contentDir, file),
+                JSON.stringify(contentData, null, 2)
+              );
+            }
+            
+            // Copier vers public
             fs.copyFileSync(
               path.join(contentDir, file),
               path.join(publicApiContentDir, file)
@@ -130,52 +255,87 @@ export async function POST(request: NextRequest) {
           NEXT_PUBLIC_ADMIN_MODE: "false",
           NEXT_PUBLIC_STATIC_MODE: "true",
           FORCE_STATIC_EXPORT: "true",
-          NODE_ENV: "production"
+          NODE_ENV: "production",
+          // Sur Vercel, forcer npm à utiliser un cache local
+          NPM_CONFIG_CACHE: isVercel ? path.join(buildDir, '.npm-cache') : undefined,
+          NPM_CONFIG_PREFIX: isVercel ? path.join(buildDir, '.npm-prefix') : undefined,
         };
+
+        // Créer les dossiers npm pour Vercel
+        if (isVercel) {
+          fs.mkdirSync(path.join(buildDir, '.npm-cache'), { recursive: true });
+          fs.mkdirSync(path.join(buildDir, '.npm-prefix'), { recursive: true });
+        }
 
         let buildResult;
         let buildSuccess = false;
 
-        // Essayer plusieurs approches pour le build
-        const buildCommands = [
+        // Sur Vercel, éviter npx et utiliser directement le binaire Next.js
+        const buildCommands = isVercel ? [
+          // D'abord installer les dépendances avec npm ci pour être sûr
+          ...(isVercel ? ["npm ci --cache " + path.join(buildDir, '.npm-cache')] : []),
+          // Puis utiliser le binaire Next.js directement
+          "node node_modules/.bin/next build",
+          // Fallback
+          "./node_modules/.bin/next build"
+        ] : [
           "npx next build",
-          "npm run build:static",
+          "npm run build:static", 
           "node_modules/.bin/next build"
         ];
 
-        for (const command of buildCommands) {
-          try {
-            console.log(`🔨 Tentative avec: ${command}`);
-            buildResult = await execAsync(command, {
-              cwd: buildDir,
-              timeout: 900000, // 15 minutes
-              env: buildEnv as NodeJS.ProcessEnv,
-              maxBuffer: 1024 * 1024 * 50, // 50MB buffer
-              killSignal: 'SIGTERM'
-            });
-            
-            buildSuccess = true;
-            console.log("✅ Build terminé avec succès");
-            break;
-
-          } catch (execError: any) {
-            console.error(`❌ Erreur avec ${command}:`, execError.message);
-            
-            // Vérifier si le build s'est quand même créé partiellement
-            const outDir = path.join(buildDir, "out");
-            if (fs.existsSync(outDir) && fs.readdirSync(outDir).length > 0) {
-              console.log("✅ Le build semble s'être créé malgré l'erreur");
-              buildResult = { 
-                stdout: `Build completed with warnings: ${execError.stdout || ''}`, 
-                stderr: execError.stderr || ''
-              };
+        // Sur Vercel, approche différente : créer un build statique simplifié
+        if (isVercel) {
+          console.log("🔨 Build simplifié pour Vercel...");
+          
+          // Créer une structure de build basique
+          const outDir = path.join(buildDir, "out");
+          fs.mkdirSync(outDir, { recursive: true });
+          
+          // Créer une page HTML statique avec le contenu actuel
+          await createStaticBuild(buildDir, outDir, temporaryChanges);
+          
+          buildSuccess = true;
+          buildResult = { 
+            stdout: "Build statique simplifié créé avec succès sur Vercel", 
+            stderr: ""
+          };
+        } else {
+          // Processus normal pour le développement local
+          for (const command of buildCommands) {
+            try {
+              console.log(`🔨 Tentative avec: ${command}`);
+              buildResult = await execAsync(command, {
+                cwd: buildDir,
+                timeout: 900000, // 15 minutes
+                env: buildEnv as NodeJS.ProcessEnv,
+                maxBuffer: 1024 * 1024 * 50, // 50MB buffer
+                killSignal: 'SIGTERM'
+              });
+              
               buildSuccess = true;
+              console.log("✅ Build terminé avec succès");
               break;
-            }
-            
-            // Si c'est le dernier command, on lève l'erreur
-            if (command === buildCommands[buildCommands.length - 1]) {
-              throw new Error(`Tous les builds ont échoué. Dernière erreur: ${execError.message}`);
+
+            } catch (execError: any) {
+              console.error(`❌ Erreur avec ${command}:`, execError.message);
+              
+              // Vérifier si le build s'est quand même créé partiellement
+              const outDir = path.join(buildDir, "out");
+              if (fs.existsSync(outDir) && fs.readdirSync(outDir).length > 0) {
+                console.log("✅ Le build semble s'être créé malgré l'erreur");
+                buildResult = { 
+                  stdout: `Build completed with warnings: ${execError.stdout || ''}`, 
+                  stderr: execError.stderr || ''
+                };
+                buildSuccess = true;
+                break;
+              }
+              
+              // Si c'est le dernier command, on lève l'erreur
+              if (command === buildCommands[buildCommands.length - 1]) {
+                throw new Error(`Tous les builds ont échoué. Dernière erreur: ${execError.message}`);
+              }
             }
           }
         }

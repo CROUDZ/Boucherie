@@ -13,6 +13,7 @@ interface BuildProgressModalProps {
   onClose: () => void;
   onBuildComplete: (blob: Blob, filename: string) => void;
   onBuildError: (error: string) => void;
+  temporaryChanges?: Record<string, Record<string, any>>;
 }
 
 export default function BuildProgressModal({
@@ -20,6 +21,7 @@ export default function BuildProgressModal({
   onClose,
   onBuildComplete,
   onBuildError,
+  temporaryChanges = {},
 }: BuildProgressModalProps) {
   const [steps, setSteps] = useState<BuildStep[]>([
     { id: "build", label: "Exécution du build", status: "pending" },
@@ -102,6 +104,7 @@ export default function BuildProgressModal({
           "Content-Type": "application/json",
         },
         signal: abortControllerRef.current?.signal,
+        body: JSON.stringify({ temporaryChanges }),
       });
 
       const buildResult = await buildResponse.json();
