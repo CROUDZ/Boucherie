@@ -8,6 +8,7 @@ import { HomeContent } from "@/types/content";
 import { memo, useCallback } from "react";
 import EditableField from "../ui/EditableField";
 import EditableImage from "../ui/EditableImage";
+import { vercelContentManager } from "@/lib/vercel-content-manager";
 
 // Variants d'animation optimisées
 const containerVariants: Variants = {
@@ -61,8 +62,14 @@ const HeroSection = memo(() => {
         const result = await response.json();
         console.log("✅ Sauvegardé:", result.message);
 
-        // Recharger le contenu après sauvegarde réussie
-        await refetch();
+        // Si c'est Vercel (changement temporaire), ajouter au gestionnaire temporaire
+        if (result.temporaryChange) {
+          vercelContentManager.addChange("home", field, newValue);
+          console.log("📝 Changement temporaire ajouté au gestionnaire Vercel");
+        } else {
+          // Recharger le contenu après sauvegarde réussie (développement local)
+          await refetch();
+        }
 
         // Notifier le système admin que la sauvegarde est terminée
         setHasUnsavedChanges(false);

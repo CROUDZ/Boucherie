@@ -14,6 +14,7 @@ import { AboutContent } from "@/types/content";
 import { useAdmin } from "@/contexts/AdminContext";
 import EditableImage from "../ui/EditableImage";
 import EditableField from "../ui/EditableField";
+import { vercelContentManager } from "@/lib/vercel-content-manager";
 
 interface Commitment {
   title: string;
@@ -44,10 +45,20 @@ const CommitmentsSection: React.FC = () => {
       });
 
       if (response.ok) {
+        const result = await response.json();
+        
+        // Si c'est Vercel (changement temporaire), ajouter au gestionnaire temporaire
+        if (result.temporaryChange) {
+          vercelContentManager.addChange("about", field, newValue);
+          console.log("📝 Changement temporaire ajouté au gestionnaire Vercel");
+        } else {
+          // Recharger le contenu après sauvegarde réussie (développement local)
+          await refetch();
+        }
+
         setHasUnsavedChanges(false);
         setLastSaved(new Date());
         console.log(`✅ ${field} sauvegardé avec succès`);
-        await refetch();
         return true;
       } else {
         console.error(`❌ Erreur lors de la sauvegarde de ${field}`);

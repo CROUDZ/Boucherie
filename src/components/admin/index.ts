@@ -2,6 +2,7 @@ export { default as AdminControls } from "./AdminControls";
 export { default as AdminFloatingButton } from "./AdminFloatingButton";
 export { default as AdminMenu } from "./AdminMenu";
 export { default as AdminWrapper } from "./AdminWrapper";
+export { default as TemporaryChangesIndicator } from "./TemporaryChangesIndicator";
 export { default as AdminApp } from "./AdminApp";
 export { default as AdminDashboard } from "./AdminDashboard";
 export { default as AdminIndicator } from "./AdminIndicator";

@@ -6,6 +6,7 @@ import { FaTimes, FaHeart, FaCode, FaArrowUp } from "react-icons/fa";
 import { useContent } from "@/hooks/useContent";
 import { useAdmin } from "@/contexts/AdminContext";
 import EditableField from "../ui/EditableField";
+import { vercelContentManager } from "@/lib/vercel-content-manager";
 
 interface FooterContent {
   brandName?: string;
@@ -41,9 +42,19 @@ const Footer = () => {
       });
 
       if (response.ok) {
+        const result = await response.json();
+        
+        // Si c'est Vercel (changement temporaire), ajouter au gestionnaire temporaire
+        if (result.temporaryChange) {
+          vercelContentManager.addChange("contact", field, newValue);
+          console.log("📝 Changement temporaire ajouté au gestionnaire Vercel");
+        } else {
+          // Recharger le contenu après sauvegarde réussie (développement local)
+          await refetch();
+        }
+
         setHasUnsavedChanges(false);
         setLastSaved(new Date());
-        await refetch();
         return true;
       } else {
         console.error(`❌ Erreur lors de la sauvegarde de ${field}`);

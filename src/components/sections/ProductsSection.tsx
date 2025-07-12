@@ -13,6 +13,7 @@ import { useContent } from "@/hooks/useContent";
 import { ProductsContent } from "@/types/content";
 import { useAdmin } from "@/contexts/AdminContext";
 import EditableImage from "../ui/EditableImage";
+import { vercelContentManager } from "@/lib/vercel-content-manager";
 
 interface Product {
   title: string;
@@ -51,10 +52,18 @@ const ProductsSection = () => {
       console.log("Réponse API:", result);
 
       if (response.ok) {
+        // Si c'est Vercel (changement temporaire), ajouter au gestionnaire temporaire
+        if (result.temporaryChange) {
+          vercelContentManager.addChange("products", field, newValue);
+          console.log("📝 Changement temporaire ajouté au gestionnaire Vercel");
+        } else {
+          // Recharger le contenu après sauvegarde réussie (développement local)
+          await refetch();
+        }
+
         setHasUnsavedChanges(false);
         setLastSaved(new Date());
         console.log(`✅ ${field} sauvegardé avec succès`);
-        await refetch();
         return true;
       } else {
         console.error(`❌ Erreur lors de la sauvegarde de ${field}:`, result);

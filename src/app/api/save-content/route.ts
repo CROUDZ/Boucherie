@@ -40,19 +40,31 @@ export async function POST(request: NextRequest) {
     const isVercel = process.env.VERCEL === "1";
     
     if (isVercel) {
-      // Sur les plateformes serverless, nous stockons temporairement les changements en mémoire
-      // et nous renvoyons une réponse de succès
-      // L'utilisateur devra rebuilder le site pour persister les changements
+      // Sur Vercel, on stocke les changements dans les headers de réponse pour le cache côté client
       console.log(`📝 Vercel - Changement détecté: ${file}.${field} = ${value}`);
+      
+      // Créer un timestamp unique pour invalider le cache
+      const timestamp = Date.now();
       
       return NextResponse.json({
         success: true,
-        message: `Champ ${field} mis à jour avec succès (changement temporaire sur Vercel)`,
+        message: `Champ ${field} mis à jour avec succès`,
         file,
         field,
         value,
         platform: "vercel",
+        timestamp,
+        temporaryChange: true,
         note: `Sur Vercel, les changements sont temporaires. Utilisez le bouton 'Générer site statique' pour créer une version avec vos modifications.`
+      }, {
+        headers: {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0',
+          'x-content-updated': timestamp.toString(),
+          'x-updated-field': `${file}.${field}`,
+          'x-updated-value': String(value)
+        }
       });
     }
 

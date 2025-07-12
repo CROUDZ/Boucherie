@@ -42,6 +42,13 @@ const Footer = dynamic(() => import("@/components/layout/Footer"), {
   ssr: true,
 });
 
+const TemporaryChangesIndicator = dynamic(
+  () => import("@/components/admin/TemporaryChangesIndicator"),
+  {
+    ssr: false, // Ne pas renderer côté serveur pour éviter les erreurs d'hydratation
+  },
+);
+
 export default function PageContent() {
   return (
     <main className="min-h-screen bg-white overflow-x-hidden">
@@ -52,6 +59,9 @@ export default function PageContent() {
       <GallerySection />
       <ContactSection />
       <Footer />
+      
+      {/* Indicateur des changements temporaires (Vercel uniquement) */}
+      <TemporaryChangesIndicator />
     </main>
   );
 }
