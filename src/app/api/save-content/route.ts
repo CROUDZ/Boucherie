@@ -35,24 +35,26 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Sur Netlify, nous ne pouvons pas écrire dans le système de fichiers
+    // Sur Vercel/Netlify, nous ne pouvons pas écrire dans le système de fichiers
     // Nous devons utiliser une approche différente
+    const isVercel = process.env.VERCEL === "1";
     const isNetlify = process.env.NETLIFY === "true";
     
-    if (isNetlify) {
-      // Sur Netlify, nous stockons temporairement les changements en mémoire
+    if (isVercel || isNetlify) {
+      // Sur les plateformes serverless, nous stockons temporairement les changements en mémoire
       // et nous renvoyons une réponse de succès
       // L'utilisateur devra rebuilder le site pour persister les changements
-      console.log(`📝 Netlify - Changement détecté: ${file}.${field} = ${value}`);
+      const platform = isVercel ? "Vercel" : "Netlify";
+      console.log(`📝 ${platform} - Changement détecté: ${file}.${field} = ${value}`);
       
       return NextResponse.json({
         success: true,
-        message: `Champ ${field} mis à jour avec succès (changement temporaire sur Netlify)`,
+        message: `Champ ${field} mis à jour avec succès (changement temporaire sur ${platform})`,
         file,
         field,
         value,
-        netlify: true,
-        note: "Sur Netlify, les changements sont temporaires. Utilisez le bouton 'Rebuild' pour persister les modifications."
+        platform: platform.toLowerCase(),
+        note: `Sur ${platform}, les changements sont temporaires. Utilisez le bouton 'Générer site statique' pour créer une version avec vos modifications.`
       });
     }
 

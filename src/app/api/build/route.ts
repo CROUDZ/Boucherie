@@ -44,8 +44,12 @@ export async function POST(request: NextRequest) {
 
     console.log("🚀 Démarrage du build statique...");
 
+    // Sur Vercel, nous devons utiliser le répertoire /tmp qui est accessible en écriture
+    const isVercel = process.env.VERCEL === "1";
     const projectRoot = process.cwd();
-    const buildDir = path.join(projectRoot, `build-temp-${Date.now()}`);
+    const buildDir = isVercel 
+      ? path.join("/tmp", `build-temp-${Date.now()}`)
+      : path.join(projectRoot, `build-temp-${Date.now()}`);
     
     try {
       // Créer le répertoire temporaire
@@ -143,17 +147,21 @@ export async function POST(request: NextRequest) {
         await execAsync('node scripts/post-build-static.js', { cwd: buildDir });
       }
 
-      // Copier le résultat vers le répertoire principal
-      console.log("📋 Copie du build vers le répertoire principal...");
-      const mainOutDir = path.join(projectRoot, "out");
-      
-      // Supprimer l'ancien dossier out s'il existe
-      if (fs.existsSync(mainOutDir)) {
-        fs.rmSync(mainOutDir, { recursive: true, force: true });
+      // Copier le résultat vers le répertoire principal (seulement en local)
+      if (!isVercel) {
+        console.log("📋 Copie du build vers le répertoire principal...");
+        const mainOutDir = path.join(projectRoot, "out");
+        
+        // Supprimer l'ancien dossier out s'il existe
+        if (fs.existsSync(mainOutDir)) {
+          fs.rmSync(mainOutDir, { recursive: true, force: true });
+        }
+        
+        // Copier le nouveau build
+        await copyDirectory(outDir, mainOutDir);
+      } else {
+        console.log("📋 Sur Vercel, le build est disponible en téléchargement uniquement...");
       }
-      
-      // Copier le nouveau build
-      await copyDirectory(outDir, mainOutDir);
 
       // Nettoyer le répertoire temporaire
       console.log("🧹 Nettoyage...");
@@ -161,10 +169,16 @@ export async function POST(request: NextRequest) {
 
       console.log("✅ Build statique terminé avec succès");
 
+      const message = isVercel 
+        ? "Build statique terminé avec succès. Sur Vercel, utilisez le téléchargement pour récupérer les fichiers."
+        : "Build statique terminé avec succès";
+
       return NextResponse.json({
         success: true,
-        message: "Build statique terminé avec succès",
+        message,
         output: stdout,
+        platform: isVercel ? "vercel" : "local",
+        downloadAvailable: true
       });
 
     } catch (buildError) {

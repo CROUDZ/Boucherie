@@ -22,7 +22,7 @@ const BeforeUnloadHandler = dynamic(() => import("./BeforeUnloadHandler"), {
   ssr: false,
 });
 
-const NetlifyWarning = dynamic(() => import("./NetlifyWarning"), {
+const PlatformWarning = dynamic(() => import("./NetlifyWarning"), {
   loading: () => null,
   ssr: false,
 });
@@ -52,7 +52,7 @@ function AdminContent({ children }: AdminWrapperProps) {
           <AdminMenu />
           <NotificationManager />
           <BeforeUnloadHandler />
-          <NetlifyWarning />
+          <PlatformWarning />
           <NetlifyRebuildButton />
         </>
       )}
