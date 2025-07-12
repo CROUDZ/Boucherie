@@ -3,10 +3,12 @@
 import { FEATURES } from "@/lib/app-config";
 import { useAuth } from "@/hooks/useAuth";
 import { useState } from "react";
-import { FaEdit, FaUser, FaSignOutAlt } from "react-icons/fa";
+import { FaEdit, FaUser, FaSignOutAlt, FaTimes } from "react-icons/fa";
+import LoginForm from "./LoginForm";
 
 export default function AdminIndicator() {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(false);
 
   // N'affiche rien si pas en mode admin
   if (!FEATURES.ADMIN_ENABLED || !FEATURES.EDITING_ENABLED) return null;
@@ -22,6 +24,21 @@ export default function AdminIndicator() {
 
   const { user, login, logout, loading, isAuthenticated, isDevelopment } = authData;
   const canEdit = isAuthenticated && isDevelopment;
+
+  const handleLogin = async () => {
+    if (isDevelopment) {
+      // En développement, connexion directe
+      await login();
+    } else {
+      // En production, afficher le modal de connexion
+      setShowLoginModal(true);
+    }
+  };
+
+  const handleLoginSuccess = () => {
+    setShowLoginModal(false);
+    setIsExpanded(false);
+  };
 
   return (
     <div className="fixed top-4 right-4 z-50">
@@ -78,7 +95,7 @@ export default function AdminIndicator() {
             <div className="p-2">
               {!user ? (
                 <button
-                  onClick={login}
+                  onClick={handleLogin}
                   disabled={loading}
                   className="w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-gray-100 rounded transition-colors disabled:opacity-50"
                 >
@@ -126,6 +143,21 @@ export default function AdminIndicator() {
           </div>
         )}
       </div>
+
+      {/* Modal de connexion */}
+      {showLoginModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="relative bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+            <button
+              onClick={() => setShowLoginModal(false)}
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+            >
+              <FaTimes />
+            </button>
+            <LoginForm onLoginSuccess={handleLoginSuccess} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

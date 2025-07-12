@@ -25,30 +25,62 @@ export const useAuth = () => {
     try {
       setState((prev) => ({ ...prev, loading: true, error: null }));
 
-      // En mode admin + développement, simule un utilisateur authentifié
-      if (isAdminMode && isDevelopment) {
-        console.log("✅ Mode admin en développement - Utilisateur authentifié automatiquement");
+      // En mode admin, vérifier l'authentification existante
+      if (isAdminMode) {
+        // Vérifier si l'utilisateur est déjà authentifié (token en localStorage)
+        const authToken = typeof window !== 'undefined' ? localStorage.getItem('admin_auth_token') : null;
         
-        const mockUser: User = {
-          id: "dev-user",
-          email: "admin@dev.local",
-          app_metadata: {},
-          user_metadata: {
-            full_name: "Admin Dev",
-          },
-        };
+        if (authToken) {
+          console.log("✅ Token d'authentification trouvé");
+          
+          const user: User = {
+            id: "admin-user",
+            email: "admin@boucherie.local",
+            app_metadata: {},
+            user_metadata: {
+              full_name: "Administrateur",
+            },
+          };
 
-        setState({
-          user: mockUser,
-          loading: false,
-          error: null,
-          retryCount: 0,
-        });
-        return;
+          setState({
+            user: user,
+            loading: false,
+            error: null,
+            retryCount: 0,
+          });
+          return;
+        }
+
+        // En développement, authentification automatique
+        if (isDevelopment) {
+          console.log("✅ Mode admin en développement - Authentification automatique");
+          
+          const mockUser: User = {
+            id: "dev-user",
+            email: "admin@dev.local",
+            app_metadata: {},
+            user_metadata: {
+              full_name: "Admin Dev",
+            },
+          };
+
+          setState({
+            user: mockUser,
+            loading: false,
+            error: null,
+            retryCount: 0,
+          });
+          
+          // Stocker le token pour la cohérence
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('admin_auth_token', 'dev-token');
+          }
+          return;
+        }
       }
 
-      // En production ou sans mode admin, pas d'authentification
-      console.log("❌ Pas d'authentification nécessaire");
+      // Sans mode admin ou sans authentification, pas d'utilisateur connecté
+      console.log("❌ Pas d'authentification nécessaire ou mode admin désactivé");
       setState({
         user: null,
         loading: false,
@@ -97,20 +129,79 @@ export const useAuth = () => {
     };
   }, [initAuth]);
 
-  const login = useCallback(async () => {
-    if (!isAdminMode || !isDevelopment) {
+  const login = useCallback(async (password?: string) => {
+    if (!isAdminMode) {
       setState((prev) => ({
         ...prev,
-        error: "Authentification disponible uniquement en mode développement admin",
+        error: "Mode admin désactivé",
       }));
-      return;
+      return false;
     }
 
     // En développement, connexion automatique
-    await initAuth();
+    if (isDevelopment) {
+      await initAuth();
+      return true;
+    }
+
+    // En production, vérifier le mot de passe
+    if (!password) {
+      setState((prev) => ({
+        ...prev,
+        error: "Mot de passe requis",
+      }));
+      return false;
+    }
+
+    try {
+      setState((prev) => ({ ...prev, loading: true, error: null }));
+
+      // Appeler l'API d'authentification
+      const response = await fetch('/api/admin/auth', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ password }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Erreur d\'authentification');
+      }
+
+      const { token, user } = await response.json();
+
+      // Stocker le token
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('admin_auth_token', token);
+      }
+
+      setState({
+        user: user,
+        loading: false,
+        error: null,
+        retryCount: 0,
+      });
+
+      return true;
+    } catch (error) {
+      console.error('Erreur de connexion:', error);
+      setState((prev) => ({
+        ...prev,
+        loading: false,
+        error: error instanceof Error ? error.message : 'Erreur de connexion',
+      }));
+      return false;
+    }
   }, [initAuth, isAdminMode, isDevelopment]);
 
   const logout = useCallback(async () => {
+    // Supprimer le token d'authentification
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('admin_auth_token');
+    }
+
     setState({
       user: null,
       loading: false,

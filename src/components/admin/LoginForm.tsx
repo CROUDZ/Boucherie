@@ -8,14 +8,19 @@ interface LoginFormProps {
 }
 
 export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
-  const { login, loading, error, retryCount, refreshAuth } = useAuth();
+  const { login, loading, error, retryCount, refreshAuth, isDevelopment } = useAuth();
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [password, setPassword] = useState("");
 
-  const handleLogin = async () => {
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
     setIsLoggingIn(true);
+    
     try {
-      login();
-      onLoginSuccess?.();
+      const success = await login(isDevelopment ? undefined : password);
+      if (success) {
+        onLoginSuccess?.();
+      }
     } catch (error) {
       console.error("Erreur lors de la connexion:", error);
     } finally {
@@ -108,11 +113,30 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
             </div>
           )}
 
-          <button
-            onClick={handleLogin}
-            disabled={isLoggingIn}
-            className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed transition duration-200 disabled:hover:bg-red-600"
-          >
+          <form onSubmit={handleLogin} className="space-y-6">
+            {!isDevelopment && (
+              <div>
+                <label htmlFor="password" className="sr-only">
+                  Mot de passe administrateur
+                </label>
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-red-500 focus:border-red-500 focus:z-10 sm:text-sm"
+                  placeholder="Mot de passe administrateur"
+                />
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={isLoggingIn || (!isDevelopment && !password)}
+              className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed transition duration-200 disabled:hover:bg-red-600"
+            >
             {isLoggingIn ? (
               <>
                 <svg
@@ -152,10 +176,11 @@ export default function LoginForm({ onLoginSuccess }: LoginFormProps) {
                     d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"
                   />
                 </svg>
-                Se connecter en mode développement
+                {isDevelopment ? "Se connecter en mode développement" : "Se connecter"}
               </>
             )}
           </button>
+          </form>
 
           <div className="mt-6 text-center">
             <p className="text-xs text-gray-500">
