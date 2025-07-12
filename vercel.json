@@ -1,6 +1,5 @@
 {
-  "buildCommand": "npm run build:admin",
-  "outputDirectory": "out",
+  "buildCommand": "npm run build:vercel",
   "installCommand": "npm install",
   "devCommand": "npm run dev:admin",
   "env": {

@@ -7,6 +7,7 @@
     "dev:admin": "npm run copy-content && NEXT_PUBLIC_ADMIN_MODE=true next dev",
     "build": "npm run build:static",
     "build:admin": "npm run copy-content && NEXT_PUBLIC_ADMIN_MODE=true next build",
+    "build:vercel": "npm run copy-content && NEXT_PUBLIC_ADMIN_MODE=true next build",
     "build:static": "npm run clean && npm run copy-content && npm run pre-build:static && FORCE_STATIC_EXPORT=true NEXT_PUBLIC_ADMIN_MODE=false NEXT_PUBLIC_STATIC_MODE=true next build && npm run post-build:static",
     "pre-build:static": "node scripts/pre-build-static.js",
     "post-build:static": "node scripts/post-build-static.js",
