@@ -157,11 +157,19 @@ export async function POST(request: NextRequest) {
       }
 
       // Sur Vercel, nous devons utiliser le répertoire /tmp qui est accessible en écriture
-      const isVercel = process.env.VERCEL === "1";
+      const isVercel = process.env.VERCEL === "1" || process.env.VERCEL_ENV || process.env.NOW_REGION;
       const projectRoot = process.cwd();
       const buildDir = isVercel 
         ? path.join("/tmp", `build-temp-${Date.now()}`)
         : path.join(projectRoot, `build-temp-${Date.now()}`);
+      
+      console.log(`🔍 Détection de l'environnement:`, {
+        VERCEL: process.env.VERCEL,
+        VERCEL_ENV: process.env.VERCEL_ENV,
+        NOW_REGION: process.env.NOW_REGION,
+        isVercel,
+        buildDir
+      });
       
       try {
         // Créer le répertoire temporaire
@@ -248,59 +256,46 @@ export async function POST(request: NextRequest) {
           }
         }
 
-        // Lancer le build Next.js en mode statique avec gestion robuste
-        console.log("🔨 Build Next.js en cours...");
-        const buildEnv = {
-          ...process.env,
-          NEXT_PUBLIC_ADMIN_MODE: "false",
-          NEXT_PUBLIC_STATIC_MODE: "true",
-          FORCE_STATIC_EXPORT: "true",
-          NODE_ENV: "production",
-          // Sur Vercel, forcer npm à utiliser un cache local
-          NPM_CONFIG_CACHE: isVercel ? path.join(buildDir, '.npm-cache') : undefined,
-          NPM_CONFIG_PREFIX: isVercel ? path.join(buildDir, '.npm-prefix') : undefined,
-        };
-
-        // Créer les dossiers npm pour Vercel
-        if (isVercel) {
-          fs.mkdirSync(path.join(buildDir, '.npm-cache'), { recursive: true });
-          fs.mkdirSync(path.join(buildDir, '.npm-prefix'), { recursive: true });
-        }
-
+        // Build différencié selon l'environnement
         let buildResult;
         let buildSuccess = false;
+        const outDir = path.join(buildDir, "out");
 
-        // Sur Vercel, éviter npx et utiliser directement le binaire Next.js
-        const buildCommands = isVercel ? [
-          // D'abord installer les dépendances avec npm ci pour être sûr
-          ...(isVercel ? ["npm ci --cache " + path.join(buildDir, '.npm-cache')] : []),
-          // Puis utiliser le binaire Next.js directement
-          "node node_modules/.bin/next build",
-          // Fallback
-          "./node_modules/.bin/next build"
-        ] : [
-          "npx next build",
-          "npm run build:static", 
-          "node_modules/.bin/next build"
-        ];
-
-        // Sur Vercel, approche différente : créer un build statique simplifié
         if (isVercel) {
           console.log("🔨 Build simplifié pour Vercel...");
           
-          // Créer une structure de build basique
-          const outDir = path.join(buildDir, "out");
-          fs.mkdirSync(outDir, { recursive: true });
-          
-          // Créer une page HTML statique avec le contenu actuel
-          await createStaticBuild(buildDir, outDir, temporaryChanges);
-          
-          buildSuccess = true;
-          buildResult = { 
-            stdout: "Build statique simplifié créé avec succès sur Vercel", 
-            stderr: ""
-          };
+          try {
+            // Sur Vercel, créer directement un build statique simplifié
+            await createStaticBuild(buildDir, outDir, temporaryChanges);
+            
+            buildSuccess = true;
+            buildResult = { 
+              stdout: "Build statique simplifié créé avec succès sur Vercel", 
+              stderr: ""
+            };
+            
+            console.log("✅ Build statique Vercel terminé avec succès");
+          } catch (vercelError) {
+            console.error("❌ Erreur lors du build Vercel simplifié:", vercelError);
+            throw vercelError;
+          }
         } else {
+          console.log("🔨 Build Next.js standard pour environnement local...");
+          
+          const buildEnv = {
+            ...process.env,
+            NEXT_PUBLIC_ADMIN_MODE: "false",
+            NEXT_PUBLIC_STATIC_MODE: "true",
+            FORCE_STATIC_EXPORT: "true",
+            NODE_ENV: "production",
+          };
+
+          const buildCommands = [
+            "npx next build",
+            "npm run build:static", 
+            "node_modules/.bin/next build"
+          ];
+
           // Processus normal pour le développement local
           for (const command of buildCommands) {
             try {
@@ -321,7 +316,6 @@ export async function POST(request: NextRequest) {
               console.error(`❌ Erreur avec ${command}:`, execError.message);
               
               // Vérifier si le build s'est quand même créé partiellement
-              const outDir = path.join(buildDir, "out");
               if (fs.existsSync(outDir) && fs.readdirSync(outDir).length > 0) {
                 console.log("✅ Le build semble s'être créé malgré l'erreur");
                 buildResult = { 
@@ -353,7 +347,6 @@ export async function POST(request: NextRequest) {
         }
 
         // Vérifier que le dossier out existe et n'est pas vide
-        const outDir = path.join(buildDir, "out");
         if (!fs.existsSync(outDir)) {
           throw new Error("Le dossier de build n'a pas été créé");
         }
