@@ -130,6 +130,88 @@ Les fichiers de contenu peuvent être copiés dans votre projet local dans le do
 }
 
 export async function POST(request: NextRequest) {
+  // DÉTECTION VERCEL IMMÉDIATE - FORCER LA PROTECTION
+  const isForcedVercel = process.cwd().includes('/home/sbx_') || 
+                        process.cwd().includes('/var/task') ||
+                        !!process.env.VERCEL ||
+                        !!process.env.VERCEL_ENV;
+  
+  if (isForcedVercel) {
+    console.log("🚨 VERCEL DÉTECTÉ IMMÉDIATEMENT - PROTECTION ACTIVÉE");
+    console.log("🔍 Chemin de travail:", process.cwd());
+    
+    try {
+      // Vérifier que nous sommes en mode admin
+      const isAdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
+      if (!isAdminMode) {
+        return NextResponse.json(
+          { success: false, message: "Mode admin requis" },
+          { status: 401 }
+        );
+      }
+
+      // Récupérer les changements temporaires
+      let temporaryChanges: Record<string, any> = {};
+      try {
+        const body = await request.json();
+        temporaryChanges = body.temporaryChanges || {};
+      } catch (e) {
+        console.log("📋 Aucun changement temporaire fourni");
+      }
+
+      const buildDir = path.join("/tmp", `build-vercel-${Date.now()}`);
+      const outDir = path.join(buildDir, "out");
+      
+      console.log("📁 Création du répertoire Vercel:", buildDir);
+      fs.mkdirSync(buildDir, { recursive: true });
+      fs.mkdirSync(outDir, { recursive: true });
+
+      // Copier les fichiers essentiels seulement
+      const projectRoot = process.cwd();
+      const essentialFiles = ['content', 'public'];
+
+      for (const file of essentialFiles) {
+        const srcPath = path.join(projectRoot, file);
+        const destPath = path.join(buildDir, file);
+        
+        if (fs.existsSync(srcPath)) {
+          await copyDirectory(srcPath, destPath);
+        }
+      }
+
+      // Build statique simplifié direct
+      console.log("🔨 Build statique Vercel simplifié FORCÉ...");
+      await createStaticBuild(buildDir, outDir, temporaryChanges);
+      
+      const outFiles = fs.readdirSync(outDir);
+      console.log(`✅ Build Vercel forcé terminé - ${outFiles.length} fichiers`);
+
+      // Nettoyer
+      fs.rmSync(buildDir, { recursive: true, force: true });
+
+      return NextResponse.json({
+        success: true,
+        message: "Build Vercel forcé terminé avec succès. Utilisez le téléchargement pour récupérer les fichiers.",
+        output: "Build statique simplifié Vercel (protection forcée)",
+        platform: "vercel",
+        downloadAvailable: true,
+        fileCount: outFiles.length
+      });
+
+    } catch (error) {
+      console.error("❌ Erreur lors du build Vercel forcé:", error);
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Erreur lors du build Vercel forcé",
+          details: error instanceof Error ? error.message : "Erreur inconnue"
+        },
+        { status: 500 }
+      );
+    }
+  }
+
+  // LOGIQUE NORMALE SI PAS VERCEL
   const maxRetries = 2;
   let lastError: Error | null = null;
 
