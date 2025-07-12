@@ -1,0 +1,65 @@
+[build]
+  # Commande de build pour le mode admin
+  command = "npm install && npm run build:admin"
+  
+  # Répertoire de publication (pour Next.js en mode non-statique, c'est .next)
+  publish = ".next"
+  
+  # Variables d'environnement pour le build
+  [build.environment]
+    NEXT_PUBLIC_ADMIN_MODE = "true"
+    NODE_ENV = "production"
+
+# Configuration pour les fonctions Netlify (si nécessaire)
+[functions]
+  directory = "netlify/functions"
+
+# Redirections et rewrites pour Next.js
+[[redirects]]
+  from = "/*"
+  to = "/.netlify/functions/nextjs"
+  status = 200
+
+# Configuration pour déployer Next.js comme fonction
+[build.processing]
+  skip_processing = false
+
+# Configuration des headers de sécurité
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Configuration pour les assets statiques
+[[headers]]
+  for = "/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/_next/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Configuration pour le mode développement local avec Netlify Dev
+[dev]
+  command = "npm run dev:admin"
+  port = 3000
+  publish = ".next"
+  autoLaunch = false
+
+# Variables d'environnement pour différents contextes
+[context.production.environment]
+  NEXT_PUBLIC_ADMIN_MODE = "true"
+  NEXT_PUBLIC_STATIC_MODE = "false"
+
+[context.deploy-preview.environment]
+  NEXT_PUBLIC_ADMIN_MODE = "true"
+  NEXT_PUBLIC_STATIC_MODE = "false"
+
+[context.branch-deploy.environment]
+  NEXT_PUBLIC_ADMIN_MODE = "true"
+  NEXT_PUBLIC_STATIC_MODE = "false"
