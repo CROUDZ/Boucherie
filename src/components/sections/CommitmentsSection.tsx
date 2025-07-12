@@ -31,7 +31,7 @@ const CommitmentsSection: React.FC = () => {
     try {
       console.log(`Sauvegarde ${field}:`, newValue);
 
-      const response = await fetch("/api/save-content", {
+      const response = await fetch("/api/save-content/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

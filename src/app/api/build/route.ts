@@ -22,8 +22,8 @@ export async function POST(request: NextRequest) {
 
     console.log("🚀 Démarrage du build statique...");
 
-    // Lancer le build statique
-    const { stdout, stderr } = await execAsync("npm run build:static", {
+    // Utiliser le script de build sécurisé qui n'interfère pas avec le serveur dev
+    const { stdout, stderr } = await execAsync("bash build-static-safe.sh", {
       cwd: process.cwd(),
       timeout: 300000, // 5 minutes
     });

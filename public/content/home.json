@@ -1,8 +1,9 @@
 {
-  "heroTitle": "Test 2",
+  "heroTitle": "Test 4",
   "heroSubtitle": "Des viandes d'exception depuis 1990",
   "heroDescription": "Découvrez notre sélection de viandes fraîches, issues d'élevages locaux et respectueux du bien-être animal. Notre savoir-faire artisanal garantit une qualité exceptionnelle.",
   "heroButtonText": "Découvrir nos produits",
   "heroImage": "/uploads/1752268153353-resized_copie-d'écran_20250323_000612.png",
-  "featuredImage": "/default-image.webp"
+  "featuredImage": "/default-image.webp",
+  "test": "test value"
 }

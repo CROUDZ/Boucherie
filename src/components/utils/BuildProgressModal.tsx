@@ -49,55 +49,64 @@ export default function BuildProgressModal({
       setHasError(false);
       setIsCompleted(false);
       
-      // Étape 1: Exécution du script de build côté client
+      // Étape 1: Exécution du build statique
       updateStep("build", "running");
-      addLog("🔨 Lancement du build de production...");
+      addLog("🔨 Lancement du build statique de production...");
 
-      // Simuler l'appel au script (ici nous devrions implémenter un mécanisme différent)
-      // Pour l'instant, nous allons simuler le processus et permettre le téléchargement d'un fichier existant
-      
-      // Simulation du build (remplacer par un vrai appel quand possible)
-      await new Promise(resolve => setTimeout(resolve, 3000));
+      const buildResponse = await fetch("/api/build", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        signal: abortControllerRef.current?.signal,
+      });
+
+      const buildResult = await buildResponse.json();
+
+      if (!buildResponse.ok || !buildResult.success) {
+        throw new Error(buildResult.message || "Erreur lors du build statique");
+      }
       
       updateStep("build", "completed");
-      addLog("✅ Build simulé terminé");
+      addLog("✅ Build statique terminé avec succès");
 
-      // Étape 2: Compression
+      // Étape 2: Compression de l'archive
       setCurrentStep(1);
       updateStep("compress", "running");
-      addLog("📦 Création de l'archive...");
+      addLog("📦 Création de l'archive à partir du dossier out/...");
       
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
+      // Pas besoin d'appel séparé, l'API downloads va créer l'archive
       updateStep("compress", "completed");
-      addLog("✅ Archive créée");
+      addLog("✅ Préparation de l'archive terminée");
 
-      // Étape 3: Vérifier si un fichier de build existe
+      // Étape 3: Téléchargement de l'archive
       setCurrentStep(2);
       updateStep("download", "running");
-      addLog("📥 Vérification du fichier de build...");
+      addLog("📥 Génération et téléchargement de l'archive...");
 
       try {
-        // Essayer de télécharger un fichier de build s'il existe
-        const response = await fetch("/boucherie-build.tar.gz", {
+        // Télécharger l'archive générée à partir du dossier out/
+        const downloadResponse = await fetch("/api/downloads", {
+          method: "GET",
           signal: abortControllerRef.current?.signal,
         });
 
-        if (response.ok) {
-          const blob = await response.blob();
-          const timestamp = new Date().toISOString().slice(0, 16).replace(/[:-]/g, "");
-          const filename = `boucherie-build-${timestamp}.tar.gz`;
-
-          updateStep("download", "completed");
-          addLog(`✅ Téléchargement prêt: ${filename}`);
-
-          setIsCompleted(true);
-          onBuildComplete(blob, filename);
-        } else {
-          throw new Error("Aucun fichier de build trouvé. Veuillez exécuter le script build-admin.sh manuellement.");
+        if (!downloadResponse.ok) {
+          const errorResult = await downloadResponse.json();
+          throw new Error(errorResult.message || "Erreur lors de la génération de l'archive");
         }
+
+        const blob = await downloadResponse.blob();
+        const timestamp = new Date().toISOString().slice(0, 16).replace(/[:-]/g, "");
+        const filename = `boucherie-production-${timestamp}.tar.gz`;
+
+        updateStep("download", "completed");
+        addLog(`✅ Archive prête à télécharger: ${filename}`);
+
+        setIsCompleted(true);
+        onBuildComplete(blob, filename);
       } catch (fetchError) {
-        // Si le fichier n'existe pas, proposer de télécharger le script
+        throw new Error("Erreur lors du téléchargement de l'archive");
         addLog("ℹ️ Aucun build trouvé. Création d'un script de build à télécharger...");
         
         const scriptContent = `#!/bin/bash

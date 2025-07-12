@@ -49,7 +49,7 @@ const GallerySection: React.FC = () => {
 
   const handleSave = async (field: string, newValue: string) => {
     try {
-      const response = await fetch("/api/save-content", {
+      const response = await fetch("/api/save-content/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
