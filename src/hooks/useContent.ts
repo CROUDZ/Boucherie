@@ -20,7 +20,7 @@ export function useContent<T = ContentData>(
   const [tempChanges, setTempChanges] = useState(new Map());
 
   // Extraire le nom du fichier sans extension
-  const fileName = contentFile.replace('.json', '');
+  const fileName = contentFile.replace(".json", "");
 
   // Écouter les changements temporaires de Vercel
   useEffect(() => {
@@ -49,7 +49,12 @@ export function useContent<T = ContentData>(
           try {
             // Si forceRefresh est true, charger directement depuis l'API sans cache
             if (forceRefresh) {
-              const response = await fetch(`/api/content/${contentFile}`, {
+              console.log(
+                `[BUILD SYNC] 🔄 Rechargement forcé de ${contentFile}`,
+              );
+
+              // Priorité pour /content/ qui contient les dernières modifications
+              let response = await fetch(`/content/${contentFile}`, {
                 cache: "no-store",
                 headers: {
                   "Cache-Control": "no-cache",
@@ -57,17 +62,34 @@ export function useContent<T = ContentData>(
                 },
               });
 
+              if (!response.ok) {
+                // Fallback vers l'API
+                response = await fetch(`/api/content/${contentFile}`, {
+                  cache: "no-store",
+                  headers: {
+                    "Cache-Control": "no-cache",
+                    Pragma: "no-cache",
+                  },
+                });
+              }
+
               if (response.ok) {
+                console.log(
+                  `[BUILD SYNC] ✅ Contenu rechargé : ${contentFile}`,
+                );
                 rawContent = (await response.json()) as T;
               } else {
-                throw new Error('Failed to fetch from API');
+                throw new Error("Failed to fetch from API");
               }
             } else {
-              // Sinon, utiliser la fonction normale avec cache
+              // Sinon, utiliser la fonction normale avec cache désactivé pour la sync
               rawContent = await loadContentClientSide<T>(contentFile);
             }
           } catch (clientError) {
-            console.warn("Falling back to static content:", clientError);
+            console.warn(
+              "[BUILD SYNC] ⚠️ Falling back to static content:",
+              clientError,
+            );
             // Fallback vers le contenu statique
             rawContent = getStaticContent<T>(contentFile);
           }
@@ -75,7 +97,10 @@ export function useContent<T = ContentData>(
 
         // Appliquer les modifications temporaires de Vercel si nécessaires
         if (typeof window !== "undefined") {
-          const finalContent = vercelContentManager.applyChanges(fileName, rawContent);
+          const finalContent = vercelContentManager.applyChanges(
+            fileName,
+            rawContent,
+          );
           setContent(finalContent as T);
         } else {
           setContent(rawContent);
@@ -93,7 +118,10 @@ export function useContent<T = ContentData>(
   // Effet pour réappliquer les changements temporaires quand ils changent
   useEffect(() => {
     if (content && typeof window !== "undefined") {
-      const updatedContent = vercelContentManager.applyChanges(fileName, content);
+      const updatedContent = vercelContentManager.applyChanges(
+        fileName,
+        content,
+      );
       if (JSON.stringify(updatedContent) !== JSON.stringify(content)) {
         setContent(updatedContent as T);
       }

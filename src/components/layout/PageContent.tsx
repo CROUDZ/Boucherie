@@ -66,12 +66,6 @@ export default function PageContent() {
       <GallerySection />
       <ContactSection />
       <Footer />
-      
-      {/* Indicateur des changements temporaires (Vercel uniquement) */}
-      <TemporaryChangesIndicator />
-      
-      {/* Debug d'authentification */}
-      <AuthDebugInfo />
     </main>
   );
 }

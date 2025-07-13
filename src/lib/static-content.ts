@@ -88,28 +88,48 @@ export async function loadContentClientSide<T>(
   contentFile: string,
 ): Promise<T> {
   try {
-    // Essayer de charger depuis /content/ d'abord (copié dans public)
+    // PRIORITÉ 1: Essayer de charger depuis /content/ d'abord (copié dans public)
+    // C'est ici que se trouvent les dernières modifications sauvegardées
     let response = await fetch(`/content/${contentFile}`, {
-      cache: "force-cache",
+      cache: "no-store", // Pas de cache pour toujours avoir la dernière version
+      headers: {
+        "Cache-Control": "no-cache",
+        Pragma: "no-cache",
+      },
     });
 
-    if (!response.ok) {
-      // Fallback vers /api/content/
-      response = await fetch(`/api/content/${contentFile}`, {
-        cache: "force-cache",
-      });
-    }
-
-    if (!response.ok) {
-      throw new Error(
-        `Failed to load content: ${contentFile} (${response.status})`,
+    if (response.ok) {
+      console.log(
+        `[BUILD SYNC] ✅ Contenu chargé depuis /content/${contentFile}`,
       );
+      return (await response.json()) as T;
     }
 
-    return (await response.json()) as T;
+    // PRIORITÉ 2: Fallback vers /api/content/ (si les routes API sont disponibles)
+    response = await fetch(`/api/content/${contentFile}`, {
+      cache: "no-store",
+      headers: {
+        "Cache-Control": "no-cache",
+        Pragma: "no-cache",
+      },
+    });
+
+    if (response.ok) {
+      console.log(
+        `[BUILD SYNC] ✅ Contenu chargé depuis /api/content/${contentFile}`,
+      );
+      return (await response.json()) as T;
+    }
+
+    throw new Error(
+      `Failed to load content: ${contentFile} (${response.status})`,
+    );
   } catch (error) {
-    console.error(`Error loading content ${contentFile}:`, error);
-    // Retourner le contenu statique comme fallback
+    console.warn(
+      `[BUILD SYNC] ⚠️ Échec du chargement dynamique de ${contentFile}, utilisation du contenu statique de fallback`,
+      error,
+    );
+    // Retourner le contenu statique comme fallback final
     return getStaticContent<T>(contentFile);
   }
 }

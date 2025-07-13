@@ -6,6 +6,7 @@ import { FaBars, FaTimes } from "react-icons/fa";
 import { useContent } from "@/hooks/useContent";
 import { useAdmin } from "@/contexts/AdminContext";
 import EditableField from "../ui/EditableField";
+import EditableImage from "../ui/EditableImage";
 import { vercelContentManager } from "@/lib/vercel-content-manager";
 
 interface MenuItem {
@@ -14,9 +15,9 @@ interface MenuItem {
 }
 
 interface HeaderContent {
-  brandName?: string;
-  brandSubtitle?: string;
-  menuItems?: MenuItem[];
+  image?: string;
+  title?: string;
+  subtitle?: string;
 }
 
 const defaultMenuItems: MenuItem[] = [
@@ -31,8 +32,9 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
+  // Synchronisation avec header.json
   const { content, loading, error, refetch } =
-    useContent<HeaderContent>("home.json");
+    useContent<HeaderContent>("header.json");
   const { setHasUnsavedChanges, setLastSaved } = useAdmin();
 
   const handleSave = async (field: string, newValue: string) => {
@@ -43,7 +45,7 @@ const Header = () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          file: "home",
+          file: "header", // Sauvegarde dans header.json
           field: field,
           value: newValue,
         }),
@@ -51,7 +53,7 @@ const Header = () => {
 
       if (response.ok) {
         const result = await response.json();
-        
+
         // Si c'est Vercel (changement temporaire), ajouter au gestionnaire temporaire
         if (result.temporaryChange) {
           vercelContentManager.addChange("home", field, newValue);
@@ -73,8 +75,6 @@ const Header = () => {
       return false;
     }
   };
-
-  const menuItems = content?.menuItems || defaultMenuItems;
 
   // Gestion de l'effet de scroll
   useEffect(() => {
@@ -98,38 +98,42 @@ const Header = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16 w-full">
           {/* Logo et nom - Design amélioré */}
-          <motion.div
-            className="flex items-center space-x-4"
-            whileHover={{ scale: 1.02 }}
-            transition={{ type: "spring", stiffness: 400, damping: 10 }}
-          >
+          <div className="flex items-center space-x-4">
             <div className="relative">
               <div className="w-12 h-12 bg-gradient-to-br from-secondary to-black rounded-xl flex items-center justify-center shadow-elegant">
-                <span className="text-white font-bold text-xl font-display">
-                  B
-                </span>
+                <EditableImage
+                  src={content?.image || "/default-image.webp"}
+                  alt="Boucherie artisanale"
+                  className="w-full h-full object-cover"
+                  placeholder="Changer l'image hero"
+                  targetWidth={400}
+                  targetHeight={300}
+                  onImageChange={async (newImageUrl) => {
+                    await handleSave("image", newImageUrl);
+                  }}
+                />
               </div>
               <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-secondary rounded-full"></div>
             </div>
             <div>
               <h1 className="text-xl lg:text-2xl font-bold text-black font-display">
                 <EditableField
-                  value={content?.brandName || "Boucherie"}
-                  onSave={(newValue) => handleSave("brandName", newValue)}
+                  value={content?.title || "Boucherie"}
+                  onSave={(newValue) => handleSave("title", newValue)}
                   className="text-xl lg:text-2xl font-bold text-black font-display"
                   placeholder="Nom de la marque"
                 />
               </h1>
               <p className="text-sm text-secondary font-medium -mt-1">
                 <EditableField
-                  value={content?.brandSubtitle || "Artisanale"}
-                  onSave={(newValue) => handleSave("brandSubtitle", newValue)}
+                  value={content?.subtitle || "Artisanale"}
+                  onSave={(newValue) => handleSave("subtitle", newValue)}
                   className="text-sm text-secondary font-medium -mt-1"
                   placeholder="Sous-titre de la marque"
                 />
               </p>
             </div>
-          </motion.div>
+          </div>
 
           {/* Menu desktop - Design amélioré */}
           <nav
@@ -137,7 +141,7 @@ const Header = () => {
             role="navigation"
             aria-label="Menu principal"
           >
-            {menuItems.map((item, index) => (
+            {defaultMenuItems.map((item, index) => (
               <motion.div
                 key={item.label}
                 className="relative"
@@ -194,15 +198,15 @@ const Header = () => {
               className="lg:hidden mt-4 bg-white/95 backdrop-blur-sm rounded-2xl shadow-elegant overflow-hidden border border-gray-100"
             >
               <div className="py-4 px-2 space-y-1">
-                {menuItems.map((item, index) => (
+                {defaultMenuItems.map((item, index) => (
                   <motion.a
                     key={item.label}
                     href={item.href}
                     className="block py-4 px-6 text-gray-700 hover:text-white hover:bg-secondary rounded-xl transition-all duration-300 font-medium relative overflow-hidden group"
                     onClick={() => setIsMenuOpen(false)}
                     aria-label={`Aller à la section ${item.label}`}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
+                    initial={{ opacity: 0}}
+                    animate={{ opacity: 1}}
                     transition={{ delay: index * 0.1 }}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}

@@ -295,28 +295,24 @@ const GallerySection: React.FC = () => {
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
-                whileHover={{ y: -8 }}
+                whileHover={{ scale: 1.02 }}
                 layout
                 role="button"
                 aria-label={`Voir l'image: ${image.alt}`}
                 tabIndex={0}
               >
                 {/* Gradient de fond */}
-                <motion.div
+                <div
                   className={`absolute inset-0 bg-gradient-to-br ${image.gradient} opacity-90`}
-                  whileHover={{ scale: 1.1 }}
-                  transition={{ duration: 0.4 }}
                 />
 
                 {/* Contenu principal */}
                 <div className="relative z-10 h-full flex flex-col items-center justify-center text-white p-6">
-                  <motion.div
+                  <div
                     className="mb-4"
-                    whileHover={{ scale: 1.2, rotate: 10 }}
-                    transition={{ duration: 0.3 }}
                   >
                     <IconComponent className="w-16 h-16" aria-hidden="true" />
-                  </motion.div>
+                  </div>
 
                   <h3 className="text-lg font-bold mb-2 text-center">
                     {image.alt}

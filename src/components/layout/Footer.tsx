@@ -6,17 +6,15 @@ import { FaTimes, FaHeart, FaCode, FaArrowUp } from "react-icons/fa";
 import { useContent } from "@/hooks/useContent";
 import { useAdmin } from "@/contexts/AdminContext";
 import EditableField from "../ui/EditableField";
+import EditableImage from "../ui/EditableImage";
 import { vercelContentManager } from "@/lib/vercel-content-manager";
 
 interface FooterContent {
-  brandName?: string;
-  brandSubtitle?: string;
+  image?: string;
   description?: string;
-  features?: string[];
   address?: string;
   phone?: string;
   hours?: string;
-  copyright?: string;
 }
 
 const Footer = () => {
@@ -35,7 +33,7 @@ const Footer = () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          file: "contact",
+          file: "footer",
           field: field,
           value: newValue,
         }),
@@ -43,10 +41,10 @@ const Footer = () => {
 
       if (response.ok) {
         const result = await response.json();
-        
+
         // Si c'est Vercel (changement temporaire), ajouter au gestionnaire temporaire
         if (result.temporaryChange) {
-          vercelContentManager.addChange("contact", field, newValue);
+          vercelContentManager.addChange("footer", field, newValue);
           console.log("📝 Changement temporaire ajouté au gestionnaire Vercel");
         } else {
           // Recharger le contenu après sauvegarde réussie (développement local)
@@ -108,9 +106,17 @@ const Footer = () => {
                 <div className="flex items-center space-x-4 mb-6">
                   <div className="relative">
                     <div className="w-16 h-16 bg-gradient-to-br from-white/20 to-white/10 rounded-2xl flex items-center justify-center">
-                      <span className="text-white font-bold text-2xl font-display">
-                        B
-                      </span>
+                      <EditableImage
+                                        src={content?.image || "/default-image.webp"}
+                                        alt="Boucherie artisanale"
+                                        className="w-full h-full object-cover"
+                                        placeholder="Changer l'image hero"
+                                        targetWidth={400}
+                                        targetHeight={300}
+                                        onImageChange={async (newImageUrl) => {
+                                          await handleSave("image", newImageUrl);
+                                        }}
+                                      />
                     </div>
                     <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-white rounded-full"></div>
                   </div>

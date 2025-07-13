@@ -10,7 +10,14 @@ import ErrorBoundary from "./ErrorBoundary";
 export default function AdminApp() {
   const { user, loading, isAuthenticated } = useAuth();
 
-  console.log("🔍 AdminApp render - loading:", loading, "isAuthenticated:", isAuthenticated, "user:", user);
+  console.log(
+    "🔍 AdminApp render - loading:",
+    loading,
+    "isAuthenticated:",
+    isAuthenticated,
+    "user:",
+    user,
+  );
 
   if (loading) {
     return (

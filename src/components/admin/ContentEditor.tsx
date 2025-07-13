@@ -188,7 +188,7 @@ export default function ContentEditor({ file, onSave }: ContentEditorProps) {
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
-              file: file.filename.replace('.json', ''),
+              file: file.filename.replace(".json", ""),
               field: field.key,
               value: field.value,
             }),

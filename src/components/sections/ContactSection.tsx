@@ -257,7 +257,7 @@ const ContactSection = () => {
                       Nom complet *
                     </label>
                     <div className="relative group">
-                      <FaUser className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 group-focus-within:text-secondary transition-colors duration-300" />
+                      <FaUser className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
                       <input
                         type="text"
                         id="name"
@@ -265,7 +265,7 @@ const ContactSection = () => {
                         value={formData.name}
                         onChange={handleInputChange}
                         required
-                        className="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-0 focus:border-secondary transition-all duration-300 font-medium"
+                        className="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:border-white"
                         placeholder="Votre nom"
                       />
                     </div>
@@ -283,7 +283,7 @@ const ContactSection = () => {
                       Email *
                     </label>
                     <div className="relative group">
-                      <FaEnvelope className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 group-focus-within:text-secondary transition-colors duration-300" />
+                      <FaEnvelope className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
                       <input
                         type="email"
                         id="email"
@@ -291,7 +291,7 @@ const ContactSection = () => {
                         value={formData.email}
                         onChange={handleInputChange}
                         required
-                        className="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-0 focus:border-secondary transition-all duration-300 font-medium"
+                        className="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:border-white"
                         placeholder="votre.email@exemple.com"
                       />
                     </div>
@@ -311,14 +311,14 @@ const ContactSection = () => {
                       Téléphone
                     </label>
                     <div className="relative group">
-                      <FaPhone className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 group-focus-within:text-secondary transition-colors duration-300" />
+                      <FaPhone className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
                       <input
                         type="tel"
                         id="phone"
                         name="phone"
                         value={formData.phone}
                         onChange={handleInputChange}
-                        className="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-0 focus:border-secondary transition-all duration-300 font-medium"
+                        className="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:border-white"
                         placeholder="01 23 45 67 89"
                       />
                     </div>
@@ -370,7 +370,7 @@ const ContactSection = () => {
                     onChange={handleInputChange}
                     required
                     rows={6}
-                    className="w-full px-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-0 focus:border-secondary transition-all duration-300 resize-none font-medium"
+                    className="w-full px-4 py-4 border-2 border-gray-200 rounded-xl focus:border-white"
                     placeholder="Décrivez votre demande en détail..."
                   />
                 </motion.div>
@@ -424,164 +424,8 @@ const ContactSection = () => {
                 </motion.button>
               </form>
             </div>
-          </motion.div>
-
-          {/* Informations de contact améliorées */}
-          <div className="space-y-6">
-            {/* Image de contact */}
-            <motion.div
-              className="relative rounded-3xl overflow-hidden shadow-elegant"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8 }}
-            >
-              <EditableImage
-                src={content.contactImage || "/default-image.webp"}
-                alt="Notre boutique"
-                className="w-full h-48 object-cover"
-                placeholder="Cliquer pour changer l'image de la boutique"
-                onImageChange={async (newImageUrl) => {
-                  await handleSave("contactImage", newImageUrl);
-                }}
-              />
-            </motion.div>
-
-            {/* Adresse */}
-            <motion.div
-              className="card p-6 group"
-              initial={{ opacity: 0, x: 50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8 }}
-              whileHover={{ y: -4 }}
-            >
-              <div className="flex items-start space-x-4">
-                <motion.div
-                  className="w-14 h-14 bg-gradient-to-br from-secondary to-black rounded-2xl flex items-center justify-center flex-shrink-0 shadow-elegant"
-                  whileHover={{ scale: 1.1, rotate: 5 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <FaMapMarkerAlt className="text-white w-6 h-6" />
-                </motion.div>
-                <div className="flex-1">
-                  <h3 className="text-xl font-bold text-black mb-3 font-display group-hover:text-secondary transition-colors duration-300">
-                    Notre Adresse
-                  </h3>
-                  <div className="text-gray-600 leading-relaxed mb-4">
-                    <EditableField
-                      value={content.address}
-                      onSave={(newValue) => handleSave("address", newValue)}
-                      placeholder="Entrez l'adresse de la boutique"
-                      className="text-gray-600 leading-relaxed"
-                      multiline
-                    />
-                  </div>
-                  <motion.a
-                    href="https://maps.google.com/?q=123+Rue+de+la+Boucherie+Paris"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center text-secondary hover:text-black font-semibold"
-                    whileHover={{ scale: 1.05 }}
-                  >
-                    <FaLocationArrow className="mr-2" />
-                    Voir sur Google Maps
-                  </motion.a>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Téléphone */}
-            <motion.div
-              className="card p-6 group"
-              initial={{ opacity: 0, x: 50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8, delay: 0.1 }}
-              whileHover={{ y: -4 }}
-            >
-              <div className="flex items-start space-x-4">
-                <motion.div
-                  className="w-14 h-14 bg-gradient-to-br from-secondary to-black rounded-2xl flex items-center justify-center flex-shrink-0 shadow-elegant"
-                  whileHover={{ scale: 1.1, rotate: 5 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <FaPhone className="text-white w-6 h-6" />
-                </motion.div>
-                <div className="flex-1">
-                  <h3 className="text-xl font-bold text-black mb-3 font-display group-hover:text-secondary transition-colors duration-300">
-                    Téléphone
-                  </h3>
-                  <div className="text-2xl text-secondary hover:text-black font-bold block mb-2">
-                    <EditableField
-                      value={content.phone}
-                      onSave={(newValue) => handleSave("phone", newValue)}
-                      placeholder="Entrez le numéro de téléphone"
-                      className="text-2xl text-secondary hover:text-black font-bold"
-                    />
-                  </div>
-                  <p className="text-sm text-gray-500">Du mardi au dimanche</p>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Horaires */}
-            <motion.div
-              className="card p-6"
-              initial={{ opacity: 0, x: 50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-            >
-              <div className="flex items-center mb-6">
-                <motion.div
-                  className="w-14 h-14 bg-gradient-to-br from-secondary to-black rounded-2xl flex items-center justify-center mr-4 shadow-elegant"
-                  whileHover={{ scale: 1.1, rotate: 5 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <FaClock className="text-white w-6 h-6" />
-                </motion.div>
-                <h3 className="text-xl font-bold text-black font-display">
-                  Horaires d'ouverture
-                </h3>
-              </div>
-
-              <div className="space-y-3">
-                {openingHours.map((schedule, index) => (
-                  <motion.div
-                    key={index}
-                    className={`flex justify-between p-3 rounded-lg transition-colors duration-300 ${
-                      schedule.isToday
-                        ? "bg-secondary/10 border-l-4 border-secondary"
-                        : "hover:bg-gray-50"
-                    }`}
-                    initial={{ opacity: 0, x: 20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.05 }}
-                  >
-                    <span
-                      className={`font-semibold ${schedule.isToday ? "text-secondary" : "text-gray-700"}`}
-                    >
-                      {schedule.day}
-                    </span>
-                    <span
-                      className={`font-medium ${
-                        schedule.hours === "Fermé"
-                          ? "text-red-600"
-                          : schedule.isToday
-                            ? "text-secondary"
-                            : "text-gray-600"
-                      }`}
-                    >
-                      {schedule.hours}
-                    </span>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
-
-            {/* Réseaux sociaux */}
-            <motion.div
+             {/* Réseaux sociaux */}
+             <motion.div
               className="card p-6"
               initial={{ opacity: 0, x: 50 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -633,6 +477,153 @@ const ContactSection = () => {
               <p className="text-sm text-gray-600 mt-4">
                 Retrouvez nos actualités et nos dernières créations
               </p>
+            </motion.div>
+          </motion.div>
+
+          {/* Informations de contact améliorées */}
+          <div className="space-y-6">
+            {/* Image de contact */}
+            <motion.div
+              className="relative rounded-3xl overflow-hidden shadow-elegant"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8 }}
+            >
+              <EditableImage
+                src={content.contactImage || "/default-image.webp"}
+                alt="Notre boutique"
+                className="w-full h-48 object-cover"
+                placeholder="Cliquer pour changer l'image de la boutique"
+                onImageChange={async (newImageUrl) => {
+                  await handleSave("contactImage", newImageUrl);
+                }}
+              />
+            </motion.div>
+
+            {/* Adresse */}
+            <motion.div
+              className="card p-6 group"
+              initial={{ opacity: 0, x: 50 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8 }}
+            >
+              <div className="flex items-start space-x-4">
+                <div
+                  className="w-14 h-14 bg-gradient-to-br from-secondary to-black rounded-2xl flex items-center justify-center flex-shrink-0 shadow-elegant"
+                >
+                  <FaMapMarkerAlt className="text-white w-6 h-6" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-xl font-bold text-black mb-3 font-display group-hover:text-secondary transition-colors duration-300">
+                    Notre Adresse
+                  </h3>
+                  <div className="text-gray-600 leading-relaxed mb-4">
+                    <EditableField
+                      value={content.address}
+                      onSave={(newValue) => handleSave("address", newValue)}
+                      placeholder="Entrez l'adresse de la boutique"
+                      className="text-gray-600 leading-relaxed"
+                      multiline
+                    />
+                  </div>
+                  <motion.a
+                    href="https://maps.google.com/?q=123+Rue+de+la+Boucherie+Paris"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center text-secondary hover:text-black font-semibold"
+                    whileHover={{ scale: 1.05 }}
+                  >
+                    <FaLocationArrow className="mr-2" />
+                    Voir sur Google Maps
+                  </motion.a>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Téléphone */}
+            <motion.div
+              className="card p-6 group"
+              initial={{ opacity: 0, x: 50 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, delay: 0.1 }}
+            >
+              <div className="flex items-start space-x-4">
+                <div
+                  className="w-14 h-14 bg-gradient-to-br from-secondary to-black rounded-2xl flex items-center justify-center flex-shrink-0 shadow-elegant"
+                >
+                  <FaPhone className="text-white w-6 h-6" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-xl font-bold text-black mb-3 font-display group-hover:text-secondary transition-colors duration-300">
+                    Téléphone
+                  </h3>
+                  <div className="text-2xl text-secondary hover:text-black font-bold block mb-2">
+                    <EditableField
+                      value={content.phone}
+                      onSave={(newValue) => handleSave("phone", newValue)}
+                      placeholder="Entrez le numéro de téléphone"
+                      className="text-2xl text-secondary hover:text-black font-bold"
+                    />
+                  </div>
+                  <p className="text-sm text-gray-500">Du mardi au dimanche</p>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Horaires */}
+            <motion.div
+              className="card p-6"
+              initial={{ opacity: 0, x: 50 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+            >
+              <div className="flex items-center mb-6">
+                <div
+                  className="w-14 h-14 bg-gradient-to-br from-secondary to-black rounded-2xl flex items-center justify-center mr-4 shadow-elegant"
+                >
+                  <FaClock className="text-white w-6 h-6" />
+                </div>
+                <h3 className="text-xl font-bold text-black font-display">
+                  Horaires d'ouverture
+                </h3>
+              </div>
+
+              <div className="space-y-3">
+                {openingHours.map((schedule, index) => (
+                  <motion.div
+                    key={index}
+                    className={`flex justify-between p-3 rounded-lg transition-colors duration-300 ${
+                      schedule.isToday
+                        ? "bg-secondary/10 border-l-4 border-secondary"
+                        : "hover:bg-gray-50"
+                    }`}
+                    initial={{ opacity: 0, x: 20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    transition={{ delay: index * 0.05 }}
+                  >
+                    <span
+                      className={`font-semibold ${schedule.isToday ? "text-secondary" : "text-gray-700"}`}
+                    >
+                      {schedule.day}
+                    </span>
+                    <span
+                      className={`font-medium ${
+                        schedule.hours === "Fermé"
+                          ? "text-red-600"
+                          : schedule.isToday
+                            ? "text-secondary"
+                            : "text-gray-600"
+                      }`}
+                    >
+                      {schedule.hours}
+                    </span>
+                  </motion.div>
+                ))}
+              </div>
             </motion.div>
           </div>
         </div>

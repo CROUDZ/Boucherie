@@ -3,12 +3,13 @@
 import { motion, Variants } from "framer-motion";
 import { FaChevronDown, FaHeart, FaAward, FaUsers } from "react-icons/fa";
 import { useContent } from "@/hooks/useContent";
-import { useAdmin } from "@/contexts/AdminContext";
 import { HomeContent } from "@/types/content";
-import { memo, useCallback } from "react";
+import { memo, useCallback, useState } from "react";
 import EditableField from "../ui/EditableField";
 import EditableImage from "../ui/EditableImage";
 import { vercelContentManager } from "@/lib/vercel-content-manager";
+
+const adminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
 
 // Variants d'animation optimisées
 const containerVariants: Variants = {
@@ -36,7 +37,7 @@ const itemVariants: Variants = {
 const HeroSection = memo(() => {
   const { content, loading, error, refetch } =
     useContent<HomeContent>("home.json");
-  const { setHasUnsavedChanges, setLastSaved } = useAdmin();
+  const [isEditingBg, setIsEditingBg] = useState(false);
 
   const handleSave = useCallback(
     async (field: string, newValue: string) => {
@@ -62,18 +63,13 @@ const HeroSection = memo(() => {
         const result = await response.json();
         console.log("✅ Sauvegardé:", result.message);
 
-        // Si c'est Vercel (changement temporaire), ajouter au gestionnaire temporaire
         if (result.temporaryChange) {
           vercelContentManager.addChange("home", field, newValue);
           console.log("📝 Changement temporaire ajouté au gestionnaire Vercel");
         } else {
-          // Recharger le contenu après sauvegarde réussie (développement local)
           await refetch();
         }
 
-        // Notifier le système admin que la sauvegarde est terminée
-        setHasUnsavedChanges(false);
-        setLastSaved(new Date());
 
         return true;
       } catch (error) {
@@ -81,16 +77,14 @@ const HeroSection = memo(() => {
         return false;
       }
     },
-    [refetch, setHasUnsavedChanges, setLastSaved],
+    [refetch],
   );
 
-  // Wrapper pour EditableField qui gère le champ
   const createFieldSaver = useCallback(
     (field: string) => (newValue: string) => handleSave(field, newValue),
     [handleSave],
   );
 
-  // Fonction de scroll optimisée
   const scrollToProducts = useCallback(() => {
     const element = document.getElementById("produits");
     if (element) {
@@ -131,149 +125,144 @@ const HeroSection = memo(() => {
   return (
     <section
       id="accueil"
-      className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 via-white to-gray-100 pt-20 overflow-hidden"
+      className="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden"
     >
-      {/* Texture subtile en arrière-plan */}
-      <div className="absolute inset-0 texture-bg opacity-50"></div>
+      {/* Background avec overlay et image */}
+      <div className="absolute inset-0 bg-black/60 z-0"></div>
+      <div 
+        className="absolute inset-0 z-0 bg-cover bg-center"
+        style={{ backgroundImage: `url(${content.heroImage || "/default-image.webp"})` }}
+      ></div>
 
-      {/* Formes décoratives */}
-      <div className="absolute top-20 right-10 w-32 h-32 bg-secondary/10 rounded-full blur-3xl"></div>
-      <div className="absolute bottom-20 left-10 w-40 h-40 bg-black/5 rounded-full blur-3xl"></div>
+      {/* Bouton d'édition du background en mode admin */}
+      {adminMode && (
+        <div className="absolute top-4 right-4 z-20">
+          <button 
+            onClick={() => setIsEditingBg(true)}
+            className="bg-white text-black px-4 py-2 rounded-lg shadow-lg font-medium hover:bg-gray-100 transition-colors"
+          >
+            ✏️ Changer l'arrière-plan
+          </button>
+        </div>
+      )}
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+      {/* Modal d'édition du background */}
+      {isEditingBg && (
+        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6">
+            <h3 className="text-xl font-bold mb-4">Modifier l'image d'arrière-plan</h3>
+            <EditableImage
+              src={content.heroImage || "/default-image.webp"}
+              alt="Background Hero"
+              className="w-full h-64 object-cover rounded-lg mb-4"
+              placeholder="URL de l'image"
+              targetWidth={1200}
+              targetHeight={800}
+              onImageChange={async (newImageUrl) => {
+                await handleSave("heroImage", newImageUrl);
+                setIsEditingBg(false);
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Contenu principal */}
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 z-10">
         <motion.div
-          className="grid lg:grid-cols-2 gap-16 items-center"
+          className="flex flex-col items-center text-center"
           variants={containerVariants}
           initial="hidden"
           animate="visible"
         >
-          {/* Contenu textuel */}
-          <motion.div
-            className="text-center lg:text-left space-y-8"
+          <motion.div 
+            className="max-w-3xl space-y-8"
             variants={itemVariants}
           >
             <motion.div variants={itemVariants}>
               <EditableField
                 value={content?.heroTitle || ""}
                 onSave={(newValue) => handleSave("heroTitle", newValue)}
-                className="text-5xl lg:text-7xl font-bold text-black mb-6 font-display leading-tight"
+                className="text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-6 font-display leading-tight"
                 placeholder="Titre principal"
               />
-              <div className="w-24 h-1 bg-gradient-to-r from-secondary to-black mx-auto lg:mx-0 mb-8"></div>
+              <div className="w-24 h-1 bg-gradient-to-r from-secondary to-white mx-auto mb-8"></div>
             </motion.div>
 
             <EditableField
               value={content?.heroSubtitle || ""}
               onSave={(newValue) => handleSave("heroSubtitle", newValue)}
-              className="text-xl lg:text-2xl text-gray-600 mb-8 max-w-2xl leading-relaxed font-light"
+              className="text-xl lg:text-2xl text-gray-200 mb-10 max-w-2xl mx-auto leading-relaxed font-light"
               placeholder="Sous-titre"
               multiline
             />
 
+            {/* CTA Principal avec animation de pulsation */}
             <motion.div
-              className="flex flex-col sm:flex-row gap-6 justify-center lg:justify-start"
+              className="flex flex-col sm:flex-row gap-6 justify-center"
               variants={itemVariants}
             >
               <motion.a
                 href="#produits"
-                className="group relative px-8 py-4 bg-secondary text-white font-semibold rounded-full overflow-hidden transition-all duration-300 hover:bg-black focus:ring-4 focus:ring-secondary/20"
-                whileHover={{ scale: 1.05 }}
+                className="group relative px-10 py-5 bg-secondary text-white font-bold rounded-full overflow-hidden 
+                transition-all duration-300 text-lg hover:scale-105"
                 whileTap={{ scale: 0.95 }}
+                transition={{
+                  scale: { duration: 0.3 },
+                  boxShadow: { 
+                    duration: 2,
+                    repeat: Infinity,
+                    repeatType: "reverse"
+                  }
+                }}
               >
-                <span className="relative z-10">Nos Produits</span>
-                <div className="absolute inset-0 bg-black transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"></div>
-              </motion.a>
-
-              <motion.a
-                href="#contact"
-                className="group px-8 py-4 border-2 border-black text-black font-semibold rounded-full transition-all duration-300 hover:bg-black hover:text-white focus:ring-4 focus:ring-black/20"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                Nous Contacter
+                <span className="relative z-10 flex items-center justify-center gap-2">
+                  Découvrir nos produits 
+                  <FaChevronDown className="w-4 h-4 mt-0.5" />
+                </span>
+                
               </motion.a>
             </motion.div>
 
-            {/* Stats rapides */}
+            {/* Stats améliorées avec icônes */}
             <motion.div
-              className="grid grid-cols-3 gap-8 pt-8 border-t border-gray-200"
+              className="grid grid-cols-3 gap-8 pt-12 border-t border-white/20 mt-12"
               variants={itemVariants}
             >
-              <div className="text-center lg:text-left">
-                <div className="text-3xl font-bold text-secondary">40+</div>
-                <div className="text-sm text-gray-600">Années d'expérience</div>
-              </div>
-              <div className="text-center lg:text-left">
-                <div className="text-3xl font-bold text-secondary">100%</div>
-                <div className="text-sm text-gray-600">Halal certifié</div>
-              </div>
-              <div className="text-center lg:text-left">
-                <div className="text-3xl font-bold text-secondary">500+</div>
-                <div className="text-sm text-gray-600">Clients satisfaits</div>
-              </div>
-            </motion.div>
-          </motion.div>
-
-          {/* Visuel */}
-          <motion.div className="relative" variants={itemVariants}>
-            {/* Image principale avec overlay interactif */}
-            <div className="relative overflow-hidden rounded-3xl shadow-elegant">
-              <EditableImage
-                src={content.heroImage || "/default-image.webp"}
-                alt="Boucherie artisanale"
-                className="w-full h-full object-cover"
-                placeholder="Changer l'image hero"
-                targetWidth={400}
-                targetHeight={300}
-                onImageChange={async (newImageUrl) => {
-                  await handleSave("heroImage", newImageUrl);
-                }}
-              />
-            </div>
-
-            {/* Badges flottants */}
-            <motion.div
-              className="absolute -top-4 -right-4 bg-secondary text-white p-4 rounded-2xl shadow-elegant"
-              animate={{ y: [0, -10, 0] }}
-              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-            >
-              <FaAward className="w-6 h-6" />
-            </motion.div>
-
-            <motion.div
-              className="absolute -bottom-4 -left-4 bg-black text-white p-4 rounded-2xl shadow-elegant"
-              animate={{ y: [0, 10, 0] }}
-              transition={{
-                duration: 4,
-                repeat: Infinity,
-                ease: "easeInOut",
-                delay: 1,
-              }}
-            >
-              <FaUsers className="w-6 h-6" />
+              {[
+                { icon: <FaAward className="w-8 h-8 mx-auto" />, value: "40+", label: "Années d'expérience" },
+                { icon: <FaHeart className="w-8 h-8 mx-auto" />, value: "100%", label: "Halal certifié" },
+                { icon: <FaUsers className="w-8 h-8 mx-auto" />, value: "500+", label: "Clients satisfaits" }
+              ].map((item, index) => (
+                <div key={index} className="text-center">
+                  <div className="text-white mb-3">{item.icon}</div>
+                  <div className="text-3xl font-bold text-secondary">{item.value}</div>
+                  <div className="text-sm text-gray-200 mt-1">{item.label}</div>
+                </div>
+              ))}
             </motion.div>
           </motion.div>
         </motion.div>
 
         {/* Indicateur de scroll amélioré */}
         <motion.div
-          className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
+          className="absolute bottom-8 left-1/2 transform translate-y-full -translate-x-1/2"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.2 }}
         >
           <motion.button
             onClick={scrollToProducts}
-            className="flex flex-col items-center text-secondary group"
+            className="flex flex-col items-center text-white group"
             animate={{ y: [0, -8, 0] }}
             transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
             aria-label="Défiler vers la section produits"
           >
-            <span className="text-sm font-medium mb-2 group-hover:text-black transition-colors duration-300">
-              Découvrir
+            <span className="text-sm font-medium mb-2 group-hover:text-secondary transition-colors duration-300">
+              Explorer davantage
             </span>
-            <div className="w-8 h-8 border-2 border-secondary rounded-full flex items-center justify-center group-hover:border-black group-hover:bg-black group-hover:text-white transition-all duration-300">
-              <FaChevronDown className="w-4 h-4" />
+            <div className="w-10 h-10 border-2 border-white rounded-full flex items-center justify-center group-hover:border-secondary group-hover:bg-secondary group-hover:text-white transition-all duration-300">
+              <FaChevronDown className="w-5 h-5" />
             </div>
           </motion.button>
         </motion.div>

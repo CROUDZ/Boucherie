@@ -7,7 +7,7 @@ import ErrorBoundary from "./ErrorBoundary";
 import { FEATURES } from "@/lib/app-config";
 
 // Composants admin avec lazy loading
-const AdminMenu = dynamic(() => import("./AdminMenu"), {
+const AdminSidebar = dynamic(() => import("./AdminSidebar"), {
   loading: () => null,
   ssr: false,
 });
@@ -51,7 +51,7 @@ function AdminContent({ children }: AdminWrapperProps) {
       <AdminIndicator />
       {isAuthenticated && (
         <>
-          <AdminMenu />
+          <AdminSidebar />
           <NotificationManager />
           <BeforeUnloadHandler />
           <VercelWarning />

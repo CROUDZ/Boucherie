@@ -242,15 +242,13 @@ const ProductsSection = () => {
                       />
                     </div>
                   </div>
-                  <motion.div
+                  <div
                     className="mb-6 text-secondary mx-auto"
-                    whileHover={{ scale: 1.2, rotate: 10 }}
-                    transition={{ duration: 0.3 }}
                   >
                     <div className="w-20 h-20 bg-gradient-to-br from-secondary to-black rounded-2xl flex items-center justify-center shadow-elegant group-hover:shadow-strong transition-shadow duration-300">
                       <product.icon className="w-8 h-8 text-white" />
                     </div>
-                  </motion.div>
+                  </div>
 
                   <h3 className="text-xl lg:text-2xl font-bold text-black mb-4 group-hover:text-secondary transition-colors duration-300 font-display">
                     {product.title}

@@ -1,131 +1,104 @@
 import { NextRequest, NextResponse } from "next/server";
-import fs from "fs";
+import fs from "fs/promises";
 import path from "path";
 
-export const dynamic = "force-dynamic";
+// export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   try {
-    // Vérifier que nous sommes en mode admin
-    const isAdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
-    if (!isAdminMode) {
+    // Vérifier le mode admin
+    if (process.env.NEXT_PUBLIC_ADMIN_MODE !== "true") {
       return NextResponse.json(
-        { success: false, message: "Mode admin requis" },
-        { status: 401 }
+        {
+          success: false,
+          error: "Mode admin requis pour sauvegarder le contenu",
+        },
+        { status: 403 },
       );
     }
 
     const body = await request.json();
-    const { file, field, value } = body;
+    const { fileName, content } = body;
 
-    // Validation des paramètres
-    if (!file || !field || value === undefined) {
+    if (!fileName || !content) {
       return NextResponse.json(
-        { success: false, message: "Paramètres manquants: file, field, value requis" },
-        { status: 400 }
+        {
+          success: false,
+          error: "fileName et content sont requis",
+        },
+        { status: 400 },
       );
     }
 
-    // Validation du nom de fichier pour la sécurité
-    const allowedFiles = ['home', 'about', 'contact', 'products'];
-    if (!allowedFiles.includes(file)) {
+    // Validation du nom de fichier (sécurité)
+    const validFiles = [
+      "home.json",
+      "about.json",
+      "products.json",
+      "contact.json",
+    ];
+    if (!validFiles.includes(fileName)) {
       return NextResponse.json(
-        { success: false, message: "Fichier non autorisé" },
-        { status: 400 }
+        {
+          success: false,
+          error: `Fichier non autorisé. Fichiers valides: ${validFiles.join(", ")}`,
+        },
+        { status: 400 },
       );
     }
 
-    // Sur Vercel, nous ne pouvons pas écrire dans le système de fichiers
-    // Nous devons utiliser une approche différente
-    const isVercel = process.env.VERCEL === "1";
-    
-    if (isVercel) {
-      // Sur Vercel, on stocke les changements dans les headers de réponse pour le cache côté client
-      console.log(`📝 Vercel - Changement détecté: ${file}.${field} = ${value}`);
-      
-      // Créer un timestamp unique pour invalider le cache
-      const timestamp = Date.now();
-      
-      return NextResponse.json({
-        success: true,
-        message: `Champ ${field} mis à jour avec succès`,
-        file,
-        field,
-        value,
-        platform: "vercel",
-        timestamp,
-        temporaryChange: true,
-        note: `Sur Vercel, les changements sont temporaires. Utilisez le bouton 'Générer site statique' pour créer une version avec vos modifications.`
-      }, {
-        headers: {
-          'Cache-Control': 'no-cache, no-store, must-revalidate',
-          'Pragma': 'no-cache',
-          'Expires': '0',
-          'x-content-updated': timestamp.toString(),
-          'x-updated-field': `${file}.${field}`,
-          'x-updated-value': String(value)
-        }
-      });
-    }
+    console.log(`💾 [SAVE] Sauvegarde de ${fileName}...`);
 
-    // Code original pour l'environnement de développement
-    const contentPath = path.join(process.cwd(), 'content', `${file}.json`);
-    const publicContentPath = path.join(process.cwd(), 'public', 'content', `${file}.json`);
-    const publicApiContentPath = path.join(process.cwd(), 'public', 'api', 'content', `${file}.json`);
+    // Chemins des fichiers
+    const contentDir = path.join(process.cwd(), "content");
+    const publicContentDir = path.join(process.cwd(), "public", "content");
+    const publicApiContentDir = path.join(
+      process.cwd(),
+      "public",
+      "api",
+      "content",
+    );
 
-    // Lire le contenu existant
-    let contentData: any = {};
-    if (fs.existsSync(contentPath)) {
-      const contentText = fs.readFileSync(contentPath, 'utf8');
-      contentData = JSON.parse(contentText);
-    }
+    const sourcePath = path.join(contentDir, fileName);
+    const publicPath = path.join(publicContentDir, fileName);
+    const apiPath = path.join(publicApiContentDir, fileName);
 
-    // Mettre à jour le champ spécifique
-    // Gestion des champs imbriqués (ex: "hero.title")
-    const fieldParts = field.split('.');
-    let current: any = contentData;
-    
-    for (let i = 0; i < fieldParts.length - 1; i++) {
-      if (!current[fieldParts[i]]) {
-        current[fieldParts[i]] = {};
-      }
-      current = current[fieldParts[i]];
-    }
-    
-    current[fieldParts[fieldParts.length - 1]] = value;
+    // Formater le contenu JSON
+    const jsonContent = JSON.stringify(content, null, 2);
 
-    // Sauvegarder dans tous les emplacements
-    const updatedContent = JSON.stringify(contentData, null, 2);
-    
-    // Créer les dossiers s'ils n'existent pas
-    fs.mkdirSync(path.dirname(contentPath), { recursive: true });
-    fs.mkdirSync(path.dirname(publicContentPath), { recursive: true });
-    fs.mkdirSync(path.dirname(publicApiContentPath), { recursive: true });
+    // S'assurer que les dossiers existent
+    await fs.mkdir(contentDir, { recursive: true });
+    await fs.mkdir(publicContentDir, { recursive: true });
+    await fs.mkdir(publicApiContentDir, { recursive: true });
 
-    // Écrire les fichiers
-    fs.writeFileSync(contentPath, updatedContent);
-    fs.writeFileSync(publicContentPath, updatedContent);
-    fs.writeFileSync(publicApiContentPath, updatedContent);
+    // Écrire dans tous les emplacements
+    await Promise.all([
+      fs.writeFile(sourcePath, jsonContent, "utf8"),
+      fs.writeFile(publicPath, jsonContent, "utf8"),
+      fs.writeFile(apiPath, jsonContent, "utf8"),
+    ]);
 
-    console.log(`✅ Contenu sauvegardé: ${file}.${field} = ${value}`);
+    console.log(
+      `✅ [SAVE] ${fileName} sauvegardé avec succès dans tous les emplacements`,
+    );
 
     return NextResponse.json({
       success: true,
-      message: `Champ ${field} mis à jour avec succès`,
-      file,
-      field,
-      value,
+      message: `Contenu de ${fileName} sauvegardé avec succès`,
+      timestamp: new Date().toISOString(),
     });
-
   } catch (error) {
-    console.error("❌ Erreur lors de la sauvegarde:", error);
+    console.error("❌ [SAVE] Erreur lors de la sauvegarde:", error);
+
     return NextResponse.json(
-      { 
-        success: false, 
-        message: "Erreur interne du serveur",
-        details: error instanceof Error ? error.message : "Erreur inconnue"
+      {
+        success: false,
+        error:
+          error instanceof Error
+            ? error.message
+            : "Erreur inconnue lors de la sauvegarde",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

@@ -56,25 +56,32 @@ export function useAdminContent(fileName: string) {
 
       try {
         setSaving(true);
-        const response = await fetch("/api/admin-content", {
+        const response = await fetch("/api/save-content", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            file: fileName,
+            fileName: `${fileName}.json`,
             content: newContent,
           }),
         });
 
-        if (!response.ok) throw new Error("Failed to save content");
+        const result = await response.json();
+
+        if (!result.success) {
+          throw new Error(result.error || "Failed to save content");
+        }
 
         setContent(newContent);
         setError(null);
+        console.log(`✅ [SAVE] ${fileName} sauvegardé avec succès`);
         return true;
       } catch (err) {
-        setError("Erreur lors de la sauvegarde");
-        console.error("Error saving content:", err);
+        const errorMessage =
+          err instanceof Error ? err.message : "Erreur lors de la sauvegarde";
+        setError(errorMessage);
+        console.error("❌ [SAVE] Error saving content:", err);
         return false;
       } finally {
         setSaving(false);

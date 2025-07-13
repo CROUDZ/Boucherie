@@ -90,7 +90,8 @@ export default function EditableField({
 
   // Mode aperçu - pas d'édition possible
   if (previewMode) {
-    return <div className={className}>{value || placeholder}</div>;
+    const Component = multiline ? "div" : "span";
+    return <Component className={className}>{value || placeholder}</Component>;
   }
 
   // Mode édition actif
@@ -142,18 +143,21 @@ export default function EditableField({
   }
 
   // Mode affichage avec possibilité d'édition
+  const WrapperComponent = multiline ? "div" : "span";
+  const ContentComponent = multiline ? "div" : "span";
+
   return (
-    <div className="relative group">
-      <div
+    <WrapperComponent className="relative group">
+      <ContentComponent
         onClick={() => setIsEditing(true)}
         className={`
           relative cursor-pointer rounded-lg transition-all duration-200 p-2 min-h-[2.5rem] 
           border-2 border-transparent hover:border-blue-300 hover:bg-blue-50
-          flex items-center justify-between
+          ${multiline ? "flex items-center justify-between" : "inline-flex items-center"}
           ${className}
         `}
       >
-        <span className="flex-1">
+        <span className={multiline ? "flex-1" : ""}>
           {value || (
             <span className="text-gray-400 italic">
               {placeholder || "Cliquer pour éditer..."}
@@ -162,12 +166,14 @@ export default function EditableField({
         </span>
 
         {/* Icône d'édition qui apparaît au survol */}
-        <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 ml-2">
-          <div className="bg-blue-500 text-white px-2 py-1 rounded text-xs font-medium">
+        <span
+          className={`opacity-0 group-hover:opacity-100 transition-opacity duration-200 ${multiline ? "ml-2" : "ml-1"}`}
+        >
+          <span className="bg-blue-500 text-white px-2 py-1 rounded text-xs font-medium">
             ✏️ Éditer
-          </div>
-        </div>
-      </div>
-    </div>
+          </span>
+        </span>
+      </ContentComponent>
+    </WrapperComponent>
   );
 }

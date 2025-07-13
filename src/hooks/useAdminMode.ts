@@ -17,15 +17,16 @@ export const useAdminMode = () => {
       retryCount: 0,
       login: async () => {},
       logout: async () => {},
-      refreshAuth: async () => {}
+      refreshAuth: async () => {},
     };
   }
-  
-  const { isAuthenticated, isDevelopment, user, loading, login, logout } = authData;
-  
+
+  const { isAuthenticated, isDevelopment, user, loading, login, logout } =
+    authData;
+
   const isAdminMode = FEATURES.ADMIN_ENABLED && FEATURES.EDITING_ENABLED;
   const canEdit = isAdminMode && isAuthenticated && isDevelopment;
-  
+
   return {
     isAdminMode,
     isAuthenticated,
@@ -34,6 +35,6 @@ export const useAdminMode = () => {
     user,
     loading,
     login,
-    logout
+    logout,
   };
 };

@@ -22,7 +22,8 @@ export default function AdminIndicator() {
     return null;
   }
 
-  const { user, login, logout, loading, isAuthenticated, isDevelopment } = authData;
+  const { user, login, logout, loading, isAuthenticated, isDevelopment } =
+    authData;
   const canEdit = isAuthenticated && isDevelopment;
 
   const handleLogin = async () => {
@@ -47,9 +48,9 @@ export default function AdminIndicator() {
         <button
           onClick={() => setIsExpanded(!isExpanded)}
           className={`flex items-center gap-2 px-4 py-2 rounded-full shadow-lg transition-all duration-200 ${
-            canEdit 
-              ? 'bg-green-500 hover:bg-green-600 text-white' 
-              : 'bg-yellow-500 hover:bg-yellow-600 text-white'
+            canEdit
+              ? "bg-green-500 hover:bg-green-600 text-white"
+              : "bg-yellow-500 hover:bg-yellow-600 text-white"
           }`}
           title={canEdit ? "Mode édition actif" : "Mode admin (pas d'édition)"}
         >
@@ -58,12 +59,8 @@ export default function AdminIndicator() {
           ) : (
             <FaEdit className="w-4 h-4" />
           )}
-          <span className="font-medium">
-            {canEdit ? "Édition" : "Admin"}
-          </span>
-          {user && (
-            <div className="w-2 h-2 bg-white rounded-full" />
-          )}
+          <span className="font-medium">{canEdit ? "Édition" : "Admin"}</span>
+          {user && <div className="w-2 h-2 bg-white rounded-full" />}
         </button>
 
         {/* Menu étendu */}
@@ -72,7 +69,9 @@ export default function AdminIndicator() {
             {/* Statut */}
             <div className="p-4 bg-gray-50 border-b">
               <div className="flex items-center gap-2 mb-2">
-                <div className={`w-3 h-3 rounded-full ${canEdit ? 'bg-green-500' : 'bg-yellow-500'}`} />
+                <div
+                  className={`w-3 h-3 rounded-full ${canEdit ? "bg-green-500" : "bg-yellow-500"}`}
+                />
                 <span className="font-medium text-gray-800">
                   {canEdit ? "Édition active" : "Mode admin"}
                 </span>
@@ -85,9 +84,7 @@ export default function AdminIndicator() {
                   </div>
                 </div>
               ) : (
-                <div className="text-sm text-orange-600">
-                  Non authentifié
-                </div>
+                <div className="text-sm text-orange-600">Non authentifié</div>
               )}
             </div>
 
@@ -137,7 +134,8 @@ export default function AdminIndicator() {
             {/* Instructions */}
             {canEdit && (
               <div className="p-3 bg-blue-50 border-t text-xs text-blue-700">
-                💡 Cliquez sur les textes et images pour les modifier directement
+                💡 Cliquez sur les textes et images pour les modifier
+                directement
               </div>
             )}
           </div>

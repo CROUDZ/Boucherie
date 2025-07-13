@@ -8,6 +8,8 @@ import ContentEditor from "./ContentEditor";
 import ErrorBoundary from "./ErrorBoundary";
 import NotificationManager from "./NotificationManager";
 import DownloadBuildButton from "./DownloadBuildButton";
+import SmartBuildDownload from "./SmartBuildDownload";
+import BuildManager from "./BuildManager";
 
 export default function AdminDashboard() {
   const { user, logout } = useAuth();
@@ -323,11 +325,10 @@ export default function AdminDashboard() {
                     </button>
                   ))}
                 </nav>
-                
-                {/* Section Téléchargement */}
+
+                {/* Section Déploiement avec nouveau système */}
                 <div className="border-t p-4">
-                  <h3 className="text-sm font-medium text-gray-900 mb-3">Déploiement</h3>
-                  <DownloadBuildButton />
+                  <BuildManager />
                 </div>
               </div>
             </div>

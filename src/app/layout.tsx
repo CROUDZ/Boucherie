@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "../styles/globals.css";
 import { siteConfig, businessInfo } from "@/lib/seo-config";
+import { ClientOnlyBuildManager } from "@/components/admin";
+
+const AdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -291,6 +294,7 @@ export default function RootLayout({
       </head>
       <body>
         {children}
+        {AdminMode && <ClientOnlyBuildManager />}
       </body>
     </html>
   );

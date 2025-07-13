@@ -25,13 +25,7 @@ export default function EditableImage({
 }: EditableImageProps) {
   // PRIORITÉ ABSOLUE : Si en mode statique, JAMAIS d'édition d'images
   if (!FEATURES.EDITING_ENABLED || !FEATURES.ADMIN_ENABLED) {
-    return (
-      <img
-        src={src}
-        alt={alt}
-        className={className}
-      />
-    );
+    return <img src={src} alt={alt} className={className} />;
   }
 
   const [isUploading, setIsUploading] = useState(false);

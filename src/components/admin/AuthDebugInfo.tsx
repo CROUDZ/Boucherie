@@ -24,13 +24,14 @@ export default function AuthDebugInfo() {
       >
         Debug Auth
       </button>
-      
+
       {showDebug && (
         <div className="mt-2 bg-black text-white p-4 rounded-lg text-xs max-w-md overflow-auto max-h-64">
           <h3 className="font-bold text-sm mb-2">Auth Debug Info</h3>
           <div className="space-y-2">
             <div>
-              <strong>Authenticated:</strong> {auth.isAuthenticated ? "✅" : "❌"}
+              <strong>Authenticated:</strong>{" "}
+              {auth.isAuthenticated ? "✅" : "❌"}
             </div>
             <div>
               <strong>Loading:</strong> {auth.loading ? "⏳" : "✅"}
@@ -39,16 +40,19 @@ export default function AuthDebugInfo() {
               <strong>Admin Mode:</strong> {auth.isAdminMode ? "✅" : "❌"}
             </div>
             <div>
-              <strong>User:</strong> {auth.user ? `✅ ${auth.user.user_metadata?.full_name}` : "❌"}
+              <strong>User:</strong>{" "}
+              {auth.user ? `✅ ${auth.user.user_metadata?.full_name}` : "❌"}
             </div>
             <div>
               <strong>Error:</strong> {auth.error || "None"}
             </div>
             <div>
-              <strong>Has Token:</strong> {auth.debugInfo?.hasToken ? "✅" : "❌"}
+              <strong>Has Token:</strong>{" "}
+              {auth.debugInfo?.hasToken ? "✅" : "❌"}
             </div>
             <div>
-              <strong>Has User Data:</strong> {auth.debugInfo?.hasUserData ? "✅" : "❌"}
+              <strong>Has User Data:</strong>{" "}
+              {auth.debugInfo?.hasUserData ? "✅" : "❌"}
             </div>
             <hr className="my-2" />
             <div>

@@ -46,7 +46,7 @@ const CommitmentsSection: React.FC = () => {
 
       if (response.ok) {
         const result = await response.json();
-        
+
         // Si c'est Vercel (changement temporaire), ajouter au gestionnaire temporaire
         if (result.temporaryChange) {
           vercelContentManager.addChange("about", field, newValue);
@@ -169,7 +169,7 @@ const CommitmentsSection: React.FC = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
           >
-            <div className="space-y-6">
+            <div className="space-y-20">
               <div className="relative rounded-3xl overflow-hidden shadow-elegant">
                 <EditableImage
                   src={content.aboutImage || "/default-image.webp"}
@@ -180,20 +180,18 @@ const CommitmentsSection: React.FC = () => {
                     await handleSave("aboutImage", newImageUrl);
                   }}
                 />
-              
               </div>
 
               <div className="relative rounded-3xl overflow-hidden shadow-elegant">
                 <EditableImage
                   src={content.teamImage || "/default-image.webp"}
                   alt="Notre équipe"
-                  className="w-full h-48 object-cover"
+                  className="w-full h-64 object-cover"
                   placeholder="Ajouter une image de l'équipe"
                   onImageChange={async (newImageUrl) => {
                     await handleSave("teamImage", newImageUrl);
                   }}
                 />
-
               </div>
             </div>
           </motion.div>
@@ -222,16 +220,10 @@ const CommitmentsSection: React.FC = () => {
                     />
 
                     <div className="relative z-10 flex items-start space-x-4">
-                      <div className="flex-shrink-0">
-                        <motion.div
-                          className="relative"
-                          whileHover={{ scale: 1.1 }}
-                          transition={{ duration: 0.3 }}
-                        >
+                      <div className="flex-shrink-0 relative">
                           <div className="w-12 h-12 bg-gradient-to-br from-secondary to-black rounded-xl flex items-center justify-center shadow-elegant">
                             <IconComponent className="w-6 h-6 text-white" />
                           </div>
-                        </motion.div>
                       </div>
 
                       <div className="flex-1">

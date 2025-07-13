@@ -9,8 +9,8 @@ interface TemporaryChangesIndicatorProps {
   className?: string;
 }
 
-export default function TemporaryChangesIndicator({ 
-  className = "" 
+export default function TemporaryChangesIndicator({
+  className = "",
 }: TemporaryChangesIndicatorProps) {
   const [changes, setChanges] = useState(new Map());
   const [isVisible, setIsVisible] = useState(false);
@@ -53,11 +53,12 @@ export default function TemporaryChangesIndicator({
                   Changements temporaires
                 </h4>
                 <p className="text-blue-100 text-xs">
-                  {totalChanges} modification{totalChanges > 1 ? 's' : ''} en attente
+                  {totalChanges} modification{totalChanges > 1 ? "s" : ""} en
+                  attente
                 </p>
               </div>
             </div>
-            
+
             <div className="flex items-center space-x-1 ml-2">
               <button
                 onClick={() => setShowDetails(!showDetails)}
@@ -66,7 +67,7 @@ export default function TemporaryChangesIndicator({
               >
                 <FaInfoCircle className="w-4 h-4" />
               </button>
-              
+
               <button
                 onClick={() => setIsVisible(false)}
                 className="text-blue-200 hover:text-white transition-colors p-1"
@@ -89,22 +90,23 @@ export default function TemporaryChangesIndicator({
                   {changesSummary.map(({ file, changes: count }) => (
                     <div key={file} className="flex justify-between text-xs">
                       <span className="text-blue-100 capitalize">
-                        {file.replace('.json', '')}
+                        {file.replace(".json", "")}
                       </span>
                       <span className="text-blue-200">
-                        {count} modification{count > 1 ? 's' : ''}
+                        {count} modification{count > 1 ? "s" : ""}
                       </span>
                     </div>
                   ))}
                 </div>
-                
+
                 <div className="mt-3 p-2 bg-blue-700 rounded text-xs text-blue-100">
                   <p className="mb-1">
-                    <strong>Sur Vercel :</strong> Vos modifications sont visibles immédiatement 
-                    mais temporaires.
+                    <strong>Sur Vercel :</strong> Vos modifications sont
+                    visibles immédiatement mais temporaires.
                   </p>
                   <p>
-                    Utilisez le bouton "Générer site statique" pour les rendre permanentes.
+                    Utilisez le bouton "Générer site statique" pour les rendre
+                    permanentes.
                   </p>
                 </div>
               </motion.div>

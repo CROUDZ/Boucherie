@@ -10,7 +10,8 @@ interface TemporaryChange {
 
 class VercelContentManager {
   private changes: Map<string, TemporaryChange> = new Map();
-  private listeners: Set<(changes: Map<string, TemporaryChange>) => void> = new Set();
+  private listeners: Set<(changes: Map<string, TemporaryChange>) => void> =
+    new Set();
 
   // Ajouter une modification temporaire
   addChange(file: string, field: string, value: any): void {
@@ -19,17 +20,23 @@ class VercelContentManager {
       file,
       field,
       value,
-      timestamp: Date.now()
+      timestamp: Date.now(),
     };
-    
+
     this.changes.set(key, change);
     this.notifyListeners();
-    
+
     // Stocker dans sessionStorage pour persistance lors du rafraîchissement
     try {
-      sessionStorage.setItem('vercel-temp-changes', JSON.stringify(Array.from(this.changes.entries())));
+      sessionStorage.setItem(
+        "vercel-temp-changes",
+        JSON.stringify(Array.from(this.changes.entries())),
+      );
     } catch (error) {
-      console.warn('Impossible de sauvegarder les changements temporaires:', error);
+      console.warn(
+        "Impossible de sauvegarder les changements temporaires:",
+        error,
+      );
     }
   }
 
@@ -43,32 +50,34 @@ class VercelContentManager {
   // Appliquer toutes les modifications temporaires à un objet de contenu
   applyChanges(file: string, originalContent: any): any {
     if (!originalContent) return originalContent;
-    
+
     const modifiedContent = { ...originalContent };
-    
+
     for (const [key, change] of this.changes) {
       if (change.file === file) {
         // Gérer les champs imbriqués (ex: "hero.title")
-        const fieldParts = change.field.split('.');
+        const fieldParts = change.field.split(".");
         let current = modifiedContent;
-        
+
         for (let i = 0; i < fieldParts.length - 1; i++) {
           if (!current[fieldParts[i]]) {
             current[fieldParts[i]] = {};
           }
           current = current[fieldParts[i]];
         }
-        
+
         current[fieldParts[fieldParts.length - 1]] = change.value;
       }
     }
-    
+
     return modifiedContent;
   }
 
   // Obtenir toutes les modifications pour un fichier
   getChangesForFile(file: string): TemporaryChange[] {
-    return Array.from(this.changes.values()).filter(change => change.file === file);
+    return Array.from(this.changes.values()).filter(
+      (change) => change.file === file,
+    );
   }
 
   // Vérifier si des modifications existent
@@ -85,11 +94,14 @@ class VercelContentManager {
   clearChanges(): void {
     this.changes.clear();
     this.notifyListeners();
-    
+
     try {
-      sessionStorage.removeItem('vercel-temp-changes');
+      sessionStorage.removeItem("vercel-temp-changes");
     } catch (error) {
-      console.warn('Impossible de supprimer les changements temporaires:', error);
+      console.warn(
+        "Impossible de supprimer les changements temporaires:",
+        error,
+      );
     }
   }
 
@@ -101,31 +113,39 @@ class VercelContentManager {
       }
     }
     this.notifyListeners();
-    
+
     try {
-      sessionStorage.setItem('vercel-temp-changes', JSON.stringify(Array.from(this.changes.entries())));
+      sessionStorage.setItem(
+        "vercel-temp-changes",
+        JSON.stringify(Array.from(this.changes.entries())),
+      );
     } catch (error) {
-      console.warn('Impossible de sauvegarder les changements temporaires:', error);
+      console.warn(
+        "Impossible de sauvegarder les changements temporaires:",
+        error,
+      );
     }
   }
 
   // Charger les modifications depuis sessionStorage
   loadFromStorage(): void {
     try {
-      const stored = sessionStorage.getItem('vercel-temp-changes');
+      const stored = sessionStorage.getItem("vercel-temp-changes");
       if (stored) {
         const entries = JSON.parse(stored);
         this.changes = new Map(entries);
         this.notifyListeners();
       }
     } catch (error) {
-      console.warn('Impossible de charger les changements temporaires:', error);
+      console.warn("Impossible de charger les changements temporaires:", error);
       this.changes.clear();
     }
   }
 
   // Écouter les changements
-  subscribe(listener: (changes: Map<string, TemporaryChange>) => void): () => void {
+  subscribe(
+    listener: (changes: Map<string, TemporaryChange>) => void,
+  ): () => void {
     this.listeners.add(listener);
     return () => {
       this.listeners.delete(listener);
@@ -147,12 +167,15 @@ class VercelContentManager {
   // Obtenir un résumé des modifications
   getChangesSummary(): { file: string; changes: number }[] {
     const summary = new Map<string, number>();
-    
+
     for (const change of this.changes.values()) {
       summary.set(change.file, (summary.get(change.file) || 0) + 1);
     }
-    
-    return Array.from(summary.entries()).map(([file, changes]) => ({ file, changes }));
+
+    return Array.from(summary.entries()).map(([file, changes]) => ({
+      file,
+      changes,
+    }));
   }
 }
 
@@ -160,7 +183,7 @@ class VercelContentManager {
 export const vercelContentManager = new VercelContentManager();
 
 // Charger les modifications au démarrage (côté client uniquement)
-if (typeof window !== 'undefined') {
+if (typeof window !== "undefined") {
   vercelContentManager.loadFromStorage();
 }
 

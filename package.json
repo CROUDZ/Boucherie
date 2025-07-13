@@ -3,20 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "npm run copy-content && next dev",
-    "dev:admin": "npm run copy-content && NEXT_PUBLIC_ADMIN_MODE=true next dev",
-    "build": "npm run build:static",
-    "build:admin": "npm run copy-content && NEXT_PUBLIC_ADMIN_MODE=true next build",
-    "build:vercel": "npm run copy-content && NEXT_PUBLIC_ADMIN_MODE=true next build",
-    "build:static": "npm run clean && npm run copy-content && npm run pre-build:static && FORCE_STATIC_EXPORT=true NEXT_PUBLIC_ADMIN_MODE=false NEXT_PUBLIC_STATIC_MODE=true next build && npm run post-build:static",
-    "pre-build:static": "node scripts/pre-build-static.js",
-    "post-build:static": "node scripts/post-build-static.js",
+    "dev": "next dev",
+    "dev:admin": "NEXT_PUBLIC_ADMIN_MODE=true next dev",
+    "build": "npx next build && npx next export -o out",
+    "build:admin": "NEXT_PUBLIC_ADMIN_MODE=true next build",
     "start": "npx serve@latest out -p 3000",
     "start:admin": "NEXT_PUBLIC_ADMIN_MODE=true npx next start -p 3000",
-    "start:admin-build": "NEXT_PUBLIC_ADMIN_MODE=true npx next start -p 3000",
-    "start:smart": "./scripts/smart-start.sh",
-    "copy-content": "mkdir -p public/api/content public/content && cp content/*.json public/api/content/ && cp content/*.json public/content/",
-    "clean": "rm -rf .next out node_modules/.cache",
     "lint": "next lint",
     "format": "prettier --write .",
     "type-check": "tsc --noEmit"
@@ -30,6 +22,7 @@
     "archiver": "^7.0.1",
     "autoprefixer": "^10.4.21",
     "framer-motion": "^12.23.3",
+    "jszip": "^3.10.1",
     "next": "15.3.4",
     "postcss": "^8.5.6",
     "react": "^18.3.1",
@@ -40,8 +33,10 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@types/jszip": "^3.4.1",
     "eslint": "^9",
     "eslint-config-next": "15.3.4",
-    "prettier": "^3.6.2"
+    "prettier": "^3.6.2",
+    "tsx": "^4.20.3"
   }
 }

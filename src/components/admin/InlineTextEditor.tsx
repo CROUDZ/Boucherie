@@ -18,7 +18,7 @@ export default function InlineTextEditor({
   className = "",
   placeholder = "Cliquez pour modifier...",
   multiline = false,
-  tag = "div"
+  tag = "div",
 }: InlineTextEditorProps) {
   const { canEdit } = useAdminMode();
   const [isEditing, setIsEditing] = useState(false);
@@ -81,7 +81,7 @@ export default function InlineTextEditor({
             onBlur={handleSave}
             className={`${className} border-2 border-blue-500 rounded px-2 py-1 w-full resize-none`}
             placeholder={placeholder}
-            rows={Math.max(2, tempValue.split('\n').length)}
+            rows={Math.max(2, tempValue.split("\n").length)}
           />
         ) : (
           <input
@@ -97,7 +97,8 @@ export default function InlineTextEditor({
         )}
         <div className="absolute -bottom-8 left-0 flex gap-2 text-xs bg-white shadow-lg rounded px-2 py-1 border">
           <span className="text-gray-600">
-            {multiline ? "Ctrl+Entrée" : "Entrée"} pour sauver, Échap pour annuler
+            {multiline ? "Ctrl+Entrée" : "Entrée"} pour sauver, Échap pour
+            annuler
           </span>
         </div>
       </div>
