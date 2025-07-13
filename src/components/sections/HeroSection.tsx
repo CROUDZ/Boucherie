@@ -4,12 +4,12 @@ import { motion, Variants } from "framer-motion";
 import { FaChevronDown, FaHeart, FaAward, FaUsers } from "react-icons/fa";
 import { useContent } from "@/hooks/useContent";
 import { HomeContent } from "@/types/content";
-import { memo, useCallback, useState } from "react";
+import { memo, useCallback, useState, useEffect } from "react";
 import EditableField from "../ui/EditableField";
 import EditableImage from "../ui/EditableImage";
-import { vercelContentManager } from "@/lib/vercel-content-manager";
-
-const adminMode = process.env.ADMIN_MODE === "true";
+import { usePreviewContext } from "@/context/PreviewContext"; 
+import { trpc } from "@/lib/trpc"
+import { withTRPCWrapper } from "@/trpc/client";
 
 // Variants d'animation optimisées
 const containerVariants: Variants = {
@@ -38,38 +38,28 @@ const HeroSection = memo(() => {
   const { content, loading, error, refetch } =
     useContent<HomeContent>("home.json");
   const [isEditingBg, setIsEditingBg] = useState(false);
+  const { previewMode } = usePreviewContext(); // Ajout du contexte
+
+  const saveContentMutation = trpc.saveContent.saveContent.useMutation();
 
   const handleSave = useCallback(
     async (field: string, newValue: string) => {
       try {
         console.log(`Sauvegarde ${field}:`, newValue);
 
-        const response = await fetch("/api/save-content/", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            file: "home",
-            field: field,
-            value: newValue,
-          }),
+        const updatedContent = { ...content, [field]: newValue };
+
+        const response = await saveContentMutation.mutateAsync({
+          fileName: "home.json",
+          content: updatedContent,
         });
 
-        if (!response.ok) {
-          throw new Error(`Erreur HTTP: ${response.status}`);
+        if (!response.success) {
+          console.error("❌ Erreur tRPC:");
+          return false;
         }
 
-        const result = await response.json();
-        console.log("✅ Sauvegardé:", result.message);
-
-        if (result.temporaryChange) {
-          vercelContentManager.addChange("home", field, newValue);
-          console.log("📝 Changement temporaire ajouté au gestionnaire Vercel");
-        } else {
-          await refetch();
-        }
-
+        await refetch();
 
         return true;
       } catch (error) {
@@ -77,12 +67,7 @@ const HeroSection = memo(() => {
         return false;
       }
     },
-    [refetch],
-  );
-
-  const createFieldSaver = useCallback(
-    (field: string) => (newValue: string) => handleSave(field, newValue),
-    [handleSave],
+    [refetch, saveContentMutation, content],
   );
 
   const scrollToProducts = useCallback(() => {
@@ -94,6 +79,13 @@ const HeroSection = memo(() => {
       });
     }
   }, []);
+
+  // Fermer le modal si on quitte le mode édition
+  useEffect(() => {
+    if (previewMode !== "edit") {
+      setIsEditingBg(false);
+    }
+  }, [previewMode]);
 
   if (loading) {
     return (
@@ -129,43 +121,21 @@ const HeroSection = memo(() => {
     >
       {/* Background avec overlay et image */}
       <div className="absolute inset-0 bg-black/60 z-0"></div>
-      <div 
+      
+      {/* Utilisation de EditableImage pour le background */}
+      <EditableImage
+        src={content.heroImage || "/default-image.webp"}
+        alt="Background Hero"
         className="absolute inset-0 z-0 bg-cover bg-center"
-        style={{ backgroundImage: `url(${content.heroImage || "/default-image.webp"})` }}
-      ></div>
-
-      {/* Bouton d'édition du background en mode admin */}
-      {adminMode && (
-        <div className="absolute top-4 right-4 z-20">
-          <button 
-            onClick={() => setIsEditingBg(true)}
-            className="bg-white text-black px-4 py-2 rounded-lg shadow-lg font-medium hover:bg-gray-100 transition-colors"
-          >
-            ✏️ Changer l'arrière-plan
-          </button>
-        </div>
-      )}
-
-      {/* Modal d'édition du background */}
-      {isEditingBg && (
-        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-lg w-full p-6">
-            <h3 className="text-xl font-bold mb-4">Modifier l'image d'arrière-plan</h3>
-            <EditableImage
-              src={content.heroImage || "/default-image.webp"}
-              alt="Background Hero"
-              className="w-full h-64 object-cover rounded-lg mb-4"
-              placeholder="URL de l'image"
-              targetWidth={1200}
-              targetHeight={800}
-              onImageChange={async (newImageUrl) => {
-                await handleSave("heroImage", newImageUrl);
-                setIsEditingBg(false);
-              }}
-            />
-          </div>
-        </div>
-      )}
+        onImageChange={async (newImageUrl) => {
+          await handleSave("heroImage", newImageUrl);
+        }}
+        placeholder="Changer l'image d'arrière-plan"
+        targetWidth={1920}
+        targetHeight={1080}
+        editable={previewMode === "edit"}
+        defaultImage="/default-image.webp"
+      />
 
       {/* Contenu principal */}
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 z-10">
@@ -175,10 +145,7 @@ const HeroSection = memo(() => {
           initial="hidden"
           animate="visible"
         >
-          <motion.div 
-            className="max-w-3xl space-y-8"
-            variants={itemVariants}
-          >
+          <motion.div className="max-w-3xl space-y-8" variants={itemVariants}>
             <motion.div variants={itemVariants}>
               <EditableField
                 value={content?.heroTitle || ""}
@@ -209,18 +176,17 @@ const HeroSection = memo(() => {
                 whileTap={{ scale: 0.95 }}
                 transition={{
                   scale: { duration: 0.3 },
-                  boxShadow: { 
+                  boxShadow: {
                     duration: 2,
                     repeat: Infinity,
-                    repeatType: "reverse"
-                  }
+                    repeatType: "reverse",
+                  },
                 }}
               >
                 <span className="relative z-10 flex items-center justify-center gap-2">
-                  Découvrir nos produits 
+                  Découvrir nos produits
                   <FaChevronDown className="w-4 h-4 mt-0.5" />
                 </span>
-                
               </motion.a>
             </motion.div>
 
@@ -230,13 +196,27 @@ const HeroSection = memo(() => {
               variants={itemVariants}
             >
               {[
-                { icon: <FaAward className="w-8 h-8 mx-auto" />, value: "40+", label: "Années d'expérience" },
-                { icon: <FaHeart className="w-8 h-8 mx-auto" />, value: "100%", label: "Halal certifié" },
-                { icon: <FaUsers className="w-8 h-8 mx-auto" />, value: "500+", label: "Clients satisfaits" }
+                {
+                  icon: <FaAward className="w-8 h-8 mx-auto" />,
+                  value: "40+",
+                  label: "Années d'expérience",
+                },
+                {
+                  icon: <FaHeart className="w-8 h-8 mx-auto" />,
+                  value: "100%",
+                  label: "Halal certifié",
+                },
+                {
+                  icon: <FaUsers className="w-8 h-8 mx-auto" />,
+                  value: "500+",
+                  label: "Clients satisfaits",
+                },
               ].map((item, index) => (
                 <div key={index} className="text-center">
                   <div className="text-white mb-3">{item.icon}</div>
-                  <div className="text-3xl font-bold text-secondary">{item.value}</div>
+                  <div className="text-3xl font-bold text-secondary">
+                    {item.value}
+                  </div>
                   <div className="text-sm text-gray-200 mt-1">{item.label}</div>
                 </div>
               ))}
@@ -273,4 +253,4 @@ const HeroSection = memo(() => {
 
 HeroSection.displayName = "HeroSection";
 
-export default HeroSection;
+export default withTRPCWrapper(HeroSection);

@@ -11,9 +11,11 @@ import {
 } from "react-icons/fa";
 import { useContent } from "@/hooks/useContent";
 import { ProductsContent } from "@/types/content";
-import { useAdmin } from "@/contexts/AdminContext";
 import EditableImage from "../ui/EditableImage";
-import { vercelContentManager } from "@/lib/vercel-content-manager";
+import { trpc } from "@/lib/trpc"
+import { withTRPCWrapper } from "@/trpc/client";
+
+const adminMode = process.env.ADMIN_MODE === "true";
 
 interface Product {
   title: string;
@@ -30,46 +32,27 @@ const ProductsSection = () => {
 
   const { content, loading, error, refetch } =
     useContent<ProductsContent>("products.json");
-  const { setHasUnsavedChanges, setLastSaved } = useAdmin();
+
+    const saveContentMutation = trpc.saveContent.saveContent.useMutation();
 
   const handleSave = async (field: string, newValue: string) => {
     try {
       console.log(`Sauvegarde ${field}:`, newValue);
 
-      const response = await fetch("/api/save-content/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          file: "products",
-          field: field,
-          value: newValue,
-        }),
-      });
+      const updatedContent = { ...content, [field]: newValue };
 
-      const result = await response.json();
-      console.log("Réponse API:", result);
+        const response = await saveContentMutation.mutateAsync({
+          fileName: "products.json",
+          content: updatedContent,
+        });
 
-      if (response.ok) {
-        // Si c'est Vercel (changement temporaire), ajouter au gestionnaire temporaire
-        if (result.temporaryChange) {
-          vercelContentManager.addChange("products", field, newValue);
-          console.log("📝 Changement temporaire ajouté au gestionnaire Vercel");
-        } else {
-          // Recharger le contenu après sauvegarde réussie (développement local)
-          await refetch();
+        if (!response.success) {
+          console.error("❌ Erreur tRPC:");
+          return false;
         }
 
-        setHasUnsavedChanges(false);
-        setLastSaved(new Date());
-        console.log(`✅ ${field} sauvegardé avec succès`);
-        return true;
-      } else {
-        console.error(`❌ Erreur lors de la sauvegarde de ${field}:`, result);
-        alert(`Erreur: ${result.error || "Erreur inconnue"}`);
-        return false;
-      }
+        await refetch();
+
     } catch (error) {
       console.error(`❌ Erreur lors de la sauvegarde de ${field}:`, error);
       alert(`Erreur lors de la sauvegarde: ${error}`);
@@ -242,9 +225,7 @@ const ProductsSection = () => {
                       />
                     </div>
                   </div>
-                  <div
-                    className="mb-6 text-secondary mx-auto"
-                  >
+                  <div className="mb-6 text-secondary mx-auto">
                     <div className="w-20 h-20 bg-gradient-to-br from-secondary to-black rounded-2xl flex items-center justify-center shadow-elegant group-hover:shadow-strong transition-shadow duration-300">
                       <product.icon className="w-8 h-8 text-white" />
                     </div>
@@ -343,4 +324,4 @@ const ProductsSection = () => {
   );
 };
 
-export default ProductsSection;
+export default withTRPCWrapper(ProductsSection);

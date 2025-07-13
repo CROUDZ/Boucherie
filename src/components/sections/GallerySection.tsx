@@ -14,9 +14,11 @@ import {
 } from "react-icons/fa";
 import { useState } from "react";
 import { useContent } from "@/hooks/useContent";
-import { useAdmin } from "@/contexts/AdminContext";
 import EditableField from "../ui/EditableField";
-import EditableImage from "../ui/EditableImage";
+import { trpc } from "@/lib/trpc"
+import { withTRPCWrapper } from "@/trpc/client";
+
+const adminMode = process.env.ADMIN_MODE === "true";
 
 interface GalleryImage {
   id: number;
@@ -29,47 +31,34 @@ interface GalleryImage {
 }
 
 interface GalleryContent {
-  title?: string;
-  subtitle?: string;
-  description?: string;
-  images?: Array<{
-    src: string;
-    alt: string;
-    category: string;
-    description: string;
-  }>;
+  galleryTitle:string;
+  galleryDescription:string;
 }
 
 const GallerySection: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
   const { content, loading, error, refetch } =
-    useContent<GalleryContent>("home.json");
-  const { setHasUnsavedChanges, setLastSaved } = useAdmin();
+    useContent<GalleryContent>("gallery.json");
 
-  const handleSave = async (field: string, newValue: string) => {
+    const saveContentMutation = trpc.saveContent.saveContent.useMutation();
+    
+  const handleSave = async (field: string, newValue: string): Promise<boolean> => {
     try {
-      const response = await fetch("/api/save-content/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          file: "home",
-          field: field,
-          value: newValue,
-        }),
+      const updatedContent = { ...content, [field]: newValue };
+
+      const response = await saveContentMutation.mutateAsync({
+        fileName: "gallery.json",
+        content: updatedContent,
       });
 
-      if (response.ok) {
-        setHasUnsavedChanges(false);
-        setLastSaved(new Date());
-        await refetch();
-        return true;
-      } else {
-        console.error(`❌ Erreur lors de la sauvegarde de ${field}`);
+      if (!response.success) {
+        console.error("❌ Erreur tRPC:");
         return false;
       }
+
+      await refetch();
+      return true;
     } catch (error) {
       console.error(`❌ Erreur lors de la sauvegarde de ${field}:`, error);
       return false;
@@ -308,9 +297,7 @@ const GallerySection: React.FC = () => {
 
                 {/* Contenu principal */}
                 <div className="relative z-10 h-full flex flex-col items-center justify-center text-white p-6">
-                  <div
-                    className="mb-4"
-                  >
+                  <div className="mb-4">
                     <IconComponent className="w-16 h-16" aria-hidden="true" />
                   </div>
 
@@ -380,4 +367,4 @@ const GallerySection: React.FC = () => {
   );
 };
 
-export default GallerySection;
+export default withTRPCWrapper(GallerySection);

@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev ADMIN_MODE=false",
-    "dev:admin": "ADMIN_MODE=true next dev",
+    "dev": "ADMIN_MODE=false next dev ",
+    "dev:admin": "ADMIN_MODE=true next dev ",
     "build": "npx next build && npx next export -o out ADMIN_MODE=false",
     "build:admin": "ADMIN_MODE=true next build",
     "start": "npx serve@latest out -p 3000 ADMIN_MODE=false",
@@ -15,6 +15,8 @@
   },
   "dependencies": {
     "@next/third-parties": "^15.3.5",
+    "@trpc/next": "^11.4.3",
+    "@trpc/react-query": "^11.4.3",
     "@trpc/server": "^11.4.3",
     "@types/archiver": "^6.0.3",
     "@types/node": "^20",

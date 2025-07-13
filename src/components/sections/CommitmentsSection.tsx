@@ -11,10 +11,12 @@ import {
 } from "react-icons/fa";
 import { useContent } from "@/hooks/useContent";
 import { AboutContent } from "@/types/content";
-import { useAdmin } from "@/contexts/AdminContext";
 import EditableImage from "../ui/EditableImage";
 import EditableField from "../ui/EditableField";
-import { vercelContentManager } from "@/lib/vercel-content-manager";
+import { trpc } from "@/lib/trpc"
+import { withTRPCWrapper } from "@/trpc/client";
+
+const adminMode = process.env.ADMIN_MODE === "true";
 
 interface Commitment {
   title: string;
@@ -26,44 +28,25 @@ interface Commitment {
 const CommitmentsSection: React.FC = () => {
   const { content, loading, error, refetch } =
     useContent<AboutContent>("about.json");
-  const { setHasUnsavedChanges, setLastSaved } = useAdmin();
+
+    const saveContentMutation = trpc.saveContent.saveContent.useMutation();
 
   const handleSave = async (field: string, newValue: string) => {
     try {
-      console.log(`Sauvegarde ${field}:`, newValue);
+       const updatedContent = { ...content, [field]: newValue };
 
-      const response = await fetch("/api/save-content/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          file: "about",
-          field: field,
-          value: newValue,
-        }),
+      const response = await saveContentMutation.mutateAsync({
+        fileName: "gallery.json",
+        content: updatedContent,
       });
 
-      if (response.ok) {
-        const result = await response.json();
-
-        // Si c'est Vercel (changement temporaire), ajouter au gestionnaire temporaire
-        if (result.temporaryChange) {
-          vercelContentManager.addChange("about", field, newValue);
-          console.log("📝 Changement temporaire ajouté au gestionnaire Vercel");
-        } else {
-          // Recharger le contenu après sauvegarde réussie (développement local)
-          await refetch();
-        }
-
-        setHasUnsavedChanges(false);
-        setLastSaved(new Date());
-        console.log(`✅ ${field} sauvegardé avec succès`);
-        return true;
-      } else {
-        console.error(`❌ Erreur lors de la sauvegarde de ${field}`);
+      if (!response.success) {
+        console.error("❌ Erreur tRPC:");
         return false;
       }
+
+      await refetch();
+      return true;
     } catch (error) {
       console.error(`❌ Erreur lors de la sauvegarde de ${field}:`, error);
       return false;
@@ -221,9 +204,9 @@ const CommitmentsSection: React.FC = () => {
 
                     <div className="relative z-10 flex items-start space-x-4">
                       <div className="flex-shrink-0 relative">
-                          <div className="w-12 h-12 bg-gradient-to-br from-secondary to-black rounded-xl flex items-center justify-center shadow-elegant">
-                            <IconComponent className="w-6 h-6 text-white" />
-                          </div>
+                        <div className="w-12 h-12 bg-gradient-to-br from-secondary to-black rounded-xl flex items-center justify-center shadow-elegant">
+                          <IconComponent className="w-6 h-6 text-white" />
+                        </div>
                       </div>
 
                       <div className="flex-1">
@@ -393,4 +376,4 @@ const CommitmentsSection: React.FC = () => {
   );
 };
 
-export default CommitmentsSection;
+export default withTRPCWrapper(CommitmentsSection);

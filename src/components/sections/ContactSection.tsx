@@ -17,9 +17,12 @@ import {
 } from "react-icons/fa";
 import { useContent } from "@/hooks/useContent";
 import { ContactContent } from "@/types/content";
-import { useAdmin } from "@/contexts/AdminContext";
 import EditableField from "../ui/EditableField";
 import EditableImage from "../ui/EditableImage";
+import { trpc } from "@/lib/trpc"
+import { withTRPCWrapper } from "@/trpc/client";
+
+const adminMode = process.env.ADMIN_MODE === "true";
 
 interface FormData {
   name: string;
@@ -32,35 +35,25 @@ interface FormData {
 const ContactSection = () => {
   const { content, loading, error, refetch } =
     useContent<ContactContent>("contact.json");
-  const { setHasUnsavedChanges, setLastSaved, previewMode } = useAdmin();
 
+    const saveContentMutation = trpc.saveContent.saveContent.useMutation();
+    
   const handleSave = async (field: string, newValue: string) => {
     try {
-      console.log(`Sauvegarde ${field}:`, newValue);
+      const updatedContent = { ...content, [field]: newValue };
 
-      const response = await fetch("/api/save-content/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          file: "contact",
-          field: field,
-          value: newValue,
-        }),
+      const response = await saveContentMutation.mutateAsync({
+        fileName: "gallery.json",
+        content: updatedContent,
       });
 
-      if (response.ok) {
-        setHasUnsavedChanges(false);
-        setLastSaved(new Date());
-        console.log(`✅ ${field} sauvegardé avec succès`);
-        // Rafraîchir le contenu pour synchroniser
-        await refetch();
-        return true;
-      } else {
-        console.error(`❌ Erreur lors de la sauvegarde de ${field}`);
+      if (!response.success) {
+        console.error("❌ Erreur tRPC:");
         return false;
       }
+
+      await refetch();
+      return true;
     } catch (error) {
       console.error(`❌ Erreur lors de la sauvegarde de ${field}:`, error);
       return false;
@@ -424,8 +417,8 @@ const ContactSection = () => {
                 </motion.button>
               </form>
             </div>
-             {/* Réseaux sociaux */}
-             <motion.div
+            {/* Réseaux sociaux */}
+            <motion.div
               className="card p-6"
               initial={{ opacity: 0, x: 50 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -510,9 +503,7 @@ const ContactSection = () => {
               transition={{ duration: 0.8 }}
             >
               <div className="flex items-start space-x-4">
-                <div
-                  className="w-14 h-14 bg-gradient-to-br from-secondary to-black rounded-2xl flex items-center justify-center flex-shrink-0 shadow-elegant"
-                >
+                <div className="w-14 h-14 bg-gradient-to-br from-secondary to-black rounded-2xl flex items-center justify-center flex-shrink-0 shadow-elegant">
                   <FaMapMarkerAlt className="text-white w-6 h-6" />
                 </div>
                 <div className="flex-1">
@@ -551,9 +542,7 @@ const ContactSection = () => {
               transition={{ duration: 0.8, delay: 0.1 }}
             >
               <div className="flex items-start space-x-4">
-                <div
-                  className="w-14 h-14 bg-gradient-to-br from-secondary to-black rounded-2xl flex items-center justify-center flex-shrink-0 shadow-elegant"
-                >
+                <div className="w-14 h-14 bg-gradient-to-br from-secondary to-black rounded-2xl flex items-center justify-center flex-shrink-0 shadow-elegant">
                   <FaPhone className="text-white w-6 h-6" />
                 </div>
                 <div className="flex-1">
@@ -582,9 +571,7 @@ const ContactSection = () => {
               transition={{ duration: 0.8, delay: 0.2 }}
             >
               <div className="flex items-center mb-6">
-                <div
-                  className="w-14 h-14 bg-gradient-to-br from-secondary to-black rounded-2xl flex items-center justify-center mr-4 shadow-elegant"
-                >
+                <div className="w-14 h-14 bg-gradient-to-br from-secondary to-black rounded-2xl flex items-center justify-center mr-4 shadow-elegant">
                   <FaClock className="text-white w-6 h-6" />
                 </div>
                 <h3 className="text-xl font-bold text-black font-display">
@@ -632,4 +619,4 @@ const ContactSection = () => {
   );
 };
 
-export default ContactSection;
+export default withTRPCWrapper(ContactSection);

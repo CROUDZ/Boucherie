@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from "react";
-import { useAdmin } from "@/contexts/AdminContext";
-import { FEATURES } from "@/lib/app-config";
+"use client";
+
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import { usePreviewContext } from "@/context/PreviewContext";
 
 interface EditableFieldProps {
   value: string;
@@ -10,6 +11,7 @@ interface EditableFieldProps {
   className?: string;
   label?: string;
   saving?: boolean;
+  disabled?: boolean;
 }
 
 export default function EditableField({
@@ -20,24 +22,29 @@ export default function EditableField({
   className = "",
   label,
   saving = false,
+  disabled = false
 }: EditableFieldProps) {
-  // PRIORITÉ ABSOLUE : Si en mode statique, JAMAIS d'édition
-  if (!FEATURES.EDITING_ENABLED || !FEATURES.ADMIN_ENABLED) {
-    const Component = multiline ? "div" : "span";
-    return <Component className={className}>{value}</Component>;
-  }
-
+  const { previewMode } = usePreviewContext();
+  const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
+  
+  const editingEnabled = !disabled && previewMode === "edit" && !!onSave;
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(value);
   const [isSaving, setIsSaving] = useState(false);
+  const isEmpty = !value.trim();
 
-  const { previewMode, setHasUnsavedChanges, addNotification } = useAdmin();
+  useEffect(() => setEditValue(value), [value]);
 
   useEffect(() => {
-    setEditValue(value);
-  }, [value]);
+    if (isEditing && inputRef.current) {
+      inputRef.current.focus();
+      if (multiline) {
+        inputRef.current.setSelectionRange(editValue.length, editValue.length);
+      }
+    }
+  }, [isEditing, multiline, editValue.length]);
 
-  const handleSave = async () => {
+  const handleSave = useCallback(async () => {
     if (editValue === value) {
       setIsEditing(false);
       return;
@@ -46,40 +53,19 @@ export default function EditableField({
     setIsSaving(true);
     try {
       const success = await onSave(editValue);
-      if (success) {
-        setIsEditing(false);
-        // NE PAS marquer comme non sauvé - c'est déjà sauvé !
-        // setHasUnsavedChanges(true); // ❌ ERREUR - supprimé
-        addNotification({
-          type: "success",
-          title: "Sauvegardé",
-          message: "Modification enregistrée avec succès",
-        });
-      } else {
-        addNotification({
-          type: "error",
-          title: "Erreur",
-          message: "Impossible de sauvegarder la modification",
-        });
-      }
-    } catch (error) {
-      addNotification({
-        type: "error",
-        title: "Erreur",
-        message: "Une erreur est survenue lors de la sauvegarde",
-      });
+      if (success) setIsEditing(false);
     } finally {
       setIsSaving(false);
     }
-  };
+  }, [editValue, onSave, value]);
 
-  const handleCancel = () => {
+  const handleCancel = useCallback(() => {
     setEditValue(value);
     setIsEditing(false);
-  };
+  }, [value]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !multiline) {
+    if (e.key === "Enter" && !e.shiftKey && !multiline) {
       e.preventDefault();
       handleSave();
     }
@@ -88,92 +74,111 @@ export default function EditableField({
     }
   };
 
-  // Mode aperçu - pas d'édition possible
-  if (previewMode) {
-    const Component = multiline ? "div" : "span";
-    return <Component className={className}>{value || placeholder}</Component>;
-  }
+  // Mode lecture seule
+  if (!editingEnabled || !isEditing) {
+    // CORRECTION : Utiliser uniquement des éléments en ligne pour les contenus dans des paragraphes
+    const Container = "span";
+    const Content = multiline ? "div" : "span";
 
-  // Mode édition actif
-  if (isEditing) {
-    const InputComponent = multiline ? "textarea" : "input";
+    const editHint = editingEnabled ? "cursor-pointer hover:border-blue-300 hover:bg-blue-50" : "";
 
     return (
-      <div className="relative">
-        <div className="flex items-start gap-2 bg-white border-2 border-blue-400 rounded-lg p-3 shadow-lg">
-          <InputComponent
-            type={multiline ? undefined : "text"}
-            value={editValue}
-            onChange={(e) => setEditValue(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder={placeholder}
-            className={`
-              flex-1 border-0 outline-none resize-none text-gray-900 placeholder-gray-400
-              ${multiline ? "min-h-[60px]" : ""}
-              ${className}
-            `}
-            autoFocus
-            rows={multiline ? 3 : undefined}
-          />
-          <div className="flex gap-1 ml-2">
-            <button
-              onClick={handleSave}
-              disabled={isSaving || saving}
-              className="w-8 h-8 bg-green-500 hover:bg-green-600 text-white rounded-full flex items-center justify-center text-sm font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Sauvegarder"
-            >
-              {isSaving || saving ? (
-                <div className="w-3 h-3 border border-white border-t-transparent rounded-full animate-spin"></div>
-              ) : (
-                "✓"
-              )}
-            </button>
-            <button
-              onClick={handleCancel}
-              disabled={isSaving || saving}
-              className="w-8 h-8 bg-gray-500 hover:bg-gray-600 text-white rounded-full flex items-center justify-center text-sm transition-colors disabled:opacity-50"
-              title="Annuler"
-            >
-              ✕
-            </button>
-          </div>
-        </div>
-      </div>
+      <Container 
+        className={`relative ${multiline ? "block" : "inline-block"} group`}
+        onClick={() => editingEnabled && setIsEditing(true)}
+      >
+        <Content 
+          className={`
+            ${className} 
+            ${editHint}
+            rounded-lg p-2 min-h-[40px] transition-all inline-block
+            ${isEmpty ? "text-gray-400 italic" : ""}
+            ${multiline ? "whitespace-pre-wrap break-words block w-full" : ""}
+          `}
+        >
+          {isEmpty ? placeholder || "Cliquer pour éditer..." : value}
+        </Content>
+        
+        {editingEnabled && (
+          <span 
+            className="
+              absolute -top-2 -right-2 bg-blue-500 text-white 
+              px-2 py-1 rounded text-xs font-medium opacity-0 
+              group-hover:opacity-100 transition-opacity shadow-md
+            "
+          >
+            ✏️
+          </span>
+        )}
+      </Container>
     );
   }
 
-  // Mode affichage avec possibilité d'édition
-  const WrapperComponent = multiline ? "div" : "span";
-  const ContentComponent = multiline ? "div" : "span";
+  // Mode édition
+  const InputComponent = multiline ? "textarea" : "input";
+  const isSavingState = isSaving || saving;
 
   return (
-    <WrapperComponent className="relative group">
-      <ContentComponent
-        onClick={() => setIsEditing(true)}
-        className={`
-          relative cursor-pointer rounded-lg transition-all duration-200 p-2 min-h-[2.5rem] 
-          border-2 border-transparent hover:border-blue-300 hover:bg-blue-50
-          ${multiline ? "flex items-center justify-between" : "inline-flex items-center"}
-          ${className}
-        `}
-      >
-        <span className={multiline ? "flex-1" : ""}>
-          {value || (
-            <span className="text-gray-400 italic">
-              {placeholder || "Cliquer pour éditer..."}
-            </span>
-          )}
-        </span>
-
-        {/* Icône d'édition qui apparaît au survol */}
-        <span
-          className={`opacity-0 group-hover:opacity-100 transition-opacity duration-200 ${multiline ? "ml-2" : "ml-1"}`}
-        >
-          <span className="bg-blue-500 text-white px-2 py-1 rounded text-xs font-medium">
-            ✏️ Éditer
-          </span>
-        </span>
-      </ContentComponent>
-    </WrapperComponent>
+    <div className="relative">
+      {label && (
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          {label}
+        </label>
+      )}
+      
+      <div className="flex items-start gap-2 bg-white border-2 border-blue-400 rounded-lg p-3 shadow-lg">
+        <InputComponent
+          ref={inputRef as any}
+          type="text"
+          value={editValue}
+          onChange={(e) => setEditValue(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder={placeholder}
+          className={`
+            flex-1 border-0 outline-none resize-none text-gray-900 
+            placeholder-gray-400 bg-transparent
+            ${multiline ? "min-h-[80px]" : ""}
+            ${className}
+          `}
+          rows={multiline ? 4 : undefined}
+          disabled={isSavingState}
+          aria-busy={isSavingState}
+        />
+        
+        <div className="flex flex-col gap-1">
+          <button
+            onClick={handleSave}
+            disabled={isSavingState}
+            className="
+              w-8 h-8 bg-green-500 hover:bg-green-600 text-white 
+              rounded-full flex items-center justify-center text-sm 
+              font-bold transition-colors disabled:opacity-50
+              focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500
+            "
+            aria-label="Sauvegarder"
+          >
+            {isSavingState ? (
+              <span className="w-3 h-3 border border-white border-t-transparent rounded-full animate-spin" />
+            ) : (
+              "✓"
+            )}
+          </button>
+          
+          <button
+            onClick={handleCancel}
+            disabled={isSavingState}
+            className="
+              w-8 h-8 bg-gray-500 hover:bg-gray-600 text-white 
+              rounded-full flex items-center justify-center text-sm 
+              transition-colors disabled:opacity-50
+              focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500
+            "
+            aria-label="Annuler"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }

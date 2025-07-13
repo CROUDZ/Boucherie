@@ -26,37 +26,42 @@ export default function BuildProgressModal({
   const [steps, setSteps] = useState<BuildStep[]>([
     { id: "build", label: "Exécution du build", status: "pending" },
     { id: "compress", label: "Compression de l'archive", status: "pending" },
-    { id: "download", label: "Préparation du téléchargement", status: "pending" },
+    {
+      id: "download",
+      label: "Préparation du téléchargement",
+      status: "pending",
+    },
   ]);
 
-  const [currentStep, setCurrentStep] = useState(-1);
   const [isCompleted, setIsCompleted] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [logs, setLogs] = useState<string[]>([]);
   const abortControllerRef = useRef<AbortController | null>(null);
 
   const addLog = (message: string) => {
-    setLogs(prev => [...prev, `${new Date().toLocaleTimeString()} - ${message}`]);
+    setLogs((prev) => [
+      ...prev,
+      `${new Date().toLocaleTimeString()} - ${message}`,
+    ]);
   };
 
   const updateStep = (stepId: string, status: BuildStep["status"]) => {
-    setSteps(prev => prev.map(step => 
-      step.id === stepId ? { ...step, status } : step
-    ));
+    setSteps((prev) =>
+      prev.map((step) => (step.id === stepId ? { ...step, status } : step)),
+    );
   };
 
   const startBuild = useCallback(async () => {
     try {
-      setCurrentStep(0);
       setHasError(false);
       setIsCompleted(false);
-      
+
       // Détecter si nous sommes sur Vercel
-      const isVercel = typeof window !== "undefined" && (
-        window.location.hostname.includes('vercel.app') || 
-        window.location.hostname.includes('.vercel.app')
-      );
-      
+      const isVercel =
+        typeof window !== "undefined" &&
+        (window.location.hostname.includes("vercel.app") ||
+          window.location.hostname.includes(".vercel.app"));
+
       if (isVercel) {
         // Sur Vercel, utiliser l'API intégrée de build et téléchargement
         updateStep("build", "running");
@@ -75,7 +80,9 @@ export default function BuildProgressModal({
 
         if (!downloadResponse.ok) {
           const errorResult = await downloadResponse.json();
-          throw new Error(errorResult.message || "Erreur lors du build statique");
+          throw new Error(
+            errorResult.message || "Erreur lors du build statique",
+          );
         }
 
         updateStep("build", "completed");
@@ -85,14 +92,17 @@ export default function BuildProgressModal({
         addLog("✅ Archive créée et prête pour téléchargement");
 
         const blob = await downloadResponse.blob();
-        const timestamp = new Date().toISOString().slice(0, 16).replace(/[:-]/g, "");
+        const timestamp = new Date()
+          .toISOString()
+          .slice(0, 16)
+          .replace(/[:-]/g, "");
         const filename = `boucherie-production-${timestamp}.zip`;
 
         setIsCompleted(true);
         onBuildComplete(blob, filename);
         return;
       }
-      
+
       // Processus original pour l'environnement local
       // Étape 1: Exécution du build statique
       updateStep("build", "running");
@@ -112,20 +122,17 @@ export default function BuildProgressModal({
       if (!buildResponse.ok || !buildResult.success) {
         throw new Error(buildResult.message || "Erreur lors du build statique");
       }
-      
+
       updateStep("build", "completed");
       addLog("✅ Build statique terminé avec succès");
 
-      // Étape 2: Compression de l'archive
-      setCurrentStep(1);
       updateStep("compress", "running");
       addLog("📦 Création de l'archive à partir du dossier out/...");
-      
+
       updateStep("compress", "completed");
       addLog("✅ Préparation de l'archive terminée");
 
-      // Étape 3: Téléchargement de l'archive
-      setCurrentStep(2);
+
       updateStep("download", "running");
       addLog("📥 Génération et téléchargement de l'archive...");
 
@@ -137,11 +144,16 @@ export default function BuildProgressModal({
 
         if (!downloadResponse.ok) {
           const errorResult = await downloadResponse.json();
-          throw new Error(errorResult.message || "Erreur lors de la génération de l'archive");
+          throw new Error(
+            errorResult.message || "Erreur lors de la génération de l'archive",
+          );
         }
 
         const blob = await downloadResponse.blob();
-        const timestamp = new Date().toISOString().slice(0, 16).replace(/[:-]/g, "");
+        const timestamp = new Date()
+          .toISOString()
+          .slice(0, 16)
+          .replace(/[:-]/g, "");
         const filename = `boucherie-production-${timestamp}.tar.gz`;
 
         updateStep("download", "completed");
@@ -150,8 +162,10 @@ export default function BuildProgressModal({
         setIsCompleted(true);
         onBuildComplete(blob, filename);
       } catch (fetchError) {
-        addLog("ℹ️ Aucun build trouvé. Création d'un script de build à télécharger...");
-        
+        addLog(
+          "ℹ️ Aucun build trouvé. Création d'un script de build à télécharger...",
+        );
+
         const scriptContent = `#!/bin/bash
 # Script de build pour la boucherie
 echo "🚀 Démarrage du build de production..."
@@ -188,31 +202,32 @@ echo "✅ Build terminé avec succès!"
         setIsCompleted(true);
         onBuildComplete(blob, filename);
       }
-
     } catch (error) {
       console.error("Erreur de build:", error);
       setHasError(true);
-      const errorMessage = error instanceof Error ? error.message : "Erreur inconnue";
+      const errorMessage =
+        error instanceof Error ? error.message : "Erreur inconnue";
       addLog(`❌ Erreur: ${errorMessage}`);
-      
-      setSteps(prev => prev.map(step => 
-        step.status === "running" ? { ...step, status: "error" } : step
-      ));
-      
+
+      setSteps((prev) =>
+        prev.map((step) =>
+          step.status === "running" ? { ...step, status: "error" } : step,
+        ),
+      );
+
       onBuildError(errorMessage);
     }
   }, [onBuildComplete, onBuildError]);
 
   useEffect(() => {
     if (isOpen && !isCompleted && !hasError) {
-      setSteps(prev => prev.map(step => ({ ...step, status: "pending" })));
-      setCurrentStep(-1);
+      setSteps((prev) => prev.map((step) => ({ ...step, status: "pending" })));
       setLogs([]);
       setHasError(false);
       setIsCompleted(false);
-      
+
       abortControllerRef.current = new AbortController();
-      
+
       const timer = setTimeout(() => {
         startBuild();
       }, 100);
@@ -228,7 +243,8 @@ echo "✅ Build terminé avec succès!"
 
   if (!isOpen) return null;
 
-  const progress = ((steps.filter(s => s.status === "completed").length) / steps.length) * 100;
+  const progress =
+    (steps.filter((s) => s.status === "completed").length / steps.length) * 100;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
@@ -253,8 +269,16 @@ echo "✅ Build terminé avec succès!"
               <div className="flex-shrink-0">
                 {step.status === "completed" ? (
                   <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
-                    <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                    <svg
+                      className="w-5 h-5 text-white"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                        clipRule="evenodd"
+                      />
                     </svg>
                   </div>
                 ) : step.status === "running" ? (
@@ -263,13 +287,23 @@ echo "✅ Build terminé avec succès!"
                   </div>
                 ) : step.status === "error" ? (
                   <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
-                    <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                    <svg
+                      className="w-5 h-5 text-white"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                        clipRule="evenodd"
+                      />
                     </svg>
                   </div>
                 ) : (
                   <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
-                    <span className="text-gray-600 text-sm font-medium">{index + 1}</span>
+                    <span className="text-gray-600 text-sm font-medium">
+                      {index + 1}
+                    </span>
                   </div>
                 )}
               </div>
@@ -279,10 +313,10 @@ echo "✅ Build terminé avec succès!"
                     step.status === "error"
                       ? "text-red-600"
                       : step.status === "completed"
-                      ? "text-green-600"
-                      : step.status === "running"
-                      ? "text-blue-600"
-                      : "text-gray-500"
+                        ? "text-green-600"
+                        : step.status === "running"
+                          ? "text-blue-600"
+                          : "text-gray-500"
                   }`}
                 >
                   {step.label}

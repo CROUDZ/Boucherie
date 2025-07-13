@@ -4,10 +4,10 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaTimes, FaHeart, FaCode, FaArrowUp } from "react-icons/fa";
 import { useContent } from "@/hooks/useContent";
-import { useAdmin } from "@/contexts/AdminContext";
 import EditableField from "../ui/EditableField";
 import EditableImage from "../ui/EditableImage";
-import { vercelContentManager } from "@/lib/vercel-content-manager";
+
+const adminMode = process.env.ADMIN_MODE === "true";
 
 interface FooterContent {
   image?: string;
@@ -23,7 +23,6 @@ const Footer = () => {
 
   const { content, loading, error, refetch } =
     useContent<FooterContent>("contact.json");
-  const { setHasUnsavedChanges, setLastSaved } = useAdmin();
 
   const handleSave = async (field: string, newValue: string) => {
     try {
@@ -40,19 +39,6 @@ const Footer = () => {
       });
 
       if (response.ok) {
-        const result = await response.json();
-
-        // Si c'est Vercel (changement temporaire), ajouter au gestionnaire temporaire
-        if (result.temporaryChange) {
-          vercelContentManager.addChange("footer", field, newValue);
-          console.log("📝 Changement temporaire ajouté au gestionnaire Vercel");
-        } else {
-          // Recharger le contenu après sauvegarde réussie (développement local)
-          await refetch();
-        }
-
-        setHasUnsavedChanges(false);
-        setLastSaved(new Date());
         return true;
       } else {
         console.error(`❌ Erreur lors de la sauvegarde de ${field}`);
@@ -107,16 +93,16 @@ const Footer = () => {
                   <div className="relative">
                     <div className="w-16 h-16 bg-gradient-to-br from-white/20 to-white/10 rounded-2xl flex items-center justify-center">
                       <EditableImage
-                                        src={content?.image || "/default-image.webp"}
-                                        alt="Boucherie artisanale"
-                                        className="w-full h-full object-cover"
-                                        placeholder="Changer l'image hero"
-                                        targetWidth={400}
-                                        targetHeight={300}
-                                        onImageChange={async (newImageUrl) => {
-                                          await handleSave("image", newImageUrl);
-                                        }}
-                                      />
+                        src={content?.image || "/default-image.webp"}
+                        alt="Boucherie artisanale"
+                        className="w-full h-full object-cover"
+                        placeholder="Changer l'image hero"
+                        targetWidth={400}
+                        targetHeight={300}
+                        onImageChange={async (newImageUrl) => {
+                          await handleSave("image", newImageUrl);
+                        }}
+                      />
                     </div>
                     <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-white rounded-full"></div>
                   </div>

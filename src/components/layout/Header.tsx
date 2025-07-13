@@ -4,10 +4,10 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaBars, FaTimes } from "react-icons/fa";
 import { useContent } from "@/hooks/useContent";
-import { useAdmin } from "@/contexts/AdminContext";
 import EditableField from "../ui/EditableField";
 import EditableImage from "../ui/EditableImage";
-import { vercelContentManager } from "@/lib/vercel-content-manager";
+
+const adminMode = process.env.ADMIN_MODE === "true";
 
 interface MenuItem {
   label: string;
@@ -35,7 +35,6 @@ const Header = () => {
   // Synchronisation avec header.json
   const { content, loading, error, refetch } =
     useContent<HeaderContent>("header.json");
-  const { setHasUnsavedChanges, setLastSaved } = useAdmin();
 
   const handleSave = async (field: string, newValue: string) => {
     try {
@@ -52,19 +51,6 @@ const Header = () => {
       });
 
       if (response.ok) {
-        const result = await response.json();
-
-        // Si c'est Vercel (changement temporaire), ajouter au gestionnaire temporaire
-        if (result.temporaryChange) {
-          vercelContentManager.addChange("home", field, newValue);
-          console.log("📝 Changement temporaire ajouté au gestionnaire Vercel");
-        } else {
-          // Recharger le contenu après sauvegarde réussie (développement local)
-          await refetch();
-        }
-
-        setHasUnsavedChanges(false);
-        setLastSaved(new Date());
         return true;
       } else {
         console.error(`❌ Erreur lors de la sauvegarde de ${field}`);
@@ -205,8 +191,8 @@ const Header = () => {
                     className="block py-4 px-6 text-gray-700 hover:text-white hover:bg-secondary rounded-xl transition-all duration-300 font-medium relative overflow-hidden group"
                     onClick={() => setIsMenuOpen(false)}
                     aria-label={`Aller à la section ${item.label}`}
-                    initial={{ opacity: 0}}
-                    animate={{ opacity: 1}}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
                     transition={{ delay: index * 0.1 }}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}

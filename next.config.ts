@@ -3,15 +3,14 @@ import type { NextConfig } from "next";
 const adminMode = process.env.ADMIN_MODE === "true";
 
 const nextConfig: NextConfig = {
-  ...(
-    !adminMode && {
-      output: "export",
-      trailingSlash: true,
-      distDir: "out",
-      images: {
-        unoptimized: true,
-      },
-    }),
+  ...(!adminMode && {
+    output: "export",
+    trailingSlash: true,
+    distDir: "out",
+    images: {
+      unoptimized: true,
+    },
+  }),
 
   // Configuration générale
   trailingSlash: true,

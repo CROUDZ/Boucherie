@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { getStaticContent, loadContentClientSide } from "@/lib/static-content";
-import { vercelContentManager } from "@/lib/vercel-content-manager";
+import { getStaticContent, loadContentClientSide } from "../lib/static-content";
+
 
 interface ContentData {
   [key: string]: unknown;
@@ -14,24 +14,15 @@ export function useContent<T = ContentData>(
   error: string | null;
   refetch: () => Promise<void>;
 } {
-  const [content, setContent] = useState<T | null>(null);
+  const isArrayType = useMemo(() => {
+    return contentFile.includes("products") || contentFile.includes("gallery") || contentFile.includes("list");
+  }, [contentFile]);
+
+  const [content, setContent] = useState<T | null>(isArrayType ? ([] as unknown as T) : null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [tempChanges, setTempChanges] = useState(new Map());
+  const [tempChanges] = useState(new Map()); // tu sembles ne pas l’utiliser ailleurs
 
-  // Extraire le nom du fichier sans extension
-  const fileName = contentFile.replace(".json", "");
-
-  // Écouter les changements temporaires de Vercel
-  useEffect(() => {
-    const unsubscribe = vercelContentManager.subscribe((changes) => {
-      setTempChanges(new Map(changes));
-    });
-
-    return unsubscribe;
-  }, []);
-
-  // Fonction de chargement du contenu
   const loadContent = useCallback(
     async (forceRefresh = false) => {
       try {
@@ -40,20 +31,11 @@ export function useContent<T = ContentData>(
 
         let rawContent: T;
 
-        // Pour l'export statique, utiliser le contenu statique d'abord
         if (typeof window === "undefined") {
-          // Côté serveur, utiliser le contenu statique
           rawContent = getStaticContent<T>(contentFile);
         } else {
-          // Côté client, essayer de charger dynamiquement avec fallback
           try {
-            // Si forceRefresh est true, charger directement depuis l'API sans cache
             if (forceRefresh) {
-              console.log(
-                `[BUILD SYNC] 🔄 Rechargement forcé de ${contentFile}`,
-              );
-
-              // Priorité pour /content/ qui contient les dernières modifications
               let response = await fetch(`/content/${contentFile}`, {
                 cache: "no-store",
                 headers: {
@@ -62,48 +44,31 @@ export function useContent<T = ContentData>(
                 },
               });
 
-              if (!response.ok) {
-                // Fallback vers l'API
-                response = await fetch(`/api/content/${contentFile}`, {
-                  cache: "no-store",
-                  headers: {
-                    "Cache-Control": "no-cache",
-                    Pragma: "no-cache",
-                  },
-                });
-              }
-
               if (response.ok) {
-                console.log(
-                  `[BUILD SYNC] ✅ Contenu rechargé : ${contentFile}`,
-                );
                 rawContent = (await response.json()) as T;
               } else {
                 throw new Error("Failed to fetch from API");
               }
             } else {
-              // Sinon, utiliser la fonction normale avec cache désactivé pour la sync
               rawContent = await loadContentClientSide<T>(contentFile);
             }
           } catch (clientError) {
             console.warn(
-              "[BUILD SYNC] ⚠️ Falling back to static content:",
+              "[BUILD SYNC] ⚠️ Fallback vers contenu statique:",
               clientError,
             );
-            // Fallback vers le contenu statique
             rawContent = getStaticContent<T>(contentFile);
           }
         }
 
-        // Appliquer les modifications temporaires de Vercel si nécessaires
-        if (typeof window !== "undefined") {
-          const finalContent = vercelContentManager.applyChanges(
-            fileName,
-            rawContent,
-          );
-          setContent(finalContent as T);
+        // Côté client : si des tempChanges valides existent, les appliquer, sinon prendre rawContent
+        if (typeof window !== "undefined" && tempChanges.size > 0) {
+          console.log("🔄 Application des changements temporaires");
+          setContent(tempChanges as unknown as T);
         } else {
-          setContent(rawContent);
+          setContent(
+            isArrayType && Array.isArray(rawContent) ? rawContent : rawContent ?? ([] as unknown as T),
+          );
         }
       } catch (err) {
         setError(err instanceof Error ? err.message : "Unknown error");
@@ -112,34 +77,19 @@ export function useContent<T = ContentData>(
         setLoading(false);
       }
     },
-    [contentFile, fileName],
+    [contentFile, isArrayType, tempChanges],
   );
-
-  // Effet pour réappliquer les changements temporaires quand ils changent
-  useEffect(() => {
-    if (content && typeof window !== "undefined") {
-      const updatedContent = vercelContentManager.applyChanges(
-        fileName,
-        content,
-      );
-      if (JSON.stringify(updatedContent) !== JSON.stringify(content)) {
-        setContent(updatedContent as T);
-      }
-    }
-  }, [tempChanges, fileName]);
 
   useEffect(() => {
     loadContent(false);
   }, [loadContent]);
 
-  // Fonction refetch qui force le rechargement sans cache
   const refetch = useCallback(async () => {
     await loadContent(true);
   }, [loadContent]);
 
-  // Mémoriser le résultat pour éviter les re-renders inutiles
   return useMemo(
-    () => ({ content, loading, error, refetch }),
-    [content, loading, error, refetch],
+    () => ({ content: isArrayType && !content ? ([] as unknown as T) : content, loading, error, refetch }),
+    [content, loading, error, refetch, isArrayType],
   );
 }

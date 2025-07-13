@@ -1,77 +1,76 @@
 "use client";
 
-import { AdminProvider } from "@/contexts/AdminContext";
-import { useAuth } from "@/hooks/useAuth";
-import dynamic from "next/dynamic";
-import ErrorBoundary from "./ErrorBoundary";
-import { FEATURES } from "@/lib/app-config";
-
-// Composants admin avec lazy loading
-const AdminSidebar = dynamic(() => import("./AdminSidebar"), {
-  loading: () => null,
-  ssr: false,
-});
-
-const NotificationManager = dynamic(() => import("./NotificationManager"), {
-  loading: () => null,
-  ssr: false,
-});
-
-const BeforeUnloadHandler = dynamic(() => import("./BeforeUnloadHandler"), {
-  loading: () => null,
-  ssr: false,
-});
-
-const VercelWarning = dynamic(() => import("./VercelWarning"), {
-  loading: () => null,
-  ssr: false,
-});
-
-const AdminIndicator = dynamic(() => import("./AdminIndicator"), {
-  loading: () => null,
-  ssr: false,
-});
+import React, { useState } from "react";
+import { PreviewProvider, usePreviewContext } from "@/context/PreviewContext";
 
 interface AdminWrapperProps {
   children: React.ReactNode;
 }
 
-function AdminContent({ children }: AdminWrapperProps) {
-  // PRIORITÉ ABSOLUE : Si l'admin est désactivé ou en mode statique, retourner seulement les enfants
-  if (!FEATURES.ADMIN_ENABLED || !FEATURES.EDITING_ENABLED) {
-    return <>{children}</>;
-  }
+function AdminMenu() {
+  const [open, setOpen] = useState(false);
+  const { previewMode, setPreviewMode } = usePreviewContext();
 
-  const { isAuthenticated } = useAuth();
+  const handleMode = () => {
+    setPreviewMode(previewMode === "edit" ? "preview" : "edit");
+  };
+
+  const handleBuild = () => {
+  };
+
+  const handleDownload = () => {
+  };
 
   return (
-    <>
-      {children}
-      {/* AdminIndicator s'affiche toujours en mode admin */}
-      <AdminIndicator />
-      {isAuthenticated && (
-        <>
-          <AdminSidebar />
-          <NotificationManager />
-          <BeforeUnloadHandler />
-          <VercelWarning />
-        </>
+    <div style={{ position: "fixed", top: 20, right: 20, zIndex: 1000 }}>
+      <div style={{ display: "flex", justifyContent: "flex-end" }}>
+        <button
+          onClick={() => setOpen((v) => !v)}
+          style={{
+            background: "#222",
+            color: "#fff",
+            borderRadius: "50%",
+            width: 40,
+            height: 40,
+            border: "none",
+            boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+            cursor: "pointer",
+            fontSize: 24,
+          }}
+          title="Menu admin"
+        >
+          {open ? "✖" : "⚙️"}
+        </button>
+      </div>
+      {open && (
+        <div
+          style={{
+            marginTop: 8,
+            background: "#fff",
+            borderRadius: 12,
+            boxShadow: "0 4px 16px rgba(0,0,0,0.18)",
+            padding: 16,
+            minWidth: 220,
+            display: "flex",
+            flexDirection: "column",
+            gap: 12,
+            alignItems: "stretch",
+          }}
+        >
+          <button onClick={handleMode}>Mode : {previewMode}</button>
+          <button onClick={handleBuild}>Construire le site</button>
+          <button onClick={handleDownload}>Télécharger le build</button>
+        </div>
       )}
-    </>
+    </div>
   );
 }
 
 export default function AdminWrapper({ children }: AdminWrapperProps) {
-  // Si l'admin est complètement désactivé, retourner seulement les enfants sans contexte
-  if (!FEATURES.ADMIN_ENABLED) {
-    return <>{children}</>;
-  }
-
   return (
-    <ErrorBoundary>
-      <AdminProvider>
-        <AdminContent>{children}</AdminContent>
-      </AdminProvider>
-    </ErrorBoundary>
+    <PreviewProvider>
+      <AdminMenu />
+      {children}
+    </PreviewProvider>
   );
 }

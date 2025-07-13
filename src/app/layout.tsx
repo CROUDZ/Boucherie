@@ -1,7 +1,8 @@
+
+import React, { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import "../styles/globals.css";
 import { siteConfig, businessInfo } from "@/lib/seo-config";
-import { ClientOnlyBuildManager } from "@/components/admin";
 
 const AdminMode = process.env.ADMIN_MODE === "true";
 
@@ -71,11 +72,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
@@ -264,25 +261,20 @@ export default function RootLayout({
         <meta name="msapplication-TileColor" content="#722F37" />
         <meta name="msapplication-config" content="/browserconfig.xml" />
 
-        {/* Preconnect pour optimiser les ressources externes */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
           href="https://fonts.gstatic.com"
           crossOrigin="anonymous"
         />
-
-        {/* DNS-prefetch pour les ressources critiques */}
         <link rel="dns-prefetch" href="//fonts.googleapis.com" />
         <link rel="dns-prefetch" href="//fonts.gstatic.com" />
 
-        {/* Prefetch des pages importantes */}
         <link rel="prefetch" href="/api/content/home.json" />
         <link rel="prefetch" href="/api/content/products.json" />
         <link rel="prefetch" href="/content/home.json" />
         <link rel="prefetch" href="/content/products.json" />
 
-        {/* Structured Data - JSON-LD */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -293,8 +285,7 @@ export default function RootLayout({
         />
       </head>
       <body>
-        {children}
-        {AdminMode && <ClientOnlyBuildManager />}
+      {children}
       </body>
     </html>
   );

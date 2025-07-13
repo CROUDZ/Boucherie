@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useRef, useId } from "react";
+import { useState, useRef, useId, useEffect, useCallback } from "react";
 import { resizeImageFile } from "@/lib/image-utils";
-import { FEATURES } from "@/lib/app-config";
+import { usePreviewContext } from "@/context/PreviewContext";
 
 interface EditableImageProps {
   src: string;
@@ -12,6 +12,8 @@ interface EditableImageProps {
   placeholder?: string;
   targetWidth?: number;
   targetHeight?: number;
+  editable?: boolean;
+  defaultImage?: string;
 }
 
 export default function EditableImage({
@@ -22,39 +24,62 @@ export default function EditableImage({
   placeholder = "Cliquer pour changer l'image",
   targetWidth = 400,
   targetHeight = 400,
+  editable = true,
+  defaultImage = "/default-image.webp",
 }: EditableImageProps) {
-  // PRIORITÉ ABSOLUE : Si en mode statique, JAMAIS d'édition d'images
-  if (!FEATURES.EDITING_ENABLED || !FEATURES.ADMIN_ENABLED) {
-    return <img src={src} alt={alt} className={className} />;
-  }
-
+  const { previewMode } = usePreviewContext();
   const [isUploading, setIsUploading] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
+  const [imageLoadError, setImageLoadError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  
+  // Détermine si l'édition est activée
+  const isEditEnabled = editable && previewMode === "edit";
 
-  const handleImageUpload = async (file: File) => {
-    console.log(
-      "🔄 Début de l'upload d'image:",
-      file.name,
-      file.size,
-      file.type,
-    );
+  // Réinitialise l'état d'erreur quand l'image change
+  useEffect(() => {
+    setImageLoadError(false);
+  }, [src]);
 
+  // Nettoyage du timeout
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
+  const clearError = useCallback(() => {
+    setError(null);
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+  }, []);
+
+  const showError = useCallback((message: string) => {
+    setError(message);
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    timeoutRef.current = setTimeout(clearError, 5000);
+  }, [clearError]);
+
+  const handleImageUpload = useCallback(async (file: File) => {
     if (!file.type.startsWith("image/")) {
-      alert("Veuillez sélectionner un fichier image");
+      showError("Veuillez sélectionner un fichier image valide");
       return;
     }
 
     if (file.size > 10 * 1024 * 1024) {
-      alert("La taille du fichier ne doit pas dépasser 10MB");
+      showError("La taille du fichier ne doit pas dépasser 10MB");
       return;
     }
 
     setIsUploading(true);
+    clearError();
 
     try {
-      // Redimensionner l'image avant l'upload
-      console.log("🖼️ Redimensionnement de l'image...");
       const resizedFile = await resizeImageFile(file, {
         width: targetWidth,
         height: targetHeight,
@@ -62,88 +87,111 @@ export default function EditableImage({
         format: "jpeg",
       });
 
-      console.log(
-        "✅ Image redimensionnée:",
-        resizedFile.name,
-        resizedFile.size,
-        resizedFile.type,
-      );
-
       const formData = new FormData();
       formData.append("file", resizedFile);
-
-      console.log("📤 Envoi du fichier à l'API...");
 
       const response = await fetch("/api/upload-image", {
         method: "POST",
         body: formData,
       });
 
-      console.log("📥 Réponse de l'API:", response.status, response.statusText);
-
       if (!response.ok) {
         const errorData = await response.json();
-        console.error("❌ Erreur API:", errorData);
         throw new Error(errorData.error || "Erreur lors de l'upload");
       }
 
       const result = await response.json();
-      console.log("✅ Résultat de l'upload:", result);
-
       await onImageChange(result.imageUrl);
-
-      console.log("✅ Image uploadée avec succès");
-    } catch (error) {
-      console.error("❌ Erreur lors de l'upload:", error);
-      alert(`Erreur lors de l'upload de l'image: ${error}`);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Erreur inconnue";
+      showError(`Échec de l'upload: ${message}`);
+      console.error("Erreur upload image:", err);
     } finally {
       setIsUploading(false);
     }
-  };
+  }, [onImageChange, targetWidth, targetHeight, showError, clearError]);
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    console.log("📁 Fichier sélectionné via input:", e.target.files?.[0]?.name);
+  const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      handleImageUpload(file);
-    }
-    // Reset l'input pour permettre de sélectionner le même fichier
+    if (file) handleImageUpload(file);
     e.target.value = "";
-  };
+  }, [handleImageUpload]);
 
-  const openFileDialog = () => {
-    console.log("🖱️ Ouverture du sélecteur de fichier...");
-    if (inputRef.current) {
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    if (isEditEnabled) setIsDragOver(true);
+  }, [isEditEnabled]);
+
+  const handleDragLeave = useCallback(() => setIsDragOver(false), []);
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    
+    if (!isEditEnabled || isUploading) return;
+    
+    const file = e.dataTransfer.files?.[0];
+    if (file) handleImageUpload(file);
+  }, [isEditEnabled, isUploading, handleImageUpload]);
+
+  const openFileDialog = useCallback(() => {
+    if (isEditEnabled && inputRef.current && !isUploading) {
       inputRef.current.click();
-    } else {
-      console.error("❌ Référence input introuvable");
     }
-  };
+  }, [isEditEnabled, isUploading]);
+
+  // Rendu conditionnel si non éditable
+  if (!isEditEnabled) {
+    return (
+      <img
+        src={imageLoadError ? defaultImage : src || defaultImage}
+        alt={alt}
+        className={`w-full h-full object-cover ${className}`}
+        draggable={false}
+        onError={() => setImageLoadError(true)}
+      />
+    );
+  }
 
   return (
-    <div className="relative w-full h-full">
+    <div 
+      className="relative w-full h-full group"
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
       {/* Image principale */}
       <img
-        src={src || "/default-image.webp"}
+        src={imageLoadError ? defaultImage : src || defaultImage}
         alt={alt}
-        className={`w-full h-full object-cover transition-all duration-300 ${isUploading ? "opacity-50 blur-sm" : "hover:brightness-90"} ${className}`}
+        className={`w-full h-full object-cover transition-all duration-300 ${
+          isUploading ? "opacity-50 blur-sm" : "group-hover:brightness-90"
+        } ${className}`}
         draggable={false}
+        onError={() => setImageLoadError(true)}
       />
 
-      {/* Bouton d'édition visible */}
+      {/* Overlay interactif */}
       <button
         onClick={openFileDialog}
         disabled={isUploading}
-        className="absolute inset-0 w-full h-full bg-black/0 hover:bg-black/20 transition-all duration-300 group cursor-pointer disabled:cursor-not-allowed"
+        className={`absolute inset-0 w-full h-full transition-all duration-300 cursor-pointer disabled:cursor-not-allowed
+          ${isDragOver 
+            ? "bg-blue-500/20 border-2 border-dashed border-blue-400" 
+            : "bg-black/0 hover:bg-black/20"}`}
         title={placeholder}
+        aria-label={placeholder}
+        aria-describedby={inputId}
       >
         {/* Overlay d'édition */}
-        <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-          <div className="bg-white/90 backdrop-blur-sm rounded-lg p-3 shadow-lg">
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className={`bg-white/90 backdrop-blur-sm rounded-lg p-3 shadow-lg transition-opacity duration-300 ${
+            isUploading || isDragOver ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+          }`}>
             {isUploading ? (
               <div className="flex flex-col items-center">
                 <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-purple-600 mb-2"></div>
-                <p className="text-xs font-semibold text-gray-700">Upload...</p>
+                <p className="text-xs font-semibold text-gray-700">Chargement...</p>
               </div>
             ) : (
               <div className="flex flex-col items-center text-gray-700">
@@ -152,6 +200,7 @@ export default function EditableImage({
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
+                  aria-hidden="true"
                 >
                   <path
                     strokeLinecap="round"
@@ -165,11 +214,6 @@ export default function EditableImage({
             )}
           </div>
         </div>
-
-        {/* Indicateur en mode admin */}
-        <div className="absolute top-2 right-2 bg-purple-500 text-white text-xs px-2 py-1 rounded-full shadow-lg">
-          ✏️
-        </div>
       </button>
 
       {/* Input caché */}
@@ -180,8 +224,30 @@ export default function EditableImage({
         className="sr-only"
         accept="image/*"
         onChange={handleFileSelect}
-        tabIndex={-1}
+        disabled={isUploading}
+        aria-disabled={isUploading}
       />
+
+      {/* Affichage des erreurs */}
+      {error && (
+        <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 bg-red-500 text-white text-xs px-3 py-1.5 rounded-lg shadow-lg max-w-[90%] z-10 animate-fadeIn">
+          {error}
+          <button 
+            onClick={clearError}
+            className="ml-2 focus:outline-none hover:text-gray-200 transition-colors"
+            aria-label="Fermer l'erreur"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
+      {/* Indicateur en mode admin */}
+      {isEditEnabled && (
+        <div className="absolute top-2 right-2 bg-purple-500 text-white text-xs px-2 py-1 rounded-full shadow-lg">
+          ✏️
+        </div>
+      )}
     </div>
   );
 }
