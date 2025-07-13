@@ -26,7 +26,7 @@ export default function AdminPanel({ homeContent }: AdminPanelProps) {
   const isAdminMode =
     typeof window !== "undefined" &&
     (window.location.search.includes("admin") ||
-      process.env.NEXT_PUBLIC_ADMIN_MODE === "true");
+      process.env.ADMIN_MODE === "true");
 
   if (!isAdminMode) {
     return null;

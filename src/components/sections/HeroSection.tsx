@@ -9,7 +9,7 @@ import EditableField from "../ui/EditableField";
 import EditableImage from "../ui/EditableImage";
 import { vercelContentManager } from "@/lib/vercel-content-manager";
 
-const adminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
+const adminMode = process.env.ADMIN_MODE === "true";
 
 // Variants d'animation optimisées
 const containerVariants: Variants = {

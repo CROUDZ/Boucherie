@@ -17,7 +17,7 @@ export default function SimpleBuildManager() {
   const [error, setError] = useState<string>("");
 
   // Vérifier que nous sommes en mode admin
-  const isAdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
+  const isAdminMode = process.env.ADMIN_MODE === "true";
   const isStaticMode = process.env.NEXT_PUBLIC_STATIC_MODE === "true";
 
   if (!isAdminMode || isStaticMode) {

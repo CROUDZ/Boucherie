@@ -9,7 +9,7 @@ echo "🏗️ [SAFE BUILD] Build statique sécurisé Next.js 15..."
 
 # Configuration des variables d'environnement
 export FORCE_STATIC_EXPORT=true
-export NEXT_PUBLIC_ADMIN_MODE=false
+export ADMIN_MODE=false
 export NEXT_PUBLIC_STATIC_MODE=true
 export NODE_ENV=production
 

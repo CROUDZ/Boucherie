@@ -13,7 +13,7 @@ export function useAdminContent(fileName: string) {
 
   // Check if we're in admin mode
   useEffect(() => {
-    setIsAdminMode(process.env.NEXT_PUBLIC_ADMIN_MODE === "true");
+    setIsAdminMode(process.env.ADMIN_MODE === "true");
   }, []);
 
   // Charger le contenu

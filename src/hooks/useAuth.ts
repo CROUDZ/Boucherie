@@ -16,14 +16,14 @@ export const useAuth = () => {
     retryCount: 0,
   });
 
-  const isAdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
+  const isAdminMode = process.env.ADMIN_MODE === "true";
   const isDevelopment = process.env.NODE_ENV === "development";
 
   console.log("🔧 useAuth - Variables d'environnement:", {
     isAdminMode,
     isDevelopment,
     NODE_ENV: process.env.NODE_ENV,
-    NEXT_PUBLIC_ADMIN_MODE: process.env.NEXT_PUBLIC_ADMIN_MODE,
+    ADMIN_MODE: process.env.ADMIN_MODE,
   });
 
   const initAuth = useCallback(
@@ -309,7 +309,7 @@ export const useAuth = () => {
       stateUser: !!state.user,
       envVars: {
         NODE_ENV: process.env.NODE_ENV,
-        NEXT_PUBLIC_ADMIN_MODE: process.env.NEXT_PUBLIC_ADMIN_MODE,
+        ADMIN_MODE: process.env.ADMIN_MODE,
       },
     },
   };

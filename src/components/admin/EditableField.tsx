@@ -30,7 +30,7 @@ export default function EditableField({
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
 
   // Mode admin - utiliser la configuration centralisée
-  const isAdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
+  const isAdminMode = process.env.ADMIN_MODE === "true";
   const isStaticMode = process.env.NEXT_PUBLIC_STATIC_MODE === "true";
   const showAdminFeatures = isAdminMode && !isStaticMode;
 

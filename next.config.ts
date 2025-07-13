@@ -1,12 +1,10 @@
 import type { NextConfig } from "next";
 
-const forceStaticExport = process.env.FORCE_STATIC_EXPORT === "true";
-const isAdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
+const adminMode = process.env.ADMIN_MODE === "true";
 
 const nextConfig: NextConfig = {
-  // Configuration d'export statique pour Next.js 15
-  ...(forceStaticExport &&
-    !isAdminMode && {
+  ...(
+    !adminMode && {
       output: "export",
       trailingSlash: true,
       distDir: "out",
@@ -32,7 +30,7 @@ const nextConfig: NextConfig = {
   cacheMaxMemorySize: 0,
 
   // Configuration pour mode admin
-  ...(isAdminMode && {
+  ...(adminMode && {
     // Désactiver l'export statique en mode admin
     output: undefined,
     // Activer les API routes en mode admin

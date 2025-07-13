@@ -40,7 +40,7 @@ async function generateStaticBuild() {
     console.log("🏗️ Build en cours...");
     const buildEnv = {
       ...process.env,
-      NEXT_PUBLIC_ADMIN_MODE: "false",
+      ADMIN_MODE: "false",
       NEXT_PUBLIC_STATIC_MODE: "true",
       FORCE_STATIC_EXPORT: "true",
     };

@@ -157,7 +157,7 @@ export default function BuildProgressModal({
 echo "🚀 Démarrage du build de production..."
 
 # Configuration de l'environnement
-export NEXT_PUBLIC_ADMIN_MODE=false
+export ADMIN_MODE=false
 export NEXT_PUBLIC_STATIC_MODE=true
 export FORCE_STATIC_EXPORT=true
 export NODE_ENV=production

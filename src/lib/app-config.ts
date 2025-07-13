@@ -1,12 +1,12 @@
 // Configuration pour les modes de l'application
-export const isAdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
+export const isAdminMode = process.env.ADMIN_MODE === "true";
 export const isStaticMode = process.env.NEXT_PUBLIC_STATIC_MODE === "true";
 export const isProductionStatic = isStaticMode && !isAdminMode;
 
 // Debug des variables d'environnement (seulement en développement)
 if (typeof window === "undefined" && process.env.NODE_ENV === "development") {
   console.log("🔧 App Config Debug:");
-  console.log("  NEXT_PUBLIC_ADMIN_MODE:", process.env.NEXT_PUBLIC_ADMIN_MODE);
+  console.log("  ADMIN_MODE:", process.env.ADMIN_MODE);
   console.log(
     "  NEXT_PUBLIC_STATIC_MODE:",
     process.env.NEXT_PUBLIC_STATIC_MODE,

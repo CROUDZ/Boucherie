@@ -3,7 +3,7 @@ import "../styles/globals.css";
 import { siteConfig, businessInfo } from "@/lib/seo-config";
 import { ClientOnlyBuildManager } from "@/components/admin";
 
-const AdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
+const AdminMode = process.env.ADMIN_MODE === "true";
 
 export const viewport: Viewport = {
   width: "device-width",

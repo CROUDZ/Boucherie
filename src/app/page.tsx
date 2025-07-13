@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import AdminWrapper from "@/components/admin/AdminWrapper";
 import PageContent from "@/components/layout/PageContent";
 
-const adminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
+const adminMode = process.env.ADMIN_MODE === "true";
 
 export const metadata: Metadata = {
   title: "Boucherie Artisanale Paris - Viandes Halal depuis 1985",
