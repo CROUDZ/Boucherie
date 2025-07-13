@@ -42,12 +42,10 @@ export default function EditableField({
   useEffect(() => {
     if (isEditing && inputRef.current) {
       inputRef.current.focus();
-
-      if (
-        multiline &&
-        typeof editValue === "string" &&
-        "setSelectionRange" in inputRef.current
-      ) {
+      
+      if (multiline) {
+        inputRef.current.setSelectionRange(0, editValue.length);
+      } else {
         inputRef.current.setSelectionRange(editValue.length, editValue.length);
       }
     }
@@ -85,7 +83,6 @@ export default function EditableField({
 
   // Mode lecture seule
   if (!editingEnabled || !isEditing) {
-
     if (!adminMode) {
       return (
         <span
@@ -100,7 +97,7 @@ export default function EditableField({
     const Content = multiline ? "div" : "span";
 
     const editHint = editingEnabled
-      ? "cursor-pointer border border-2 border-transparent border-dashed hover:border-blue-500 hover:border-2"
+      ? "cursor-pointer border border-transparent hover:border-blue-300 transition-all duration-200"
       : "";
 
     return (
@@ -112,7 +109,7 @@ export default function EditableField({
           className={`
             ${className} 
             ${editHint}
-            rounded-lg p-2 min-h-[40px] transition-all inline-block
+            rounded-lg p-2 min-h-[40px] inline-block
             ${isEmpty ? "text-gray-400 italic" : ""}
             ${multiline ? "whitespace-pre-wrap break-words block w-full" : ""}
           `}
@@ -123,31 +120,34 @@ export default function EditableField({
         {editingEnabled && (
           <span
             className="
-              absolute -top-2 -right-2 bg-blue-500 text-white 
-              px-2 py-1 rounded text-xs font-medium opacity-0 
-              group-hover:opacity-100 transition-opacity shadow-md
+              absolute -top-1.5 -right-1.5 bg-blue-500 text-white 
+              px-1.5 py-0.5 rounded-full text-[10px] font-medium 
+              opacity-0 group-hover:opacity-100 transition-opacity 
+              shadow-md flex items-center justify-center
             "
           >
-            ✏️
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+            </svg>
           </span>
         )}
       </Container>
     );
   }
 
-  // Mode édition
+  // Mode édition - CORRECTION DU PROBLÈME DE COULEUR
   const InputComponent = multiline ? "textarea" : "input";
   const isSavingState = isSaving || saving;
 
   return (
-    <div className="relative">
+    <div className={`relative ${multiline ? "w-full" : "inline-block"}`}>
       {label && (
         <label className="block text-sm font-medium text-gray-700 mb-1">
           {label}
         </label>
       )}
 
-      <div className="flex items-start gap-2 bg-white border-2 border-blue-400 rounded-lg p-3 shadow-lg">
+      <div className="relative">
         <InputComponent
           ref={inputRef as any}
           type="text"
@@ -156,47 +156,53 @@ export default function EditableField({
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           className={`
-            flex-1 border-0 outline-none resize-none text-gray-900 
-            placeholder-gray-400 bg-transparent
-            ${multiline ? "min-h-[80px]" : ""}
+            w-full p-3 bg-white text-gray-900  // Texte en noir garanti
+            border border-gray-300 rounded-lg
+            focus:outline-none focus:ring-2 focus:ring-blue-500
+            ${multiline ? "min-h-[120px] resize-y" : ""}
             ${className}
           `}
           rows={multiline ? 4 : undefined}
           disabled={isSavingState}
           aria-busy={isSavingState}
+          style={{ color: '#1a202c' }} // Garantie supplémentaire (text-gray-900)
         />
 
-        <div className="flex flex-col gap-1">
-          <button
-            onClick={handleSave}
-            disabled={isSavingState}
-            className="
-              w-8 h-8 bg-green-500 hover:bg-green-600 text-white 
-              rounded-full flex items-center justify-center text-sm 
-              font-bold transition-colors disabled:opacity-50
-              focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500
-            "
-            aria-label="Sauvegarder"
-          >
-            {isSavingState ? (
-              <span className="w-3 h-3 border border-white border-t-transparent rounded-full animate-spin" />
-            ) : (
-              "✓"
-            )}
-          </button>
-
+        <div className="absolute right-2 bottom-2 flex gap-1">
           <button
             onClick={handleCancel}
             disabled={isSavingState}
             className="
-              w-8 h-8 bg-gray-500 hover:bg-gray-600 text-white 
-              rounded-full flex items-center justify-center text-sm 
-              transition-colors disabled:opacity-50
-              focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500
+              p-1.5 rounded-md bg-white text-gray-500 border border-gray-300
+              hover:bg-gray-100 transition-colors disabled:opacity-50
+              focus:outline-none focus:ring-1 focus:ring-gray-300
+              shadow-sm
             "
             aria-label="Annuler"
           >
-            ✕
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+            </svg>
+          </button>
+
+          <button
+            onClick={handleSave}
+            disabled={isSavingState}
+            className="
+              p-1.5 rounded-md bg-white text-blue-600 border border-blue-300
+              hover:bg-blue-50 transition-colors disabled:opacity-50
+              focus:outline-none focus:ring-1 focus:ring-blue-300
+              shadow-sm
+            "
+            aria-label="Sauvegarder"
+          >
+            {isSavingState ? (
+              <span className="w-4 h-4 block border border-blue-600 border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+              </svg>
+            )}
           </button>
         </div>
       </div>
