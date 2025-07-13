@@ -286,7 +286,7 @@ export const adminRouter = router({
         };
       }
     }),
-    uploadImage: publicProcedure
+  uploadImage: publicProcedure
     .input(
       z.object({
         file: z.object({
@@ -302,47 +302,47 @@ export const adminRouter = router({
       try {
         const { file, fileName = "image" } = input;
         const uploadDir = path.join(process.cwd(), "public", "uploads");
-        
+
         // Créer le dossier s'il n'existe pas
         if (!fs.existsSync(uploadDir)) {
           fs.mkdirSync(uploadDir, { recursive: true });
         }
-  
+
         // 1. Analyser le fileName pour extraire le contexte
-        const [jsonName, jsonKey] = fileName.split('-');
+        const [jsonName, jsonKey] = fileName.split("-");
         const hasValidContext = jsonName && jsonKey;
-  
+
         // 2. Supprimer l'ancienne image si contexte valide
         if (hasValidContext) {
           const existingFiles = fs.readdirSync(uploadDir);
           const prefix = `${jsonName}-${jsonKey}-`;
-          
-          existingFiles.forEach(existingFile => {
+
+          existingFiles.forEach((existingFile) => {
             const filePath = path.join(uploadDir, existingFile);
             const isOldImage = existingFile.startsWith(prefix);
-            const isNotDefault = !existingFile.includes('default-image.webp');
-            
+            const isNotDefault = !existingFile.includes("default-image.webp");
+
             if (isOldImage && isNotDefault) {
               fs.unlinkSync(filePath);
               console.log(`Deleted old image: ${existingFile}`);
             }
           });
         }
-  
+
         // 3. Uploader la nouvelle image
-        const ext = file.name.split('.').pop() || 'png';
-        const uniqueFilename = hasValidContext 
+        const ext = file.name.split(".").pop() || "png";
+        const uniqueFilename = hasValidContext
           ? `${jsonName}-${jsonKey}-${randomUUID()}.${ext}` // Format contextuel
           : `${fileName}-${randomUUID()}.${ext}`; // Format générique
-  
+
         const destination = path.join(uploadDir, uniqueFilename);
-  
+
         // Convertir base64 en Buffer
-        const buffer = Buffer.from(file.data, 'base64');
+        const buffer = Buffer.from(file.data, "base64");
         await fs.promises.writeFile(destination, buffer);
-  
+
         const publicPath = `/uploads/${uniqueFilename}`;
-  
+
         return {
           success: true,
           message: "Image téléchargée avec succès",

@@ -25,14 +25,6 @@ export const PreviewProvider = ({ children }: { children: ReactNode }) => {
 export const usePreviewContext = () => {
   const context = useContext(PreviewContext);
   if (!context) {
-    if (typeof window === "undefined") {
-      // On est en build statique / server-side, renvoyer un fallback safe
-      return {
-        previewMode: "preview" as const,
-        setPreviewMode: () => {},
-      };
-    }
-
     throw new Error("usePreviewContext must be used within PreviewProvider");
   }
   return context;

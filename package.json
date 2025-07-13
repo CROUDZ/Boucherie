@@ -5,9 +5,9 @@
   "scripts": {
     "dev": "ADMIN_MODE=false next dev ",
     "dev:admin": "ADMIN_MODE=true next dev ",
-    "build": "npx next build && npx next export -o out ADMIN_MODE=false",
+    "build": "npx next build && npx next export ADMIN_MODE=false",
     "build:admin": "ADMIN_MODE=true next build",
-    "start": "npx serve@latest out -p 3000 ADMIN_MODE=false",
+    "start": "ADMIN_MODE=false npx serve@latest out ",
     "start:admin": "ADMIN_MODE=true npx next start -p 3000",
     "lint": "next lint",
     "format": "prettier --write .",

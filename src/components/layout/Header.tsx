@@ -42,7 +42,7 @@ const Header = () => {
   const uploadImageMutation = trpc.admin.uploadImage.useMutation();
 
   const uploadImage = useCallback(
-    async (file: File,name:string) => {
+    async (file: File, name: string) => {
       try {
         const arrayBuffer = await file.arrayBuffer();
         const base64 = Buffer.from(arrayBuffer).toString("base64");
@@ -134,7 +134,9 @@ const Header = () => {
                   onImageChange={(newImageUrl) =>
                     handleSave("image", newImageUrl)
                   }
-                  uploadMutation={(newImageUrl) => uploadImage(newImageUrl,"image")}
+                  uploadMutation={(newImageUrl) =>
+                    uploadImage(newImageUrl, "image")
+                  }
                 />
               </div>
               <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-secondary rounded-full"></div>

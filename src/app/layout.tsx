@@ -2,6 +2,7 @@ import React, { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import "../styles/globals.css";
 import { siteConfig, businessInfo } from "@/lib/seo-config";
+import { PreviewProvider } from '@/context/PreviewContext';
 
 const AdminMode = process.env.ADMIN_MODE === "true";
 
@@ -269,8 +270,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="dns-prefetch" href="//fonts.googleapis.com" />
         <link rel="dns-prefetch" href="//fonts.gstatic.com" />
 
-        <link rel="prefetch" href="/api/content/home.json" />
-        <link rel="prefetch" href="/api/content/products.json" />
+        <link rel="prefetch" href="/content/about.json" />
+        <link rel="prefetch" href="/content/contact.json" />
+        <link rel="prefetch" href="/content/footer.json" />
+        <link rel="prefetch" href="/content/gallery.json" />
+        <link rel="prefetch" href="/content/header.json" />
         <link rel="prefetch" href="/content/home.json" />
         <link rel="prefetch" href="/content/products.json" />
 
@@ -282,8 +286,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
         />
-      </head>
-      <body>{children}</body>
+       </head>
+      <body>
+        <PreviewProvider>
+          {children}
+        </PreviewProvider>
+      </body>
     </html>
   );
 }
