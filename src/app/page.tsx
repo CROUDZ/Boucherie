@@ -1,6 +1,5 @@
 "use client";
 
-import { Metadata } from "next";
 import AdminWrapper from "@/components/admin/AdminWrapper";
 import PageContent from "@/components/layout/PageContent";
 import React, { useState,useEffect } from "react";
@@ -21,15 +20,6 @@ export default function AdminPanel() {
     if (e.key === "Enter") {
       handleAuth(e);
     }
-  };
-
-  console.log("input:", input);
-  console.log("Admin Password:", adminPassword);
-
-  const handleLogout = () => {
-    sessionStorage.removeItem("admin-authorized");
-    setAuthorized(false);
-    setInput("");
   };
 
   useEffect(() => {
@@ -183,14 +173,6 @@ export default function AdminPanel() {
   if (adminMode && authorized) {
     return (
       <AdminWrapper>
-        {/* Bouton de déconnexion dans le panneau admin */}
-        <button 
-          onClick={handleLogout}
-          className="fixed top-4 right-4 z-50 flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg transition-all shadow-lg"
-        >
-          <FiLogOut />
-          Déconnexion
-        </button>
         <PageContent />
       </AdminWrapper>
     );
