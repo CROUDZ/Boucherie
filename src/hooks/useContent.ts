@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { getStaticContent, loadContentClientSide } from "../lib/static-content";
 
-
 interface ContentData {
   [key: string]: unknown;
 }
@@ -15,10 +14,16 @@ export function useContent<T = ContentData>(
   refetch: () => Promise<void>;
 } {
   const isArrayType = useMemo(() => {
-    return contentFile.includes("products") || contentFile.includes("gallery") || contentFile.includes("list");
+    return (
+      contentFile.includes("products") ||
+      contentFile.includes("gallery") ||
+      contentFile.includes("list")
+    );
   }, [contentFile]);
 
-  const [content, setContent] = useState<T | null>(isArrayType ? ([] as unknown as T) : null);
+  const [content, setContent] = useState<T | null>(
+    isArrayType ? ([] as unknown as T) : null,
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [tempChanges] = useState(new Map()); // tu sembles ne pas l’utiliser ailleurs
@@ -67,7 +72,9 @@ export function useContent<T = ContentData>(
           setContent(tempChanges as unknown as T);
         } else {
           setContent(
-            isArrayType && Array.isArray(rawContent) ? rawContent : rawContent ?? ([] as unknown as T),
+            isArrayType && Array.isArray(rawContent)
+              ? rawContent
+              : (rawContent ?? ([] as unknown as T)),
           );
         }
       } catch (err) {
@@ -89,7 +96,12 @@ export function useContent<T = ContentData>(
   }, [loadContent]);
 
   return useMemo(
-    () => ({ content: isArrayType && !content ? ([] as unknown as T) : content, loading, error, refetch }),
+    () => ({
+      content: isArrayType && !content ? ([] as unknown as T) : content,
+      loading,
+      error,
+      refetch,
+    }),
     [content, loading, error, refetch, isArrayType],
   );
 }

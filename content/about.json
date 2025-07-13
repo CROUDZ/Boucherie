@@ -1,0 +1,32 @@
+{
+  "title": "Notre Engagement Qualité",
+  "description": "Depuis trois générations, nous perpétuons la tradition de la boucherie artisanale en sélectionnant les meilleures viandes pour nos clients.",
+  "aboutImage": "/uploads/about-1752427709049-9a0d2125-9f11-48a4-95dd-900b9577785e.png",
+  "teamImage": "/uploads/about-1752427729284-f2e3a494-a47a-4b0d-8383-100c7819a192.png",
+  "commitments": [
+    {
+      "title": "Qualité et Fraîcheur",
+      "description": "Nos viandes proviennent exclusivement d'éleveurs partenaires de la région, garantissant fraîcheur et traçabilité."
+    },
+    {
+      "title": "Respect des Normes Halal",
+      "description": "Certification halal garantie sur tous nos produits. Respect strict des traditions et méthodes d'abattage conformes."
+    },
+    {
+      "title": "Savoir-faire Artisanal",
+      "description": "Chaque pièce est préparée avec soin par nos bouchers expérimentés, selon les méthodes traditionnelles."
+    },
+    {
+      "title": "Service Client d'Excellence",
+      "description": "Conseils personnalisés et relation de proximité pour vous accompagner dans le choix de vos viandes."
+    }
+  ],
+  "promiseTitle": "Notre Promesse",
+  "promiseDescription": "Chaque produit que nous proposons reflète notre passion pour l'excellence et notre respect des traditions bouchères. Votre satisfaction et votre confiance sont notre priorité absolue, aujourd'hui et pour les générations futures.",
+  "stat1Value": "20+",
+  "stat1Label": "Années d'expérience",
+  "stat2Value": "100%",
+  "stat2Label": "Satisfaction client",
+  "stat3Value": "24h",
+  "stat3Label": "Fraîcheur garantie"
+}

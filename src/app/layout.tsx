@@ -1,4 +1,3 @@
-
 import React, { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import "../styles/globals.css";
@@ -284,9 +283,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
         />
       </head>
-      <body>
-      {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

@@ -42,7 +42,7 @@ const Footer = dynamic(() => import("@/components/layout/Footer"), {
   ssr: true,
 });
 
- export default function PageContent() {
+export default function PageContent() {
   return (
     <main className="min-h-screen bg-white overflow-x-hidden">
       <Header />
@@ -55,4 +55,3 @@ const Footer = dynamic(() => import("@/components/layout/Footer"), {
     </main>
   );
 }
-

@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaTimes, FaHeart, FaCode, FaArrowUp } from "react-icons/fa";
 import { useContent } from "@/hooks/useContent";
 import EditableField from "../ui/EditableField";
 import EditableImage from "../ui/EditableImage";
+import { trpc } from "@/lib/trpc";
+import { withTRPCWrapper } from "@/trpc/client";
 
 const adminMode = process.env.ADMIN_MODE === "true";
 
@@ -24,31 +26,64 @@ const Footer = () => {
   const { content, loading, error, refetch } =
     useContent<FooterContent>("contact.json");
 
-  const handleSave = async (field: string, newValue: string) => {
-    try {
-      const response = await fetch("/api/save-content/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          file: "footer",
-          field: field,
-          value: newValue,
-        }),
-      });
+  const saveContentMutation = trpc.admin.saveContent.useMutation();
+  const uploadImageMutation = trpc.admin.uploadImage.useMutation();
 
-      if (response.ok) {
+  const uploadImage = useCallback(
+    async (file: File) => {
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const base64 = Buffer.from(arrayBuffer).toString("base64");
+
+        const fileData = {
+          name: file.name,
+          type: file.type,
+          size: file.size,
+          data: base64,
+        };
+
+        const result = await uploadImageMutation.mutateAsync({
+          file: fileData,
+          fileName: `contact-${Date.now()}`,
+        });
+
+        if (!result.success) {
+          throw new Error(result.message || "Échec de l'upload");
+        }
+        return result.path;
+      } catch (error) {
+        console.error("Erreur upload:", error);
+        throw new Error("Échec du téléchargement de l'image");
+      }
+    },
+    [uploadImageMutation],
+  );
+
+  const handleSave = useCallback(
+    async (field: string, newValue: string) => {
+      try {
+        const updatedContent = { ...content, [field]: newValue };
+
+        const response = await saveContentMutation.mutateAsync({
+          fileName: "contact.json",
+          content: updatedContent,
+        });
+
+        if (!response.success) {
+          console.error("❌ Erreur tRPC:");
+          return false;
+        }
+
+        await refetch();
+
         return true;
-      } else {
-        console.error(`❌ Erreur lors de la sauvegarde de ${field}`);
+      } catch (error) {
+        console.error("❌ Erreur lors de la sauvegarde:", error);
         return false;
       }
-    } catch (error) {
-      console.error(`❌ Erreur lors de la sauvegarde de ${field}:`, error);
-      return false;
-    }
-  };
+    },
+    [refetch, saveContentMutation, content],
+  );
 
   // Fonction pour remonter en haut de la page
   const scrollToTop = () => {
@@ -99,9 +134,10 @@ const Footer = () => {
                         placeholder="Changer l'image hero"
                         targetWidth={400}
                         targetHeight={300}
-                        onImageChange={async (newImageUrl) => {
-                          await handleSave("image", newImageUrl);
-                        }}
+                        onImageChange={(newImageUrl) =>
+                          handleSave("image", newImageUrl)
+                        }
+                        uploadMutation={uploadImage}
                       />
                     </div>
                     <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-white rounded-full"></div>
@@ -481,4 +517,4 @@ const Footer = () => {
   );
 };
 
-export default Footer;
+export default withTRPCWrapper(Footer);

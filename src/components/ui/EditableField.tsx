@@ -22,27 +22,33 @@ export default function EditableField({
   className = "",
   label,
   saving = false,
-  disabled = false
+  disabled = false,
 }: EditableFieldProps) {
   const { previewMode } = usePreviewContext();
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
-  
+
   const editingEnabled = !disabled && previewMode === "edit" && !!onSave;
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(value);
   const [isSaving, setIsSaving] = useState(false);
-  const isEmpty = !value.trim();
+  const safeValue = value ?? "";
+  const isEmpty = !safeValue.trim() || safeValue.trim() === placeholder;
 
-  useEffect(() => setEditValue(value), [value]);
+  useEffect(() => setEditValue(safeValue), [safeValue]);
 
   useEffect(() => {
     if (isEditing && inputRef.current) {
       inputRef.current.focus();
-      if (multiline) {
+
+      if (
+        multiline &&
+        typeof editValue === "string" &&
+        "setSelectionRange" in inputRef.current
+      ) {
         inputRef.current.setSelectionRange(editValue.length, editValue.length);
       }
     }
-  }, [isEditing, multiline, editValue.length]);
+  }, [isEditing, multiline, editValue]);
 
   const handleSave = useCallback(async () => {
     if (editValue === value) {
@@ -80,14 +86,16 @@ export default function EditableField({
     const Container = "span";
     const Content = multiline ? "div" : "span";
 
-    const editHint = editingEnabled ? "cursor-pointer hover:border-blue-300 hover:bg-blue-50" : "";
+    const editHint = editingEnabled
+      ? "cursor-pointer hover:border-blue-300 hover:bg-blue-50"
+      : "";
 
     return (
-      <Container 
+      <Container
         className={`relative ${multiline ? "block" : "inline-block"} group`}
         onClick={() => editingEnabled && setIsEditing(true)}
       >
-        <Content 
+        <Content
           className={`
             ${className} 
             ${editHint}
@@ -98,9 +106,9 @@ export default function EditableField({
         >
           {isEmpty ? placeholder || "Cliquer pour éditer..." : value}
         </Content>
-        
+
         {editingEnabled && (
-          <span 
+          <span
             className="
               absolute -top-2 -right-2 bg-blue-500 text-white 
               px-2 py-1 rounded text-xs font-medium opacity-0 
@@ -125,7 +133,7 @@ export default function EditableField({
           {label}
         </label>
       )}
-      
+
       <div className="flex items-start gap-2 bg-white border-2 border-blue-400 rounded-lg p-3 shadow-lg">
         <InputComponent
           ref={inputRef as any}
@@ -144,7 +152,7 @@ export default function EditableField({
           disabled={isSavingState}
           aria-busy={isSavingState}
         />
-        
+
         <div className="flex flex-col gap-1">
           <button
             onClick={handleSave}
@@ -163,7 +171,7 @@ export default function EditableField({
               "✓"
             )}
           </button>
-          
+
           <button
             onClick={handleCancel}
             disabled={isSavingState}

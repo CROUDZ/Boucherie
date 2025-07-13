@@ -1,6 +1,9 @@
 import { router, publicProcedure } from "../trpc";
+import { z } from "zod";
 import fs from "fs";
 import path from "path";
+import { randomUUID } from "crypto";
+import { IncomingMessage } from "http";
 
 export const adminRouter = router({
   checkDownload: publicProcedure.query(async () => {
@@ -213,6 +216,147 @@ export const adminRouter = router({
       };
     }
   }),
+  saveContent: publicProcedure
+    .input(
+      z.object({
+        fileName: z.string(),
+        content: z.any(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const fs = require("fs/promises");
+      const path = require("path");
+      try {
+        if (process.env.ADMIN_MODE !== "true") {
+          return {
+            success: false,
+            error: "Mode admin requis pour sauvegarder le contenu",
+            status: 403,
+          };
+        }
+        const { fileName, content } = input;
+        const validFiles = [
+          "home.json",
+          "about.json",
+          "products.json",
+          "contact.json",
+          "header.json",
+          "footer.json",
+        ];
+        if (!validFiles.includes(fileName)) {
+          return {
+            success: false,
+            error: `Fichier non autorisé. Fichiers valides: ${validFiles.join(", ")}`,
+            status: 400,
+          };
+        }
+        const contentDir = path.join(process.cwd(), "content");
+        const publicContentDir = path.join(process.cwd(), "public", "content");
+        const publicApiContentDir = path.join(
+          process.cwd(),
+          "public",
+          "api",
+          "content",
+        );
+        const sourcePath = path.join(contentDir, fileName);
+        const publicPath = path.join(publicContentDir, fileName);
+        const apiPath = path.join(publicApiContentDir, fileName);
+        const jsonContent = JSON.stringify(content, null, 2);
+        await fs.mkdir(contentDir, { recursive: true });
+        await fs.mkdir(publicContentDir, { recursive: true });
+        await fs.mkdir(publicApiContentDir, { recursive: true });
+        await Promise.all([
+          fs.writeFile(sourcePath, jsonContent, "utf8"),
+          fs.writeFile(publicPath, jsonContent, "utf8"),
+          fs.writeFile(apiPath, jsonContent, "utf8"),
+        ]);
+        return {
+          success: true,
+          message: `Contenu de ${fileName} sauvegardé avec succès`,
+          timestamp: new Date().toISOString(),
+        };
+      } catch (error) {
+        return {
+          success: false,
+          error:
+            error instanceof Error
+              ? error.message
+              : "Erreur inconnue lors de la sauvegarde",
+          status: 500,
+        };
+      }
+    }),
+    uploadImage: publicProcedure
+    .input(
+      z.object({
+        file: z.object({
+          name: z.string(),
+          type: z.string(),
+          size: z.number(),
+          data: z.string(), // base64
+        }),
+        fileName: z.string().optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      try {
+        const { file, fileName = "image" } = input;
+        const uploadDir = path.join(process.cwd(), "public", "uploads");
+        
+        // Créer le dossier s'il n'existe pas
+        if (!fs.existsSync(uploadDir)) {
+          fs.mkdirSync(uploadDir, { recursive: true });
+        }
+  
+        // 1. Analyser le fileName pour extraire le contexte
+        const [jsonName, jsonKey] = fileName.split('-');
+        const hasValidContext = jsonName && jsonKey;
+  
+        // 2. Supprimer l'ancienne image si contexte valide
+        if (hasValidContext) {
+          const existingFiles = fs.readdirSync(uploadDir);
+          const prefix = `${jsonName}-${jsonKey}-`;
+          
+          existingFiles.forEach(existingFile => {
+            const filePath = path.join(uploadDir, existingFile);
+            const isOldImage = existingFile.startsWith(prefix);
+            const isNotDefault = !existingFile.includes('default-image.webp');
+            
+            if (isOldImage && isNotDefault) {
+              fs.unlinkSync(filePath);
+              console.log(`Deleted old image: ${existingFile}`);
+            }
+          });
+        }
+  
+        // 3. Uploader la nouvelle image
+        const ext = file.name.split('.').pop() || 'png';
+        const uniqueFilename = hasValidContext 
+          ? `${jsonName}-${jsonKey}-${randomUUID()}.${ext}` // Format contextuel
+          : `${fileName}-${randomUUID()}.${ext}`; // Format générique
+  
+        const destination = path.join(uploadDir, uniqueFilename);
+  
+        // Convertir base64 en Buffer
+        const buffer = Buffer.from(file.data, 'base64');
+        await fs.promises.writeFile(destination, buffer);
+  
+        const publicPath = `/uploads/${uniqueFilename}`;
+  
+        return {
+          success: true,
+          message: "Image téléchargée avec succès",
+          path: publicPath,
+        };
+      } catch (error) {
+        console.error("Erreur upload:", error);
+        return {
+          success: false,
+          message: "Échec du téléchargement de l'image",
+          path: "",
+        };
+      }
+    }),
 });
 
 export type AdminRouter = typeof adminRouter;

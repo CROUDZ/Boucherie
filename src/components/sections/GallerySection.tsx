@@ -15,7 +15,7 @@ import {
 import { useState } from "react";
 import { useContent } from "@/hooks/useContent";
 import EditableField from "../ui/EditableField";
-import { trpc } from "@/lib/trpc"
+import { trpc } from "@/lib/trpc";
 import { withTRPCWrapper } from "@/trpc/client";
 
 const adminMode = process.env.ADMIN_MODE === "true";
@@ -31,8 +31,8 @@ interface GalleryImage {
 }
 
 interface GalleryContent {
-  galleryTitle:string;
-  galleryDescription:string;
+  galleryTitle: string;
+  galleryDescription: string;
 }
 
 const GallerySection: React.FC = () => {
@@ -41,9 +41,12 @@ const GallerySection: React.FC = () => {
   const { content, loading, error, refetch } =
     useContent<GalleryContent>("gallery.json");
 
-    const saveContentMutation = trpc.saveContent.saveContent.useMutation();
-    
-  const handleSave = async (field: string, newValue: string): Promise<boolean> => {
+  const saveContentMutation = trpc.admin.saveContent.useMutation();
+
+  const handleSave = async (
+    field: string,
+    newValue: string,
+  ): Promise<boolean> => {
     try {
       const updatedContent = { ...content, [field]: newValue };
 

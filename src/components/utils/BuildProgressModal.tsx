@@ -132,7 +132,6 @@ export default function BuildProgressModal({
       updateStep("compress", "completed");
       addLog("✅ Préparation de l'archive terminée");
 
-
       updateStep("download", "running");
       addLog("📥 Génération et téléchargement de l'archive...");
 

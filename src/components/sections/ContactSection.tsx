@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   FaPhone,
@@ -19,7 +19,7 @@ import { useContent } from "@/hooks/useContent";
 import { ContactContent } from "@/types/content";
 import EditableField from "../ui/EditableField";
 import EditableImage from "../ui/EditableImage";
-import { trpc } from "@/lib/trpc"
+import { trpc } from "@/lib/trpc";
 import { withTRPCWrapper } from "@/trpc/client";
 
 const adminMode = process.env.ADMIN_MODE === "true";
@@ -36,29 +36,64 @@ const ContactSection = () => {
   const { content, loading, error, refetch } =
     useContent<ContactContent>("contact.json");
 
-    const saveContentMutation = trpc.saveContent.saveContent.useMutation();
-    
-  const handleSave = async (field: string, newValue: string) => {
-    try {
-      const updatedContent = { ...content, [field]: newValue };
+  const saveContentMutation = trpc.admin.saveContent.useMutation();
+  const uploadImageMutation = trpc.admin.uploadImage.useMutation();
 
-      const response = await saveContentMutation.mutateAsync({
-        fileName: "gallery.json",
-        content: updatedContent,
-      });
+  const uploadImage = useCallback(
+    async (file: File) => {
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const base64 = Buffer.from(arrayBuffer).toString("base64");
 
-      if (!response.success) {
-        console.error("❌ Erreur tRPC:");
+        const fileData = {
+          name: file.name,
+          type: file.type,
+          size: file.size,
+          data: base64,
+        };
+
+        const result = await uploadImageMutation.mutateAsync({
+          file: fileData,
+          fileName: `contact-${Date.now()}`,
+        });
+
+        if (!result.success) {
+          throw new Error(result.message || "Échec de l'upload");
+        }
+        return result.path;
+      } catch (error) {
+        console.error("Erreur upload:", error);
+        throw new Error("Échec du téléchargement de l'image");
+      }
+    },
+    [uploadImageMutation],
+  );
+
+  const handleSave = useCallback(
+    async (field: string, newValue: string) => {
+      try {
+        const updatedContent = { ...content, [field]: newValue };
+
+        const response = await saveContentMutation.mutateAsync({
+          fileName: "contact.json",
+          content: updatedContent,
+        });
+
+        if (!response.success) {
+          console.error("❌ Erreur tRPC:");
+          return false;
+        }
+
+        await refetch();
+
+        return true;
+      } catch (error) {
+        console.error("❌ Erreur lors de la sauvegarde:", error);
         return false;
       }
-
-      await refetch();
-      return true;
-    } catch (error) {
-      console.error(`❌ Erreur lors de la sauvegarde de ${field}:`, error);
-      return false;
-    }
-  };
+    },
+    [refetch, saveContentMutation, content],
+  );
 
   const [formData, setFormData] = useState<FormData>({
     name: "",
@@ -488,9 +523,10 @@ const ContactSection = () => {
                 alt="Notre boutique"
                 className="w-full h-48 object-cover"
                 placeholder="Cliquer pour changer l'image de la boutique"
-                onImageChange={async (newImageUrl) => {
-                  await handleSave("contactImage", newImageUrl);
-                }}
+                onImageChange={(newImageUrl) =>
+                  handleSave("heroImage", newImageUrl)
+                }
+                uploadMutation={uploadImage} // Fonction modifiée
               />
             </motion.div>
 

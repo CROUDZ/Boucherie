@@ -7,8 +7,8 @@ import { HomeContent } from "@/types/content";
 import { memo, useCallback, useState, useEffect } from "react";
 import EditableField from "../ui/EditableField";
 import EditableImage from "../ui/EditableImage";
-import { usePreviewContext } from "@/context/PreviewContext"; 
-import { trpc } from "@/lib/trpc"
+import { usePreviewContext } from "@/context/PreviewContext";
+import { trpc } from "@/lib/trpc";
 import { withTRPCWrapper } from "@/trpc/client";
 
 // Variants d'animation optimisées
@@ -38,15 +38,44 @@ const HeroSection = memo(() => {
   const { content, loading, error, refetch } =
     useContent<HomeContent>("home.json");
   const [isEditingBg, setIsEditingBg] = useState(false);
-  const { previewMode } = usePreviewContext(); // Ajout du contexte
+  const { previewMode } = usePreviewContext();
 
-  const saveContentMutation = trpc.saveContent.saveContent.useMutation();
+  const saveContentMutation = trpc.admin.saveContent.useMutation();
+  const uploadImageMutation = trpc.admin.uploadImage.useMutation();
+
+  const uploadImage = useCallback(
+    async (file: File) => {
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const base64 = Buffer.from(arrayBuffer).toString("base64");
+
+        const fileData = {
+          name: file.name,
+          type: file.type,
+          size: file.size,
+          data: base64,
+        };
+
+        const result = await uploadImageMutation.mutateAsync({
+          file: fileData,
+          fileName: `hero-${Date.now()}`,
+        });
+
+        if (!result.success) {
+          throw new Error(result.message || "Échec de l'upload");
+        }
+        return result.path;
+      } catch (error) {
+        console.error("Erreur upload:", error);
+        throw new Error("Échec du téléchargement de l'image");
+      }
+    },
+    [uploadImageMutation],
+  );
 
   const handleSave = useCallback(
     async (field: string, newValue: string) => {
       try {
-        console.log(`Sauvegarde ${field}:`, newValue);
-
         const updatedContent = { ...content, [field]: newValue };
 
         const response = await saveContentMutation.mutateAsync({
@@ -55,12 +84,10 @@ const HeroSection = memo(() => {
         });
 
         if (!response.success) {
-          console.error("❌ Erreur tRPC:");
           return false;
         }
 
         await refetch();
-
         return true;
       } catch (error) {
         console.error("❌ Erreur lors de la sauvegarde:", error);
@@ -72,15 +99,9 @@ const HeroSection = memo(() => {
 
   const scrollToProducts = useCallback(() => {
     const element = document.getElementById("produits");
-    if (element) {
-      element.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    }
+    element?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
 
-  // Fermer le modal si on quitte le mode édition
   useEffect(() => {
     if (previewMode !== "edit") {
       setIsEditingBg(false);
@@ -119,23 +140,35 @@ const HeroSection = memo(() => {
       id="accueil"
       className="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden"
     >
-      {/* Background avec overlay et image */}
-      <div className="absolute inset-0 bg-black/60 z-0"></div>
-      
-      {/* Utilisation de EditableImage pour le background */}
-      <EditableImage
-        src={content.heroImage || "/default-image.webp"}
-        alt="Background Hero"
-        className="absolute inset-0 z-0 bg-cover bg-center"
-        onImageChange={async (newImageUrl) => {
-          await handleSave("heroImage", newImageUrl);
+      {/* Correction majeure : Utilisation de background-image pour l'arrière-plan */}
+      <div
+        className="absolute inset-0 bg-cover bg-center z-0"
+        style={{
+          backgroundImage: `url(${content.heroImage || "/default-image.webp"})`,
         }}
-        placeholder="Changer l'image d'arrière-plan"
-        targetWidth={1920}
-        targetHeight={1080}
-        editable={previewMode === "edit"}
-        defaultImage="/default-image.webp"
-      />
+      >
+        <div className="absolute inset-0 bg-black/60 z-0"></div>
+      </div>
+
+      {/* Composant EditableImage pour la modification */}
+      {previewMode === "edit" && (
+        <div className="absolute bottom-4 right-4 z-30">
+          <EditableImage
+            src={content.heroImage || "/default-image.webp"}
+            alt="Background Hero"
+            className="bg-gray-800 text-white p-2 rounded-lg shadow-lg hover:bg-gray-700 transition"
+            onImageChange={(newImageUrl) =>
+              handleSave("heroImage", newImageUrl)
+            }
+            uploadMutation={uploadImage}
+            placeholder="Changer l'image d'arrière-plan"
+            targetWidth={1920}
+            targetHeight={1080}
+            editable={true}
+            defaultImage="/default-image.webp"
+          />
+        </div>
+      )}
 
       {/* Contenu principal */}
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 z-10">
@@ -164,7 +197,6 @@ const HeroSection = memo(() => {
               multiline
             />
 
-            {/* CTA Principal avec animation de pulsation */}
             <motion.div
               className="flex flex-col sm:flex-row gap-6 justify-center"
               variants={itemVariants}
@@ -174,14 +206,6 @@ const HeroSection = memo(() => {
                 className="group relative px-10 py-5 bg-secondary text-white font-bold rounded-full overflow-hidden 
                 transition-all duration-300 text-lg hover:scale-105"
                 whileTap={{ scale: 0.95 }}
-                transition={{
-                  scale: { duration: 0.3 },
-                  boxShadow: {
-                    duration: 2,
-                    repeat: Infinity,
-                    repeatType: "reverse",
-                  },
-                }}
               >
                 <span className="relative z-10 flex items-center justify-center gap-2">
                   Découvrir nos produits
@@ -190,31 +214,32 @@ const HeroSection = memo(() => {
               </motion.a>
             </motion.div>
 
-            {/* Stats améliorées avec icônes */}
             <motion.div
               className="grid grid-cols-3 gap-8 pt-12 border-t border-white/20 mt-12"
               variants={itemVariants}
             >
               {[
                 {
-                  icon: <FaAward className="w-8 h-8 mx-auto" />,
+                  icon: <FaAward className="h-12 w-12" />,
                   value: "40+",
                   label: "Années d'expérience",
                 },
                 {
-                  icon: <FaHeart className="w-8 h-8 mx-auto" />,
+                  icon: <FaHeart className="h-12 w-12" />,
                   value: "100%",
                   label: "Halal certifié",
                 },
                 {
-                  icon: <FaUsers className="w-8 h-8 mx-auto" />,
+                  icon: <FaUsers className="h-12 w-12" />,
                   value: "500+",
                   label: "Clients satisfaits",
                 },
               ].map((item, index) => (
                 <div key={index} className="text-center">
-                  <div className="text-white mb-3">{item.icon}</div>
-                  <div className="text-3xl font-bold text-secondary">
+                  <div className="text-white mb-3 flex justify-center">
+                    {item.icon}
+                  </div>
+                  <div className="text-3xl font-bold text-white">
                     {item.value}
                   </div>
                   <div className="text-sm text-gray-200 mt-1">{item.label}</div>
@@ -224,7 +249,6 @@ const HeroSection = memo(() => {
           </motion.div>
         </motion.div>
 
-        {/* Indicateur de scroll amélioré */}
         <motion.div
           className="absolute bottom-8 left-1/2 transform translate-y-full -translate-x-1/2"
           initial={{ opacity: 0 }}

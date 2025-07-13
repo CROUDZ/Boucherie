@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   FaHeart,
@@ -12,7 +12,7 @@ import {
 import { useContent } from "@/hooks/useContent";
 import { ProductsContent } from "@/types/content";
 import EditableImage from "../ui/EditableImage";
-import { trpc } from "@/lib/trpc"
+import { trpc } from "@/lib/trpc";
 import { withTRPCWrapper } from "@/trpc/client";
 
 const adminMode = process.env.ADMIN_MODE === "true";
@@ -33,13 +33,43 @@ const ProductsSection = () => {
   const { content, loading, error, refetch } =
     useContent<ProductsContent>("products.json");
 
-    const saveContentMutation = trpc.saveContent.saveContent.useMutation();
+  const saveContentMutation = trpc.admin.saveContent.useMutation();
+  const uploadImageMutation = trpc.admin.uploadImage.useMutation();
 
-  const handleSave = async (field: string, newValue: string) => {
-    try {
-      console.log(`Sauvegarde ${field}:`, newValue);
+  const uploadImage = useCallback(
+    async (file: File) => {
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const base64 = Buffer.from(arrayBuffer).toString("base64");
 
-      const updatedContent = { ...content, [field]: newValue };
+        const fileData = {
+          name: file.name,
+          type: file.type,
+          size: file.size,
+          data: base64,
+        };
+
+        const result = await uploadImageMutation.mutateAsync({
+          file: fileData,
+          fileName: `products-${Date.now()}`,
+        });
+
+        if (!result.success) {
+          throw new Error(result.message || "Échec de l'upload");
+        }
+        return result.path;
+      } catch (error) {
+        console.error("Erreur upload:", error);
+        throw new Error("Échec du téléchargement de l'image");
+      }
+    },
+    [uploadImageMutation],
+  );
+
+  const handleSave = useCallback(
+    async (field: string, newValue: string) => {
+      try {
+        const updatedContent = { ...content, [field]: newValue };
 
         const response = await saveContentMutation.mutateAsync({
           fileName: "products.json",
@@ -53,12 +83,49 @@ const ProductsSection = () => {
 
         await refetch();
 
-    } catch (error) {
-      console.error(`❌ Erreur lors de la sauvegarde de ${field}:`, error);
-      alert(`Erreur lors de la sauvegarde: ${error}`);
-      return false;
-    }
-  };
+        return true;
+      } catch (error) {
+        console.error("❌ Erreur lors de la sauvegarde:", error);
+        return false;
+      }
+    },
+    [refetch, saveContentMutation, content],
+  );
+
+  // Correction : fonction pour sauvegarder l'image d'un item spécifique
+  const handleImageSave = useCallback(
+    async (index: number, newImageUrl: string) => {
+      if (!content) return false;
+
+      // Cloner le tableau d'items
+      const updatedItems = [...content.items];
+      // Mettre à jour l'image de l'item à l'index donné
+      updatedItems[index] = {
+        ...updatedItems[index],
+        image: newImageUrl,
+      };
+
+      try {
+        // Sauvegarder le contenu avec le nouveau tableau d'items
+        const response = await saveContentMutation.mutateAsync({
+          fileName: "products.json",
+          content: { ...content, items: updatedItems },
+        });
+
+        if (!response.success) {
+          console.error("❌ Erreur tRPC lors de la sauvegarde de l'image:");
+          return false;
+        }
+
+        await refetch();
+        return true;
+      } catch (error) {
+        console.error("❌ Erreur lors de la sauvegarde de l'image:", error);
+        return false;
+      }
+    },
+    [refetch, saveContentMutation, content],
+  );
 
   // Icônes et couleurs par défaut
   const defaultIcons = [FaHeart, FaDrumstickBite, FaCut, FaUtensils];
@@ -85,6 +152,19 @@ const ProductsSection = () => {
       <section className="py-20">
         <div className="max-w-7xl mx-auto px-4 text-center text-red-600">
           <p>Erreur lors du chargement du contenu</p>
+        </div>
+      </section>
+    );
+  }
+
+  // Vérifier que content.items est un tableau
+  if (!Array.isArray(content.items)) {
+    return (
+      <section className="py-20">
+        <div className="max-w-7xl mx-auto px-4 text-center text-red-600">
+          <p>
+            Erreur: Structure de données invalide (items doit être un tableau)
+          </p>
         </div>
       </section>
     );
@@ -173,55 +253,11 @@ const ProductsSection = () => {
                         placeholder={`Modifier l'image de ${product.title}`}
                         targetWidth={320}
                         targetHeight={320}
-                        onImageChange={async (newImageUrl) => {
-                          console.log(
-                            "🔄 Callback onImageChange appelé avec:",
-                            newImageUrl,
-                          );
-                          try {
-                            // Mise à jour de l'image du produit spécifique
-                            const updatedItems = [...content.items];
-                            if (!updatedItems[index]) {
-                              // Si l'item n'existe pas, créer un objet avec toutes les propriétés requises
-                              updatedItems[index] = {
-                                name: product.title,
-                                description: product.description,
-                                price:
-                                  product.features[0] || "Prix sur demande",
-                                image: newImageUrl,
-                              };
-                            } else {
-                              // Si l'item existe, conserver toutes ses propriétés et mettre à jour seulement l'image
-                              updatedItems[index] = {
-                                ...updatedItems[index],
-                                image: newImageUrl,
-                              };
-                            }
-                            const success = await handleSave(
-                              `items`,
-                              JSON.stringify(updatedItems),
-                            );
-                            if (success) {
-                              console.log(
-                                "✅ Sauvegarde réussie pour l'image du produit",
-                                index,
-                              );
-                              setShowSuccessMessage(
-                                `Image du produit "${product.title}" mise à jour avec succès!`,
-                              );
-                              setTimeout(
-                                () => setShowSuccessMessage(null),
-                                3000,
-                              );
-                            }
-                          } catch (error) {
-                            console.error(
-                              "❌ Erreur lors de la sauvegarde:",
-                              error,
-                            );
-                            alert("Erreur lors de la sauvegarde de l'image");
-                          }
-                        }}
+                        uploadMutation={uploadImage}
+                        // Correction: utilisation de la nouvelle fonction handleImageSave
+                        onImageChange={(newImageUrl) =>
+                          handleImageSave(index, newImageUrl)
+                        }
                       />
                     </div>
                   </div>
