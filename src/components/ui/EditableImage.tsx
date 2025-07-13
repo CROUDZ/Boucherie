@@ -5,6 +5,8 @@ import { resizeImageFile } from "@/lib/image-utils";
 import { usePreviewContext } from "@/context/PreviewContext";
 import Image from "next/image";
 
+const adminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
+
 interface EditableImageProps {
   src: string;
   alt: string;
@@ -39,7 +41,8 @@ export default function EditableImage({
   const inputId = useId();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  const isEditEnabled = editable && previewMode === "edit";
+  // Désactive l'édition si adminMode est false
+  const isEditEnabled = adminMode && editable && previewMode === "edit";
 
   useEffect(() => {
     setImageLoadError(false);
@@ -129,6 +132,22 @@ export default function EditableImage({
 
   const displayedImage = imageLoadError || !src ? defaultImage : src;
   const showOverlay = isEditEnabled && (isDragOver || isUploading);
+
+  // Si adminMode est false, affiche une image simple non modifiable
+  if (!adminMode) {
+    return (
+      <div className={`relative w-full h-full ${className}`}>
+        <Image
+          src={displayedImage}
+          alt={alt}
+          fill
+          className="object-cover"
+          draggable={false}
+          onError={() => setImageLoadError(true)}
+        />
+      </div>
+    );
+  }
 
   return (
     <div

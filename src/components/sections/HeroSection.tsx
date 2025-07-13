@@ -78,10 +78,14 @@ const HeroSection = memo(() => {
       try {
         const updatedContent = { ...content, [field]: newValue };
 
+        console.log("Saving content:", updatedContent);
+
         const response = await saveContentMutation.mutateAsync({
           fileName: "home.json",
           content: updatedContent,
         });
+
+        console.log("Content saved successfully:", response);
 
         if (!response.success) {
           return false;

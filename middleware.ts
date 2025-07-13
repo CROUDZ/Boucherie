@@ -15,7 +15,7 @@ export function middleware(request: NextRequest) {
 
   // 🚫 BLOC 2: Protection des routes admin
   if (pathname.startsWith("/api/admin/")) {
-    const isAdminMode = process.env.ADMIN_MODE === "true";
+    const isAdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
 
     if (!isAdminMode) {
       return new NextResponse("Admin mode required", { status: 403 });

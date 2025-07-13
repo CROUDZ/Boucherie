@@ -17,7 +17,7 @@ import EditableField from "../ui/EditableField";
 import { trpc } from "@/lib/trpc";
 import { withTRPCWrapper } from "@/trpc/client";
 
-const adminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
+const adminMode = process.env.NEXT_PUBLIC_NEXT_PUBLIC_ADMIN_MODE === "true";
 
 interface CommitmentCard {
   title: string;

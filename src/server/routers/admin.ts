@@ -8,7 +8,7 @@ import { IncomingMessage } from "http";
 export const adminRouter = router({
   checkDownload: publicProcedure.query(async () => {
     try {
-      if (process.env.ADMIN_MODE !== "true") {
+      if (process.env.NEXT_PUBLIC_ADMIN_MODE !== "true") {
         return {
           success: false,
           error: "Admin mode not enabled",
@@ -113,7 +113,7 @@ export const adminRouter = router({
   }),
   downloadBuild: publicProcedure.query(async () => {
     try {
-      if (process.env.ADMIN_MODE !== "true") {
+      if (process.env.NEXT_PUBLIC_ADMIN_MODE !== "true") {
         return {
           success: false,
           error: "Admin mode not enabled",
@@ -159,7 +159,7 @@ export const adminRouter = router({
     const execAsync = promisify(exec);
     const fsPromises = require("fs").promises;
     try {
-      if (process.env.ADMIN_MODE !== "true") {
+      if (process.env.NEXT_PUBLIC_ADMIN_MODE !== "true") {
         return {
           success: false,
           error: "Mode admin requis",
@@ -168,7 +168,7 @@ export const adminRouter = router({
       }
       await execAsync("npm run copy-content");
       await execAsync("node scripts/toggle-admin-apis.js disable");
-      await execAsync("FORCE_STATIC_EXPORT=true ADMIN_MODE=false next build");
+      await execAsync("FORCE_STATIC_EXPORT=true NEXT_PUBLIC_ADMIN_MODE=false next build");
       await execAsync("node scripts/toggle-admin-apis.js enable");
       const buildTime = new Date().toISOString();
       async function getBuildFiles() {
@@ -227,7 +227,7 @@ export const adminRouter = router({
       const fs = require("fs/promises");
       const path = require("path");
       try {
-        if (process.env.ADMIN_MODE !== "true") {
+        if (process.env.NEXT_PUBLIC_ADMIN_MODE !== "true") {
           return {
             success: false,
             error: "Mode admin requis pour sauvegarder le contenu",

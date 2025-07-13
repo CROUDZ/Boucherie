@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { usePreviewContext } from "@/context/PreviewContext";
 
+const adminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
+
 interface EditableFieldProps {
   value: string;
   onSave: (newValue: string) => Promise<boolean>;
@@ -27,7 +29,8 @@ export default function EditableField({
   const { previewMode } = usePreviewContext();
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
 
-  const editingEnabled = !disabled && previewMode === "edit" && !!onSave;
+  const editingEnabled = adminMode && !disabled && previewMode === "edit" && !!onSave;
+
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(value);
   const [isSaving, setIsSaving] = useState(false);
@@ -82,12 +85,22 @@ export default function EditableField({
 
   // Mode lecture seule
   if (!editingEnabled || !isEditing) {
-    // CORRECTION : Utiliser uniquement des éléments en ligne pour les contenus dans des paragraphes
+
+    if (!adminMode) {
+      return (
+        <span
+          className={`inline-block ${className} ${isEmpty ? "text-gray-400 italic" : ""}`}
+        >
+          {isEmpty ? placeholder || "" : value}
+        </span>
+      );
+    }
+
     const Container = "span";
     const Content = multiline ? "div" : "span";
 
     const editHint = editingEnabled
-      ? "cursor-pointer hover:border-blue-300 hover:bg-blue-50"
+      ? "cursor-pointer border border-2 border-transparent border-dashed hover:border-blue-500 hover:border-2"
       : "";
 
     return (

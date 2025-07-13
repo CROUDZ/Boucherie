@@ -9,7 +9,7 @@ import EditableImage from "../ui/EditableImage";
 import { trpc } from "@/lib/trpc";
 import { withTRPCWrapper } from "@/trpc/client";
 
-const adminMode = process.env.ADMIN_MODE === "true";
+const adminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
 
 interface MenuItem {
   label: string;
