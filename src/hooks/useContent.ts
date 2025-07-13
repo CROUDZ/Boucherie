@@ -41,7 +41,7 @@ export function useContent<T = ContentData>(
         } else {
           try {
             if (forceRefresh) {
-              let response = await fetch(`/content/${contentFile}`, {
+              const response = await fetch(`/content/${contentFile}`, {
                 cache: "no-store",
                 headers: {
                   "Cache-Control": "no-cache",
