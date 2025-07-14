@@ -10,15 +10,17 @@ function getBaseUrl() {
   return `http://localhost:${process.env.PORT ?? 3000}`;
 }
 
-export const withTRPCWrapper = withTRPC<AppRouter>({
-  config() {
-    return {
-      links: [
-        httpBatchLink({
-          url: `${getBaseUrl()}/api/trpc`,
-        }),
-      ],
-    };
-  },
-  ssr: false,
-});
+export function withTRPCWrapper<TProps>(Component: React.ComponentType<TProps>) {
+  return withTRPC<AppRouter>({
+    config() {
+      return {
+        links: [
+          httpBatchLink({
+            url: `${getBaseUrl()}/api/trpc`,
+          }),
+        ],
+      };
+    },
+    ssr: false,
+  })(Component);
+}

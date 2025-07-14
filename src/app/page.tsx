@@ -5,11 +5,11 @@ import PageContent from "@/components/layout/PageContent";
 import React, { useState,useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiLock, FiEye, FiEyeOff, FiArrowRight, FiShield, FiX , FiLogOut} from "react-icons/fi";
-
+import {withTRPCWrapper} from "@/trpc/client";
 const adminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
 const adminPassword = process.env.NEXT_PUBLIC_ADMIN_PASSWORD || "";
 
-export default function AdminPanel() {
+const AdminPanel = () => {
   const [authorized, setAuthorized] = useState(false);
   const [input, setInput] = useState("");
   const [error, setError] = useState("");
@@ -180,3 +180,5 @@ export default function AdminPanel() {
   
   return <PageContent />;
 }
+
+export default withTRPCWrapper(AdminPanel);

@@ -2,154 +2,48 @@ import { router, publicProcedure } from "../trpc";
 import { z } from "zod";
 import fs from "fs";
 import path from "path";
+import archiver from "archiver";
+import { exec } from "child_process";
 import { randomUUID } from "crypto";
 
 export const adminRouter = router({
-  checkDownload: publicProcedure.query(async () => {
+  downloadBuild: publicProcedure.mutation(async () => {
     try {
-      if (process.env.NEXT_PUBLIC_ADMIN_MODE !== "true") {
-        return {
-          success: false,
-          error: "Admin mode not enabled",
-          status: 403,
-        };
-      }
-
-      const buildMetaPath = path.join(
-        process.cwd(),
-        "public",
-        "downloads",
-        "build-metadata.json",
-      );
-      const outPath = path.join(process.cwd(), "out");
-
-      let buildMeta = null;
-      let buildExists = false;
-      let outExists = false;
-      let outSize = 0;
-      let fileCount = 0;
-
-      if (fs.existsSync(buildMetaPath)) {
-        try {
-          buildMeta = JSON.parse(fs.readFileSync(buildMetaPath, "utf8"));
-          buildExists = true;
-        } catch (error) {
-          console.error("Erreur lecture build meta:", error);
-        }
-      }
-
-      if (fs.existsSync(outPath)) {
-        outExists = true;
-        try {
-          const stats = fs.statSync(outPath);
-          if (stats.isDirectory()) {
-            interface CountFilesOptions {
-              outSize: number;
+      console.log("Démarrage du build...");
+      
+      // 1. Build avec env spécifique
+      await new Promise<void>((resolve, reject) => {
+        exec("NODE_ENV=production npm run build:prod", 
+          { env: { ...process.env, NEXT_PUBLIC_ADMIN_MODE: "false" } },
+          (error, stdout, stderr) => {
+            if (error) {
+              console.error("Build error:", stderr);
+              return reject(new Error(`Build failed: ${stderr}`));
             }
-
-            function countFiles(
-              dir: string,
-              options: CountFilesOptions,
-            ): number {
-              let count = 0;
-              const items = fs.readdirSync(dir);
-              for (const item of items) {
-                const itemPath = path.join(dir, item);
-                const stat = fs.statSync(itemPath);
-                if (stat.isFile()) {
-                  count++;
-                  options.outSize += stat.size;
-                } else if (stat.isDirectory()) {
-                  count += countFiles(itemPath, options);
-                }
-              }
-              return count;
-            }
-            const options: CountFilesOptions = { outSize: 0 };
-            fileCount = countFiles(outPath, options);
-            outSize = options.outSize;
+            console.log("Build success:", stdout);
+            resolve();
           }
-        } catch (error) {
-          console.error("Erreur analyse dossier out:", error);
-        }
-      }
-
-      const isReady =
-        buildExists && outExists && buildMeta?.success && fileCount > 0;
-
-      return {
-        success: true,
-        build: {
-          exists: buildExists,
-          meta: buildMeta,
-          isReady: isReady && buildMeta?.success,
-          lastBuildTime: buildMeta?.timestamp || null,
-        },
-        output: {
-          exists: outExists,
-          path: outPath,
-          fileCount: fileCount,
-          sizeBytes: outSize,
-          sizeMB: Math.round((outSize / 1024 / 1024) * 100) / 100,
-        },
-        download: {
-          ready: isReady,
-          message: isReady
-            ? "Le téléchargement est prêt"
-            : "Générez d'abord un build statique",
-        },
-        timestamp: new Date().toISOString(),
-      };
+        );
+      });
+  
+      // 2. Création du ZIP
+      const outputPath = path.join(process.cwd(), "public", "build.zip");
+      await new Promise<void>((resolve, reject) => {
+        const output = fs.createWriteStream(outputPath);
+        const archive = archiver("zip", { zlib: { level: 9 } });
+  
+        output.on("close", resolve);
+        archive.on("error", reject);
+        archive.pipe(output);
+        archive.directory(path.join(process.cwd(), "out"), false);
+        archive.finalize();
+      });
+  
+      return { url: "/build.zip" };
+  
     } catch (error) {
-      console.error("[CHECK-DOWNLOAD] Erreur:", error);
-      return {
-        success: false,
-        error: "Erreur lors de la vérification",
-        details: error instanceof Error ? error.message : "Erreur inconnue",
-        status: 500,
-      };
-    }
-  }),
-  downloadBuild: publicProcedure.query(async () => {
-    try {
-      if (process.env.NEXT_PUBLIC_ADMIN_MODE !== "true") {
-        return {
-          success: false,
-          error: "Admin mode not enabled",
-          status: 403,
-        };
-      }
-      const zipPath = path.join(
-        process.cwd(),
-        "public",
-        "downloads",
-        "site.zip",
-      );
-      if (!fs.existsSync(zipPath)) {
-        return {
-          success: false,
-          error: "Le fichier de build ZIP est introuvable",
-          status: 404,
-        };
-      }
-      const fileBuffer = fs.readFileSync(zipPath);
-      const fileSize = fileBuffer.length;
-      const fileBase64 = fileBuffer.toString("base64");
-      return {
-        success: true,
-        filename: "site.zip",
-        sizeBytes: fileSize,
-        sizeMB: Math.round((fileSize / 1024 / 1024) * 100) / 100,
-        fileBase64,
-      };
-    } catch (error) {
-      console.error("[DOWNLOAD-BUILD] Erreur:", error);
-      return {
-        success: false,
-        error: "Erreur lors du téléchargement",
-        details: error instanceof Error ? error.message : "Erreur inconnue",
-        status: 500,
-      };
+      console.error("Erreur complète:", error);
+      throw new Error("Échec de la création du build");
     }
   }),
   generateBuild: publicProcedure.mutation(async () => {

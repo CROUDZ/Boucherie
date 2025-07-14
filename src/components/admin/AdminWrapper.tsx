@@ -11,13 +11,13 @@ import {
   FiDownload,
   FiCode,
 } from "react-icons/fi";
-import { FaCode } from "react-icons/fa";
+import { trpc } from "@/lib/trpc"
 
 interface AdminWrapperProps {
   children: React.ReactNode;
 }
 
-function AdminMenu() {
+const AdminMenu = () => {
   const [open, setOpen] = useState(false);
   const { previewMode, setPreviewMode } = usePreviewContext();
 
@@ -26,14 +26,41 @@ function AdminMenu() {
     setOpen(false);
   };
 
-  const handleBuild = () => {
-    // Implémentation future
-    setOpen(false);
-  };
+  const downloadBuildMutation = trpc.admin.downloadBuild.useMutation({
+    onSuccess: (data) => {
+      if (data?.url) {
+        // Création d'un lien de téléchargement dynamique
+        const link = document.createElement('a');
+        link.href = data.url;
+        
+        // Ajout d'un timestamp pour éviter le cache
+        link.href = `${data.url}?t=${new Date().getTime()}`;
+        
+        link.setAttribute('download', 'build.zip');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+      setOpen(false);
+    },
+    onError: (error) => {
+      console.error("Erreur lors du téléchargement du build :", error);
+      alert("Erreur lors du téléchargement du build");
+    },
+  });
 
-  const handleDownload = () => {
-    // Implémentation future
-    setOpen(false);
+  const handleDownload = async () => {
+    try {
+      // Lancer la requête tRPC
+      const res = await downloadBuildMutation.mutateAsync();
+
+      console.log(res);
+
+      setOpen(false);
+    } catch (error) {
+      console.error("Erreur lors du téléchargement du build :", error);
+      alert("Erreur lors du téléchargement du build");
+    }
   };
 
   return (
@@ -79,12 +106,6 @@ function AdminMenu() {
               />
 
               <MenuItem
-                onClick={handleBuild}
-                icon={FaCode}
-                label="Construire le site"
-              />
-
-              <MenuItem
                 onClick={handleDownload}
                 icon={FiDownload}
                 label="Télécharger le build"
@@ -127,7 +148,7 @@ const MenuItem = ({ onClick, icon: Icon, label }: MenuItemProps) => (
   </motion.button>
 );
 
-export default function AdminWrapper({ children }: AdminWrapperProps) {
+const AdminWrapper = ({ children }: AdminWrapperProps) => {
   return (
     <PreviewProvider>
       <AdminMenu />
@@ -135,3 +156,5 @@ export default function AdminWrapper({ children }: AdminWrapperProps) {
     </PreviewProvider>
   );
 }
+
+export default AdminWrapper;
