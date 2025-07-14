@@ -95,6 +95,8 @@ const AdminMenu = () => {
       progress: 0,
     });
 
+    console.log("Démarrage du téléchargement du build...");
+
     try {
       await downloadBuildMutation.mutateAsync();
     } catch (error) {
