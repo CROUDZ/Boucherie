@@ -9,9 +9,10 @@ import {
   FiEdit,
   FiEye,
   FiDownload,
-  FiCode,
+  FiCheckCircle,
+  FiXCircle,
 } from "react-icons/fi";
-import { trpc } from "@/lib/trpc"
+import { trpc } from "@/lib/trpc";
 
 interface AdminWrapperProps {
   children: React.ReactNode;
@@ -20,6 +21,15 @@ interface AdminWrapperProps {
 const AdminMenu = () => {
   const [open, setOpen] = useState(false);
   const { previewMode, setPreviewMode } = usePreviewContext();
+  const [processStatus, setProcessStatus] = useState<{
+    phase: "idle" | "building" | "downloading" | "completed" | "error";
+    message: string;
+    progress: number;
+  }>({
+    phase: "idle",
+    message: "",
+    progress: 0,
+  });
 
   const handleMode = () => {
     setPreviewMode(previewMode === "edit" ? "preview" : "edit");
@@ -27,40 +37,77 @@ const AdminMenu = () => {
   };
 
   const downloadBuildMutation = trpc.admin.downloadBuild.useMutation({
+    onMutate: () => {
+      setProcessStatus({
+        phase: "building",
+        message: "Démarrage du build...",
+        progress: 10,
+      });
+    },
     onSuccess: (data) => {
       if (data?.url) {
+        // Mise à jour avant le téléchargement
+        setProcessStatus({
+          phase: "downloading",
+          message: "Préparation du téléchargement...",
+          progress: 80,
+        });
+
         // Création d'un lien de téléchargement dynamique
-        const link = document.createElement('a');
-        link.href = data.url;
-        
-        // Ajout d'un timestamp pour éviter le cache
-        link.href = `${data.url}?t=${new Date().getTime()}`;
-        
-        link.setAttribute('download', 'build.zip');
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        setTimeout(() => {
+          const link = document.createElement("a");
+          link.href = `${data.url}?t=${new Date().getTime()}`;
+          link.setAttribute("download", "build.zip");
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+
+          // Mise à jour après le téléchargement
+          setProcessStatus({
+            phase: "completed",
+            message: "Téléchargement terminé avec succès!",
+            progress: 100,
+          });
+        }, 500);
+      } else {
+        setProcessStatus({
+          phase: "error",
+          message: "Aucune URL de téléchargement disponible",
+          progress: 0,
+        });
       }
-      setOpen(false);
     },
     onError: (error) => {
-      console.error("Erreur lors du téléchargement du build :", error);
-      alert("Erreur lors du téléchargement du build");
+      console.error("Erreur complète:", error);
+      setProcessStatus({
+        phase: "error",
+        message: error.message || "Erreur lors de la création du build",
+        progress: 0,
+      });
     },
   });
 
   const handleDownload = async () => {
+    setOpen(false);
+    setProcessStatus({
+      phase: "building",
+      message: "Initialisation...",
+      progress: 0,
+    });
+
     try {
-      // Lancer la requête tRPC
-      const res = await downloadBuildMutation.mutateAsync();
-
-      console.log(res);
-
-      setOpen(false);
+      await downloadBuildMutation.mutateAsync();
     } catch (error) {
-      console.error("Erreur lors du téléchargement du build :", error);
-      alert("Erreur lors du téléchargement du build");
+      // Les erreurs sont déjà gérées dans onError
     }
+  };
+
+  const resetProcess = () => {
+    setProcessStatus({
+      phase: "idle",
+      message: "",
+      progress: 0,
+    });
   };
 
   return (
@@ -121,9 +168,102 @@ const AdminMenu = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Modal de progression */}
+      <AnimatePresence>
+        {processStatus.phase !== "idle" && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black bg-opacity-50 z-[1010] flex items-center justify-center"
+          >
+            <motion.div
+              initial={{ scale: 0.9, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              className="bg-white rounded-xl p-6 max-w-md w-full mx-4 shadow-2xl"
+            >
+              <div className="text-center">
+                {processStatus.phase === "building" && (
+                  <div className="flex flex-col items-center">
+                    <div className="w-16 h-16 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+                    <h3 className="text-lg font-medium text-gray-800">
+                      Build en cours...
+                    </h3>
+                  </div>
+                )}
+
+                {processStatus.phase === "downloading" && (
+                  <div className="flex flex-col items-center">
+                    <div className="w-16 h-16 border-4 border-green-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+                    <h3 className="text-lg font-medium text-gray-800">
+                      Téléchargement en cours...
+                    </h3>
+                  </div>
+                )}
+
+                {processStatus.phase === "completed" && (
+                  <div className="flex flex-col items-center">
+                    <FiCheckCircle className="w-16 h-16 text-green-500 mb-4" />
+                    <h3 className="text-lg font-medium text-gray-800">
+                      Téléchargement terminé!
+                    </h3>
+                  </div>
+                )}
+
+                {processStatus.phase === "error" && (
+                  <div className="flex flex-col items-center">
+                    <FiXCircle className="w-16 h-16 text-red-500 mb-4" />
+                    <h3 className="text-lg font-medium text-gray-800">
+                      Erreur survenue
+                    </h3>
+                  </div>
+                )}
+
+                <p className="mt-2 text-gray-600">{processStatus.message}</p>
+
+                {/* Barre de progression */}
+                <div className="mt-6 w-full bg-gray-200 rounded-full h-2.5">
+                  <motion.div
+                    className="bg-indigo-600 h-2.5 rounded-full"
+                    initial={{ width: "0%" }}
+                    animate={{ width: `${processStatus.progress}%` }}
+                    transition={{ duration: 0.5 }}
+                  ></motion.div>
+                </div>
+                <div className="mt-2 text-sm text-gray-500">
+                  {processStatus.progress}% complet
+                </div>
+
+                {/* Boutons */}
+                <div className="mt-6">
+                  {processStatus.phase === "error" && (
+                    <button
+                      onClick={resetProcess}
+                      className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition mr-2"
+                    >
+                      Réessayer
+                    </button>
+                  )}
+
+                  {(processStatus.phase === "completed" ||
+                    processStatus.phase === "error") && (
+                    <button
+                      onClick={resetProcess}
+                      className="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition"
+                    >
+                      Fermer
+                    </button>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
-}
+};
 
 interface MenuItemProps {
   onClick: () => void;
@@ -155,6 +295,6 @@ const AdminWrapper = ({ children }: AdminWrapperProps) => {
       {children}
     </PreviewProvider>
   );
-}
+};
 
 export default AdminWrapper;
