@@ -2,7 +2,7 @@ import React, { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import "../styles/globals.css";
 import { siteConfig, businessInfo } from "@/lib/seo-config";
-import { PreviewProvider } from '@/context/PreviewContext';
+import { PreviewProvider } from "@/context/PreviewContext";
 
 const AdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
 
@@ -286,11 +286,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
         />
-       </head>
+      </head>
       <body>
-        <PreviewProvider>
-          {children}
-        </PreviewProvider>
+        <PreviewProvider>{children}</PreviewProvider>
       </body>
     </html>
   );

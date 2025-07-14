@@ -2,10 +2,18 @@
 
 import AdminWrapper from "@/components/admin/AdminWrapper";
 import PageContent from "@/components/layout/PageContent";
-import React, { useState,useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiLock, FiEye, FiEyeOff, FiArrowRight, FiShield, FiX , FiLogOut} from "react-icons/fi";
-import {withTRPCWrapper} from "@/trpc/client";
+import {
+  FiLock,
+  FiEye,
+  FiEyeOff,
+  FiArrowRight,
+  FiShield,
+  FiX,
+  FiLogOut,
+} from "react-icons/fi";
+import { withTRPCWrapper } from "@/trpc/client";
 const adminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
 const adminPassword = process.env.NEXT_PUBLIC_ADMIN_PASSWORD || "";
 
@@ -32,7 +40,7 @@ const AdminPanel = () => {
   const handleAuth = (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    
+
     setTimeout(() => {
       if (input === adminPassword) {
         setAuthorized(true);
@@ -40,20 +48,21 @@ const AdminPanel = () => {
         setError("");
       } else {
         setError("Mot de passe incorrect");
-        document.getElementById("password-input")?.animate(
-          [
-            { transform: "translateX(0)" },
-            { transform: "translateX(-8px)" },
-            { transform: "translateX(8px)" },
-            { transform: "translateX(0)" }
-          ],
-          { duration: 300 }
-        );
+        document
+          .getElementById("password-input")
+          ?.animate(
+            [
+              { transform: "translateX(0)" },
+              { transform: "translateX(-8px)" },
+              { transform: "translateX(8px)" },
+              { transform: "translateX(0)" },
+            ],
+            { duration: 300 },
+          );
       }
       setIsLoading(false);
     }, 800);
   };
-
 
   if (adminMode && !authorized) {
     return (
@@ -75,7 +84,7 @@ const AdminPanel = () => {
                 <FiShield size={24} />
               </motion.div>
             </div>
-            <motion.h1 
+            <motion.h1
               initial={{ y: 10, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.3 }}
@@ -83,7 +92,7 @@ const AdminPanel = () => {
             >
               Accès Administrateur
             </motion.h1>
-            <motion.p 
+            <motion.p
               initial={{ y: 10, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.4 }}
@@ -113,56 +122,64 @@ const AdminPanel = () => {
                     onKeyDown={handleKeyPress}
                     autoFocus
                   />
-                  <button 
+                  <button
                     type="button" // Important pour éviter la soumission du formulaire
                     onClick={() => setShowPassword(!showPassword)}
                     className="text-gray-400 hover:text-gray-300 transition-colors p-1"
                   >
-                    {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
+                    {showPassword ? (
+                      <FiEyeOff size={18} />
+                    ) : (
+                      <FiEye size={18} />
+                    )}
                   </button>
                 </motion.div>
 
-              <AnimatePresence>
-                {error && (
-                  <motion.p
-                    initial={{ opacity: 0, height: 0, marginTop: 0 }}
-                    animate={{ opacity: 1, height: "auto", marginTop: 8 }}
-                    exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                    className="text-red-400 text-sm flex items-center"
-                  >
-                    <FiX className="mr-1" size={14} />
-                    <span className="flex-grow">{error}</span>
-                  </motion.p>
-                )}
-              </AnimatePresence>
-            </div>
+                <AnimatePresence>
+                  {error && (
+                    <motion.p
+                      initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                      animate={{ opacity: 1, height: "auto", marginTop: 8 }}
+                      exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                      className="text-red-400 text-sm flex items-center"
+                    >
+                      <FiX className="mr-1" size={14} />
+                      <span className="flex-grow">{error}</span>
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+              </div>
 
-            <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={handleAuth}
-              disabled={isLoading}
-              className="w-full bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white font-medium py-3 rounded-lg flex items-center justify-center group transition-all duration-200 shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 disabled:opacity-70 disabled:cursor-not-allowed"
-            >
-              {isLoading ? (
-                <motion.span
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                  className="h-5 w-5 border-2 border-white border-l-transparent rounded-full"
-                />
-              ) : (
-                <>
-                  <span>Connexion</span>
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={handleAuth}
+                disabled={isLoading}
+                className="w-full bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white font-medium py-3 rounded-lg flex items-center justify-center group transition-all duration-200 shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 disabled:opacity-70 disabled:cursor-not-allowed"
+              >
+                {isLoading ? (
                   <motion.span
-                    initial={{ x: -5, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    className="ml-2 group-hover:translate-x-1 transition-transform"
-                  >
-                    <FiArrowRight />
-                  </motion.span>
-                </>
-              )}
-            </motion.button>
+                    animate={{ rotate: 360 }}
+                    transition={{
+                      duration: 1,
+                      repeat: Infinity,
+                      ease: "linear",
+                    }}
+                    className="h-5 w-5 border-2 border-white border-l-transparent rounded-full"
+                  />
+                ) : (
+                  <>
+                    <span>Connexion</span>
+                    <motion.span
+                      initial={{ x: -5, opacity: 0 }}
+                      animate={{ x: 0, opacity: 1 }}
+                      className="ml-2 group-hover:translate-x-1 transition-transform"
+                    >
+                      <FiArrowRight />
+                    </motion.span>
+                  </>
+                )}
+              </motion.button>
             </form>
           </div>
         </motion.div>
@@ -177,8 +194,8 @@ const AdminPanel = () => {
       </AdminWrapper>
     );
   }
-  
+
   return <PageContent />;
-}
+};
 
 export default withTRPCWrapper(AdminPanel);

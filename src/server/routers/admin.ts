@@ -10,37 +10,45 @@ export const adminRouter = router({
   downloadBuild: publicProcedure.mutation(async () => {
     try {
       console.log("Démarrage du build...");
-      
+
       // 1. Build avec env spécifique
       await new Promise<void>((resolve, reject) => {
-        exec("NODE_ENV=production npm run build:prod", 
-          { env: { ...process.env, NEXT_PUBLIC_ADMIN_MODE: "false" } },
+        exec(
+          "NODE_ENV=production npm run build:prod",
+          {
+            env: { ...process.env, NEXT_PUBLIC_ADMIN_MODE: "false" },
+            maxBuffer: 1024 * 1024 * 10,
+          },
           (error, stdout, stderr) => {
+            console.log("Build stdout:", stdout);
+            console.error("Build stderr:", stderr);
+
             if (error) {
-              console.error("Build error:", stderr);
-              return reject(new Error(`Build failed: ${stderr}`));
+              console.error("Build error code:", error.code);
+              console.error("Build error signal:", error.signal);
+              console.error("Build error stack:", error.stack);
+              return reject(new Error(`Build failed: ${error.message}`));
             }
             console.log("Build success:", stdout);
             resolve();
-          }
+          },
         );
       });
-  
+
       // 2. Création du ZIP
       const outputPath = path.join(process.cwd(), "public", "build.zip");
       await new Promise<void>((resolve, reject) => {
         const output = fs.createWriteStream(outputPath);
         const archive = archiver("zip", { zlib: { level: 9 } });
-  
+
         output.on("close", resolve);
         archive.on("error", reject);
         archive.pipe(output);
         archive.directory(path.join(process.cwd(), "out"), false);
         archive.finalize();
       });
-  
+
       return { url: "/build.zip" };
-  
     } catch (error) {
       console.error("Erreur complète:", error);
       throw new Error("Échec de la création du build");

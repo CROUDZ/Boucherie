@@ -10,7 +10,9 @@ function getBaseUrl() {
   return `http://localhost:${process.env.PORT ?? 3000}`;
 }
 
-export function withTRPCWrapper<TProps>(Component: React.ComponentType<TProps>) {
+export function withTRPCWrapper<TProps>(
+  Component: React.ComponentType<TProps>,
+) {
   return withTRPC<AppRouter>({
     config() {
       return {
