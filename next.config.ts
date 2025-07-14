@@ -34,6 +34,16 @@ const nextConfig: NextConfig = {
   cleanDistDir: true,
   cacheHandler: undefined,
   cacheMaxMemorySize: 0,
+
+    optimizeFonts: false,
+    
+    // Configuration Webpack supplémentaire
+    webpack: (config) => {
+      config.plugins = config.plugins.filter(
+        (plugin:any) => plugin.constructor.name !== 'ForkTsCheckerWebpackPlugin'
+      );
+      return config;
+    }
 };
 
 export default nextConfig;

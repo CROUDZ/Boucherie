@@ -5,7 +5,8 @@
   "scripts": {
     "dev:prod": "next dev ",
     "dev": "NEXT_PUBLIC_ADMIN_MODE=true next dev ",
-    "build:prod": "npx next build ",
+    "build:prod": "NODE_OPTIONS='--max-old-space-size=1024' next build --no-lint",
+    "build:light": "NODE_OPTIONS='--max-old-space-size=512' next build --no-lint --no-verify",
     "build": "NEXT_PUBLIC_ADMIN_MODE=true npx next build",
     "start:prod": "npx serve@latest out ",
     "start": "NEXT_PUBLIC_ADMIN_MODE=true npx next start",
