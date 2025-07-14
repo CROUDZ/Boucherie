@@ -3,12 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "NEXT_PUBLIC_ADMIN_MODE=false next dev ",
-    "dev:admin": "NEXT_PUBLIC_ADMIN_MODE=true next dev ",
-    "build": "NEXT_PUBLIC_ADMIN_MODE=false npx next build ",
-    "build:admin": "NEXT_PUBLIC_ADMIN_MODE=true npx next build",
-    "start": "NEXT_PUBLIC_ADMIN_MODE=false npx serve@latest out ",
-    "start:admin": "NEXT_PUBLIC_ADMIN_MODE=true npx next start",
+    "dev:prod": "NEXT_PUBLIC_ADMIN_MODE=false next dev ",
+    "dev": "NEXT_PUBLIC_ADMIN_MODE=true next dev ",
+    "build:prod": "NEXT_PUBLIC_ADMIN_MODE=false npx next build ",
+    "build": "NEXT_PUBLIC_ADMIN_MODE=true npx next build",
+    "start:prod": "NEXT_PUBLIC_ADMIN_MODE=false npx serve@latest out ",
+    "start": "NEXT_PUBLIC_ADMIN_MODE=true npx next start",
     "lint": "next lint",
     "format": "prettier --write .",
     "type-check": "tsc --noEmit"
