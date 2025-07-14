@@ -43,13 +43,12 @@ export default function EditableField({
     if (isEditing && inputRef.current) {
       inputRef.current.focus();
       
-      if (multiline) {
-        inputRef.current.setSelectionRange(0, editValue.length);
-      } else {
+      // Positionne seulement le curseur à la fin pour les champs simples
+      if (!multiline) {
         inputRef.current.setSelectionRange(editValue.length, editValue.length);
       }
     }
-  }, [isEditing, multiline, editValue]);
+  }, [isEditing, multiline]); // editValue retiré des dépendances
 
   const handleSave = useCallback(async () => {
     if (editValue === value) {
