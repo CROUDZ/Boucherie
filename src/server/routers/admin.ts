@@ -46,69 +46,6 @@ export const adminRouter = router({
       throw new Error("Échec de la création du build");
     }
   }),
-  generateBuild: publicProcedure.mutation(async () => {
-    const { exec } = require("child_process");
-    const { promisify } = require("util");
-    const execAsync = promisify(exec);
-    const fsPromises = require("fs").promises;
-    try {
-      if (process.env.NEXT_PUBLIC_ADMIN_MODE !== "true") {
-        return {
-          success: false,
-          error: "Mode admin requis",
-          status: 403,
-        };
-      }
-      await execAsync("npm run copy-content");
-      await execAsync("node scripts/toggle-admin-apis.js disable");
-      await execAsync("FORCE_STATIC_EXPORT=true NEXT_PUBLIC_ADMIN_MODE=false next build");
-      await execAsync("node scripts/toggle-admin-apis.js enable");
-      const buildTime = new Date().toISOString();
-      async function getBuildFiles() {
-        try {
-          const outDir = path.join(process.cwd(), "out");
-          const files = await fsPromises.readdir(outDir, { recursive: true });
-          return (files as string[])
-            .filter((file: string) => typeof file === "string")
-            .slice(0, 20);
-        } catch (error) {
-          return [];
-        }
-      }
-      const metadata = {
-        timestamp: buildTime,
-        success: true,
-        status: "completed",
-        files: await getBuildFiles(),
-      };
-      const metadataPath = path.join(
-        process.cwd(),
-        "public",
-        "downloads",
-        "build-metadata.json",
-      );
-      await fsPromises.writeFile(
-        metadataPath,
-        JSON.stringify(metadata, null, 2),
-      );
-      return {
-        success: true,
-        message: "Build généré avec succès",
-        timestamp: buildTime,
-        downloadUrl: "/downloads/site.zip",
-        metadata,
-      };
-    } catch (error) {
-      try {
-        await execAsync("node scripts/toggle-admin-apis.js enable");
-      } catch (e) {}
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : "Erreur inconnue",
-        status: 500,
-      };
-    }
-  }),
   saveContent: publicProcedure
     .input(
       z.object({
