@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { FaCamera,FaTrash,FaPlus } from "react-icons/fa";
+import { FaCamera, FaTrash, FaPlus, FaPiedPiper } from "react-icons/fa";
 import { useState, useCallback } from "react";
 import { useContent } from "@/hooks/useContent";
 import { usePreviewContext } from "@/context/PreviewContext";
@@ -19,6 +19,7 @@ interface GalleryImage {
   category: string;
   description: string;
   image: string;
+  color: string;
 }
 
 interface GalleryContent {
@@ -29,12 +30,13 @@ interface GalleryContent {
 
 const GallerySection: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-    const { previewMode } = usePreviewContext();
+  const [isBlack, setIsBlack] = useState<boolean>(false);
+  const { previewMode } = usePreviewContext();
 
   const { content, loading, error, refetch } =
     useContent<GalleryContent>("gallery.json");
 
-    const isEditEnabled = adminMode && previewMode === "edit";
+  const isEditEnabled = adminMode && previewMode === "edit";
 
   const saveContentMutation = trpc.admin.saveContent.useMutation();
   const uploadImageMutation = trpc.admin.uploadImage.useMutation();
@@ -134,9 +136,9 @@ const GallerySection: React.FC = () => {
   const handleDeleteImage = useCallback(
     async (imageId: number) => {
       if (!content) return false;
-      
-      const newItems = content.items.filter(item => item.id !== imageId);
-      
+
+      const newItems = content.items.filter((item) => item.id !== imageId);
+
       try {
         const response = await saveContentMutation.mutateAsync({
           fileName: "gallery.json",
@@ -152,29 +154,30 @@ const GallerySection: React.FC = () => {
         return false;
       }
     },
-    [refetch, saveContentMutation, content]
+    [refetch, saveContentMutation, content],
   );
 
   // Fonction pour ajouter une image
   const handleAddImage = useCallback(async () => {
     if (!content || selectedCategory === "all") return;
 
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/*';
-    
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+
     input.onchange = async (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
       if (file) {
         try {
           const imageUrl = await uploadImage(file);
-          
+
           const newItem: GalleryImage = {
             id: Date.now(), // ID temporaire
             alt: "Nouvelle image",
             category: selectedCategory,
             description: "",
             image: imageUrl,
+            color: "#FFFFFF",
           };
 
           const newItems = [...content.items, newItem];
@@ -193,7 +196,7 @@ const GallerySection: React.FC = () => {
         }
       }
     };
-    
+
     input.click();
   }, [content, selectedCategory, uploadImage, saveContentMutation, refetch]);
 
@@ -360,14 +363,29 @@ const GallerySection: React.FC = () => {
                 tabIndex={0}
               >
                 {isEditEnabled && selectedCategory !== "all" && (
-              <button
-                onClick={() => handleDeleteImage(image.id)}
-                className="absolute top-2 right-2 z-30 bg-red-500 text-white p-2 rounded-full hover:bg-red-700 transition-colors"
-                aria-label="Supprimer l'image"
-              >
-                <FaTrash />
-              </button>
-            )}
+                  <>
+                    <button
+                      onClick={() => handleDeleteImage(image.id)}
+                      className="absolute top-2 right-2 z-30 bg-red-500 text-white p-2 rounded-full hover:bg-red-700 transition-colors"
+                      aria-label="Supprimer l'image"
+                    >
+                      <FaTrash />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleItemsSave(index, "color", isBlack ? "#FFFFFF" : "#000000"); 
+                      }}
+                      className={`
+                        absolute top-2 left-2 flex z-30 items-center w-8 h-8 rounded-full p-1 transition-colors
+                        ${content?.items[index].color === "#000000" ? "bg-black" : "bg-white"}
+                        focus:outline-none focus:ring-2 border-2 border-blue-500
+                      `}
+                      aria-label="Basculer entre noir et blanc"
+                    >
+                    </button>
+                  </>
+                )}
 
                 {/* Image de fond */}
                 <div className="absolute inset-0">
@@ -418,7 +436,7 @@ const GallerySection: React.FC = () => {
                       onSave={(newValue) =>
                         handleItemsSave(index, "alt", newValue)
                       }
-                      className="text-xl font-bold mb-2 text-white text-center drop-shadow-lg"
+                      className={`text-xl font-bold mb-2 text-${content?.items[index].color || "white"} text-center drop-shadow-lg`}
                       placeholder="Sous-titre de l'image"
                       multiline
                     />
@@ -428,7 +446,7 @@ const GallerySection: React.FC = () => {
                       onSave={(newValue) =>
                         handleItemsSave(index, "description", newValue)
                       }
-                      className="text-md text-white/90 text-center drop-shadow-lg transition-opacity"
+                      className={`text-md text-${content?.items[index].color || "white"} text-center drop-shadow-lg transition-opacity`}
                       placeholder="Description de l'image"
                       multiline
                     />
@@ -438,23 +456,25 @@ const GallerySection: React.FC = () => {
             );
           })}
           {isEditEnabled && selectedCategory !== "all" && (
-          <motion.div
-            className="group relative aspect-square bg-gray-200 border-2 border-dashed border-gray-400 rounded-2xl overflow-hidden 
+            <motion.div
+              className="group relative aspect-square bg-gray-200 border-2 border-dashed border-gray-400 rounded-2xl overflow-hidden 
             flex items-center justify-center cursor-pointer hover:bg-gray-300 transition-colors"
-            whileHover={{ scale: 1.02 }}
-            onClick={handleAddImage}
-          >
-            <div className="text-center p-4">
-              <FaPlus className="w-12 h-12 text-gray-500 mx-auto mb-3" />
-              <span className="font-medium text-gray-700">Ajouter une image</span>
-              <p className="text-sm text-gray-500 mt-1">
-                Catégorie: {categories.find(c => c.id === selectedCategory)?.label}
-              </p>
-            </div>
-          </motion.div>
-      )}
+              whileHover={{ scale: 1.02 }}
+              onClick={handleAddImage}
+            >
+              <div className="text-center p-4">
+                <FaPlus className="w-12 h-12 text-gray-500 mx-auto mb-3" />
+                <span className="font-medium text-gray-700">
+                  Ajouter une image
+                </span>
+                <p className="text-sm text-gray-500 mt-1">
+                  Catégorie:{" "}
+                  {categories.find((c) => c.id === selectedCategory)?.label}
+                </p>
+              </div>
+            </motion.div>
+          )}
         </motion.div>
-        
 
         {/* Section de call-to-action améliorée */}
         <motion.div
