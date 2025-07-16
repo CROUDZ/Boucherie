@@ -17,7 +17,6 @@ export const adminRouter = router({
           "NODE_ENV=production npm run build:prod",
           {
             env: { ...process.env, NEXT_PUBLIC_ADMIN_MODE: "false" },
-            maxBuffer: 1024 * 1024 * 10,
           },
           (error, stdout, stderr) => {
             console.log("Build stdout:", stdout);
@@ -65,7 +64,9 @@ export const adminRouter = router({
       const fs = require("fs/promises");
       const path = require("path");
       try {
+        console.log("[saveContent] input:", input);
         if (process.env.NEXT_PUBLIC_ADMIN_MODE !== "true") {
+          console.log("[saveContent] Admin mode requis, accès refusé.");
           return {
             success: false,
             error: "Mode admin requis pour sauvegarder le contenu",
@@ -73,6 +74,7 @@ export const adminRouter = router({
           };
         }
         const { fileName, content } = input;
+        console.log("[saveContent] Fichier:", fileName, "Contenu:", content);
         const validFiles = [
           "home.json",
           "about.json",
@@ -80,8 +82,10 @@ export const adminRouter = router({
           "contact.json",
           "header.json",
           "footer.json",
+          "gallery.json",
         ];
         if (!validFiles.includes(fileName)) {
+          console.log(`[saveContent] Fichier non autorisé: ${fileName}`);
           return {
             success: false,
             error: `Fichier non autorisé. Fichiers valides: ${validFiles.join(", ")}`,
@@ -100,6 +104,7 @@ export const adminRouter = router({
         const publicPath = path.join(publicContentDir, fileName);
         const apiPath = path.join(publicApiContentDir, fileName);
         const jsonContent = JSON.stringify(content, null, 2);
+        console.log("[saveContent] Paths:", { sourcePath, publicPath, apiPath });
         await fs.mkdir(contentDir, { recursive: true });
         await fs.mkdir(publicContentDir, { recursive: true });
         await fs.mkdir(publicApiContentDir, { recursive: true });
@@ -108,12 +113,14 @@ export const adminRouter = router({
           fs.writeFile(publicPath, jsonContent, "utf8"),
           fs.writeFile(apiPath, jsonContent, "utf8"),
         ]);
+        console.log(`[saveContent] Contenu sauvegardé pour ${fileName}`);
         return {
           success: true,
           message: `Contenu de ${fileName} sauvegardé avec succès`,
           timestamp: new Date().toISOString(),
         };
       } catch (error) {
+        console.error("[saveContent] Erreur:", error);
         return {
           success: false,
           error:
@@ -138,22 +145,26 @@ export const adminRouter = router({
     )
     .mutation(async ({ input }) => {
       try {
+        console.log("[uploadImage] input:", input);
         const { file, fileName = "image" } = input;
         const uploadDir = path.join(process.cwd(), "public", "uploads");
 
         // Créer le dossier s'il n'existe pas
         if (!fs.existsSync(uploadDir)) {
           fs.mkdirSync(uploadDir, { recursive: true });
+          console.log("[uploadImage] Dossier uploads créé:", uploadDir);
         }
 
         // 1. Analyser le fileName pour extraire le contexte
         const [jsonName, jsonKey] = fileName.split("-");
         const hasValidContext = jsonName && jsonKey;
+        console.log("[uploadImage] hasValidContext:", hasValidContext, "jsonName:", jsonName, "jsonKey:", jsonKey);
 
         // 2. Supprimer l'ancienne image si contexte valide
         if (hasValidContext) {
           const existingFiles = fs.readdirSync(uploadDir);
           const prefix = `${jsonName}-${jsonKey}-`;
+          console.log("[uploadImage] Recherche d'anciennes images avec préfixe:", prefix);
 
           existingFiles.forEach((existingFile) => {
             const filePath = path.join(uploadDir, existingFile);
@@ -162,7 +173,7 @@ export const adminRouter = router({
 
             if (isOldImage && isNotDefault) {
               fs.unlinkSync(filePath);
-              console.log(`Deleted old image: ${existingFile}`);
+              console.log(`[uploadImage] Deleted old image: ${existingFile}`);
             }
           });
         }
@@ -178,6 +189,7 @@ export const adminRouter = router({
         // Convertir base64 en Buffer
         const buffer = Buffer.from(file.data, "base64");
         await fs.promises.writeFile(destination, buffer);
+        console.log(`[uploadImage] Nouvelle image sauvegardée: ${destination}`);
 
         const publicPath = `/uploads/${uniqueFilename}`;
 
@@ -187,7 +199,7 @@ export const adminRouter = router({
           path: publicPath,
         };
       } catch (error) {
-        console.error("Erreur upload:", error);
+        console.error("[uploadImage] Erreur upload:", error);
         return {
           success: false,
           message: "Échec du téléchargement de l'image",

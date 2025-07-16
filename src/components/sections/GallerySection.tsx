@@ -2,19 +2,12 @@
 
 import { motion } from "framer-motion";
 import {
-  FaStore,
-  FaCut,
-  FaUserCheck,
-  FaCarrot,
-  FaDrumstickBite,
-  FaShoppingCart,
-  FaUtensils,
-  FaStar,
   FaCamera,
 } from "react-icons/fa";
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useContent } from "@/hooks/useContent";
 import EditableField from "../ui/EditableField";
+import EditableImage from "../ui/EditableImage";
 import { trpc } from "@/lib/trpc";
 import { withTRPCWrapper } from "@/trpc/client";
 
@@ -23,16 +16,15 @@ const adminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
 interface GalleryImage {
   id: number;
   alt: string;
-  icon: React.ComponentType<{ className?: string }>;
   category: string;
   description: string;
-  gradient: string;
-  src?: string;
+  image: string;
 }
 
 interface GalleryContent {
   galleryTitle: string;
   galleryDescription: string;
+  items: GalleryImage[];
 }
 
 const GallerySection: React.FC = () => {
@@ -42,99 +34,102 @@ const GallerySection: React.FC = () => {
     useContent<GalleryContent>("gallery.json");
 
   const saveContentMutation = trpc.admin.saveContent.useMutation();
+  const uploadImageMutation = trpc.admin.uploadImage.useMutation();
 
-  const handleSave = async (
-    field: string,
-    newValue: string,
-  ): Promise<boolean> => {
-    try {
-      const updatedContent = { ...content, [field]: newValue };
+  const uploadImage = useCallback(
+    async (file: File) => {
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const base64 = Buffer.from(arrayBuffer).toString("base64");
 
-      const response = await saveContentMutation.mutateAsync({
-        fileName: "gallery.json",
-        content: updatedContent,
-      });
+        const fileData = {
+          name: file.name,
+          type: file.type,
+          size: file.size,
+          data: base64,
+        };
 
-      if (!response.success) {
-        console.error("❌ Erreur tRPC:");
+        const result = await uploadImageMutation.mutateAsync({
+          file: fileData,
+          fileName: `gallery-${Date.now()}`,
+        });
+
+        if (!result.success) {
+          throw new Error(result.message || "Échec de l'upload");
+        }
+        return result.path;
+      } catch (error) {
+        console.error("Erreur upload:", error);
+        throw new Error("Échec du téléchargement de l'image");
+      }
+    },
+    [uploadImageMutation],
+  );
+
+  const handleItemsSave = useCallback(
+    async (index: number, key: string, newValue: string) => {
+      if (!content) return false;
+
+      // Cloner le tableau d'items
+      const updatedItems = [...content.items];
+      // Mettre à jour l'image de l'item à l'index donné
+      updatedItems[index] = {
+        ...updatedItems[index],
+        [key]: newValue,
+      };
+
+      try {
+        // Sauvegarder le contenu avec le nouveau tableau d'items
+        const response = await saveContentMutation.mutateAsync({
+          fileName: "gallery.json",
+          content: { ...content, items: updatedItems },
+        });
+
+        if (!response.success) {
+          console.error("❌ Erreur tRPC lors de la sauvegarde de l'image:");
+          return false;
+        }
+
+        await refetch();
+        return true;
+      } catch (error) {
+        console.error("❌ Erreur lors de la sauvegarde de l'image:", error);
         return false;
       }
+    },
+    [refetch, saveContentMutation, content],
+  );
 
-      await refetch();
-      return true;
-    } catch (error) {
-      console.error(`❌ Erreur lors de la sauvegarde de ${field}:`, error);
-      return false;
-    }
-  };
+  const handleSave = useCallback(
+    async (field: string, newValue: string) => {
+      try {
+        const updatedContent = { ...content, [field]: newValue };
+
+        console.log("Saving content:", updatedContent);
+
+        const response = await saveContentMutation.mutateAsync({
+          fileName: "home.json",
+          content: updatedContent,
+        });
+
+        console.log("Content saved successfully:", response);
+
+        if (!response.success) {
+          return false;
+        }
+
+        await refetch();
+        return true;
+      } catch (error) {
+        console.error("❌ Erreur lors de la sauvegarde:", error);
+        return false;
+      }
+    },
+    [refetch, saveContentMutation, content],
+  );
 
   // Images avec descriptions et gradients améliorés
-  const galleryImages: GalleryImage[] = [
-    {
-      id: 1,
-      alt: "Vitrine de la boucherie",
-      icon: FaStore,
-      category: "boutique",
-      description: "Notre belle vitrine accueillante",
-      gradient: "from-blue-600 to-purple-600",
-    },
-    {
-      id: 2,
-      alt: "Viandes fraîches premium",
-      icon: FaCut,
-      category: "viandes",
-      description: "Sélection de viandes de première qualité",
-      gradient: "from-red-600 to-pink-600",
-    },
-    {
-      id: 3,
-      alt: "Maître boucher au travail",
-      icon: FaUserCheck,
-      category: "savoir-faire",
-      description: "L'art de la découpe traditionnelle",
-      gradient: "from-secondary to-red-700",
-    },
-    {
-      id: 4,
-      alt: "Charcuteries artisanales",
-      icon: FaCarrot,
-      category: "charcuterie",
-      description: "Nos spécialités faites maison",
-      gradient: "from-orange-600 to-yellow-600",
-    },
-    {
-      id: 5,
-      alt: "Volailles fermières",
-      icon: FaDrumstickBite,
-      category: "volailles",
-      description: "Élevage au grain, qualité supérieure",
-      gradient: "from-amber-600 to-orange-600",
-    },
-    {
-      id: 6,
-      alt: "Ambiance de notre boutique",
-      icon: FaShoppingCart,
-      category: "boutique",
-      description: "Un accueil chaleureux et professionnel",
-      gradient: "from-green-600 to-teal-600",
-    },
-    {
-      id: 7,
-      alt: "Préparation artisanale",
-      icon: FaUtensils,
-      category: "savoir-faire",
-      description: "Techniques transmises de père en fils",
-      gradient: "from-indigo-600 to-blue-600",
-    },
-    {
-      id: 8,
-      alt: "Certification qualité",
-      icon: FaStar,
-      category: "viandes",
-      description: "Garantie halal et traçabilité",
-      gradient: "from-yellow-600 to-red-600",
-    },
-  ];
+  const galleryImages = content?.items || [];
 
   const categories = [
     { id: "all", label: "Tout voir", count: galleryImages.length },
@@ -172,6 +167,9 @@ const GallerySection: React.FC = () => {
       ? galleryImages
       : galleryImages.filter((image) => image.category === selectedCategory);
 
+  if (loading) return <div>Chargement...</div>;
+  if (error) return <div>Erreur de chargement: {error}</div>;
+  
   return (
     <section
       id="galerie"
@@ -279,42 +277,85 @@ const GallerySection: React.FC = () => {
           layout
         >
           {filteredImages.map((image, index) => {
-            const IconComponent = image.icon;
-            return (
-              <motion.div
-                key={image.id}
-                className="group relative aspect-square bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-elegant cursor-pointer"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                whileHover={{ scale: 1.02 }}
-                layout
-                role="button"
-                aria-label={`Voir l'image: ${image.alt}`}
-                tabIndex={0}
-              >
-                {/* Gradient de fond */}
-                <div
-                  className={`absolute inset-0 bg-gradient-to-br ${image.gradient} opacity-90`}
-                />
 
-                {/* Contenu principal */}
-                <div className="relative z-10 h-full flex flex-col items-center justify-center text-white p-6">
-                  <div className="mb-4">
-                    <IconComponent className="w-16 h-16" aria-hidden="true" />
-                  </div>
+return (
+  <motion.div
+    key={image.id}
+    className="group relative aspect-square bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-elegant cursor-pointer"
+    initial={{ opacity: 0, scale: 0.8 }}
+    animate={{ opacity: 1, scale: 1 }}
+    transition={{ duration: 0.5, delay: index * 0.1 }}
+    whileHover={{ scale: 1.02 }}
+    layout
+    role="button"
+    aria-label={`Voir l'image: ${image.alt}`}
+    tabIndex={0}
+  >
+    {/* Image de fond */}
+    <div className="absolute inset-0">
+      <EditableImage
+        src={content?.items[index].image || "/default-image.webp"}
+        alt="Background Hero"
+        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+        onImageChange={(newImageUrl) =>
+          handleItemsSave(index, "image", newImageUrl)
+        }
+        uploadMutation={uploadImage}
+        placeholder="Changer l'image d'arrière-plan"
+        targetWidth={1920}
+        targetHeight={1080}
+        editable={true}
+        defaultImage="/default-image.webp"
+      />
+    </div>
 
-                  <h3 className="text-lg font-bold mb-2 text-center">
-                    {image.alt}
-                  </h3>
+    {/* Overlay animé */}
+    <motion.div
+      className="absolute inset-0 bg-gradient-to-t from-black/80 to-black/30 opacity-0 pointer-events-none"
+      initial={{ opacity: 0, y: "100%" }}
+      whileHover={{ 
+        opacity: 1, 
+        y: 0,
+        transition: { duration: 0.4, ease: "easeOut" }
+      }}
+    />
 
-                  <p className="text-sm text-center opacity-90 group-hover:opacity-100 transition-opacity duration-300">
-                    {image.description}
-                  </p>
-                </div>
-              </motion.div>
-            );
-          })}
+    {/* Contenu principal - animé */}
+    <motion.div
+      className="relative z-10 h-full flex flex-col items-center justify-end p-6"
+      initial={{ y: 100, opacity: 0 }}
+      whileHover={{ 
+        y: 0, 
+        opacity: 1,
+        transition: { 
+          duration: 0.5, 
+          delay: 0.1,
+          ease: "backOut"
+        }
+      }}
+    >
+      <div className="w-full">
+        <EditableField
+          value={content?.items[index].alt || ""}
+          onSave={(newValue) => handleItemsSave(index, "alt", newValue)}
+          className="text-xl font-bold mb-2 text-white text-center drop-shadow-lg"
+          placeholder="Sous-titre de l'image"
+          multiline
+        />
+
+        <EditableField
+          value={content?.items[index].description || ""}
+          onSave={(newValue) => handleItemsSave(index, "description", newValue)}
+          className="text-md text-white/90 text-center drop-shadow-lg transition-opacity"
+          placeholder="Description de l'image"
+          multiline
+        />
+      </div>
+    </motion.div>
+  </motion.div>
+);
+          }
+        )}
         </motion.div>
 
         {/* Section de call-to-action améliorée */}
