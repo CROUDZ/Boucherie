@@ -8,56 +8,63 @@
       "category": "boutique",
       "description": "Notre belle vitrine accueillante",
       "image": "/default-image.webp",
-      "color": "#000000"
+      "color": "#FFFFFF"
     },
     {
       "id": 2,
       "alt": "Viandes fraîches premium",
       "category": "viandes",
       "description": "Sélection de viandes de première qualité",
-      "image": "/default-image.webp"
+      "image": "/default-image.webp",
+      "color": "#FFFFFF"
     },
     {
       "id": 3,
       "alt": "Maître boucher au travail",
       "category": "savoir-faire",
       "description": "L'art de la découpe traditionnelle",
-      "image": "/default-image.webp"
+      "image": "/default-image.webp",
+      "color": "#FFFFFF"
     },
     {
       "id": 4,
       "alt": "Charcuteries artisanales",
       "category": "charcuterie",
       "description": "Nos spécialités faites maison",
-      "image": "/default-image.webp"
+      "image": "/default-image.webp",
+      "color": "#FFFFFF"
     },
     {
       "id": 5,
       "alt": "Volailles fermières",
       "category": "volailles",
       "description": "Élevage au grain, qualité supérieure",
-      "image": "/default-image.webp"
+      "image": "/default-image.webp",
+      "color": "#FFFFFF"
     },
     {
       "id": 6,
       "alt": "Ambiance de notre boutique",
       "category": "boutique",
       "description": "Un accueil chaleureux et professionnel",
-      "image": "/default-image.webp"
+      "image": "/default-image.webp",
+      "color": "#FFFFFF"
     },
     {
       "id": 7,
       "alt": "Préparation artisanale",
       "category": "savoir-faire",
       "description": "Techniques transmises de père en fils",
-      "image": "/default-image.webp"
+      "image": "/default-image.webp",
+      "color": "#FFFFFF"
     },
     {
       "id": 8,
       "alt": "Certification qualité",
       "category": "viandes",
       "description": "Garantie halal et traçabilité",
-      "image": "/default-image.webp"
+      "image": "/default-image.webp",
+      "color": "#FFFFFF"
     }
   ]
 }
