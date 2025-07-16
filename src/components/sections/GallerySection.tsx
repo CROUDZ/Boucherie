@@ -1,13 +1,13 @@
 "use client";
 
 import { motion } from "framer-motion";
-import {
-  FaCamera,
-} from "react-icons/fa";
+import { FaCamera,FaTrash,FaPlus } from "react-icons/fa";
 import { useState, useCallback } from "react";
 import { useContent } from "@/hooks/useContent";
+import { usePreviewContext } from "@/context/PreviewContext";
 import EditableField from "../ui/EditableField";
 import EditableImage from "../ui/EditableImage";
+
 import { trpc } from "@/lib/trpc";
 import { withTRPCWrapper } from "@/trpc/client";
 
@@ -29,9 +29,12 @@ interface GalleryContent {
 
 const GallerySection: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+    const { previewMode } = usePreviewContext();
 
   const { content, loading, error, refetch } =
     useContent<GalleryContent>("gallery.json");
+
+    const isEditEnabled = adminMode && previewMode === "edit";
 
   const saveContentMutation = trpc.admin.saveContent.useMutation();
   const uploadImageMutation = trpc.admin.uploadImage.useMutation();
@@ -128,6 +131,72 @@ const GallerySection: React.FC = () => {
     [refetch, saveContentMutation, content],
   );
 
+  const handleDeleteImage = useCallback(
+    async (imageId: number) => {
+      if (!content) return false;
+      
+      const newItems = content.items.filter(item => item.id !== imageId);
+      
+      try {
+        const response = await saveContentMutation.mutateAsync({
+          fileName: "gallery.json",
+          content: { ...content, items: newItems },
+        });
+
+        if (!response.success) return false;
+
+        await refetch();
+        return true;
+      } catch (error) {
+        console.error("Erreur suppression:", error);
+        return false;
+      }
+    },
+    [refetch, saveContentMutation, content]
+  );
+
+  // Fonction pour ajouter une image
+  const handleAddImage = useCallback(async () => {
+    if (!content || selectedCategory === "all") return;
+
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    
+    input.onchange = async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) {
+        try {
+          const imageUrl = await uploadImage(file);
+          
+          const newItem: GalleryImage = {
+            id: Date.now(), // ID temporaire
+            alt: "Nouvelle image",
+            category: selectedCategory,
+            description: "",
+            image: imageUrl,
+          };
+
+          const newItems = [...content.items, newItem];
+          const response = await saveContentMutation.mutateAsync({
+            fileName: "gallery.json",
+            content: { ...content, items: newItems },
+          });
+
+          if (!response.success) {
+            throw new Error("Échec de l'ajout de l'image");
+          }
+
+          await refetch();
+        } catch (error) {
+          console.error("Erreur ajout image:", error);
+        }
+      }
+    };
+    
+    input.click();
+  }, [content, selectedCategory, uploadImage, saveContentMutation, refetch]);
+
   // Images avec descriptions et gradients améliorés
   const galleryImages = content?.items || [];
 
@@ -169,7 +238,7 @@ const GallerySection: React.FC = () => {
 
   if (loading) return <div>Chargement...</div>;
   if (error) return <div>Erreur de chargement: {error}</div>;
-  
+
   return (
     <section
       id="galerie"
@@ -277,86 +346,115 @@ const GallerySection: React.FC = () => {
           layout
         >
           {filteredImages.map((image, index) => {
+            return (
+              <motion.div
+                key={image.id}
+                className="group relative aspect-square bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-elegant cursor-pointer"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+                whileHover={{ scale: 1.02 }}
+                layout
+                role="button"
+                aria-label={`Voir l'image: ${image.alt}`}
+                tabIndex={0}
+              >
+                {isEditEnabled && selectedCategory !== "all" && (
+              <button
+                onClick={() => handleDeleteImage(image.id)}
+                className="absolute top-2 right-2 z-30 bg-red-500 text-white p-2 rounded-full hover:bg-red-700 transition-colors"
+                aria-label="Supprimer l'image"
+              >
+                <FaTrash />
+              </button>
+            )}
 
-return (
-  <motion.div
-    key={image.id}
-    className="group relative aspect-square bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-elegant cursor-pointer"
-    initial={{ opacity: 0, scale: 0.8 }}
-    animate={{ opacity: 1, scale: 1 }}
-    transition={{ duration: 0.5, delay: index * 0.1 }}
-    whileHover={{ scale: 1.02 }}
-    layout
-    role="button"
-    aria-label={`Voir l'image: ${image.alt}`}
-    tabIndex={0}
-  >
-    {/* Image de fond */}
-    <div className="absolute inset-0">
-      <EditableImage
-        src={content?.items[index].image || "/default-image.webp"}
-        alt="Background Hero"
-        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-        onImageChange={(newImageUrl) =>
-          handleItemsSave(index, "image", newImageUrl)
-        }
-        uploadMutation={uploadImage}
-        placeholder="Changer l'image d'arrière-plan"
-        targetWidth={1920}
-        targetHeight={1080}
-        editable={true}
-        defaultImage="/default-image.webp"
-      />
-    </div>
+                {/* Image de fond */}
+                <div className="absolute inset-0">
+                  <EditableImage
+                    src={content?.items[index].image || "/default-image.webp"}
+                    alt="Background Hero"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    onImageChange={(newImageUrl) =>
+                      handleItemsSave(index, "image", newImageUrl)
+                    }
+                    uploadMutation={uploadImage}
+                    placeholder="Changer l'image d'arrière-plan"
+                    targetWidth={1920}
+                    targetHeight={1080}
+                    editable={true}
+                    defaultImage="/default-image.webp"
+                  />
+                </div>
 
-    {/* Overlay animé */}
-    <motion.div
-      className="absolute inset-0 bg-gradient-to-t from-black/80 to-black/30 opacity-0 pointer-events-none"
-      initial={{ opacity: 0, y: "100%" }}
-      whileHover={{ 
-        opacity: 1, 
-        y: 0,
-        transition: { duration: 0.4, ease: "easeOut" }
-      }}
-    />
+                {/* Overlay animé */}
+                <motion.div
+                  className="absolute inset-0 bg-gradient-to-t from-black/80 to-black/30 opacity-0 pointer-events-none"
+                  initial={{ opacity: 0, y: "100%" }}
+                  whileHover={{
+                    opacity: 1,
+                    y: 0,
+                    transition: { duration: 0.4, ease: "easeOut" },
+                  }}
+                />
 
-    {/* Contenu principal - animé */}
-    <motion.div
-      className="relative z-10 h-full flex flex-col items-center justify-end p-6"
-      initial={{ y: 100, opacity: 0 }}
-      whileHover={{ 
-        y: 0, 
-        opacity: 1,
-        transition: { 
-          duration: 0.5, 
-          delay: 0.1,
-          ease: "backOut"
-        }
-      }}
-    >
-      <div className="w-full">
-        <EditableField
-          value={content?.items[index].alt || ""}
-          onSave={(newValue) => handleItemsSave(index, "alt", newValue)}
-          className="text-xl font-bold mb-2 text-white text-center drop-shadow-lg"
-          placeholder="Sous-titre de l'image"
-          multiline
-        />
+                {/* Contenu principal - animé */}
+                <motion.div
+                  className="relative z-10 h-full flex flex-col items-center justify-end p-6"
+                  initial={{ y: 100, opacity: 0 }}
+                  whileHover={{
+                    y: 0,
+                    opacity: 1,
+                    transition: {
+                      duration: 0.5,
+                      delay: 0.1,
+                      ease: "backOut",
+                    },
+                  }}
+                >
+                  <div className="w-full">
+                    <EditableField
+                      value={content?.items[index].alt || ""}
+                      onSave={(newValue) =>
+                        handleItemsSave(index, "alt", newValue)
+                      }
+                      className="text-xl font-bold mb-2 text-white text-center drop-shadow-lg"
+                      placeholder="Sous-titre de l'image"
+                      multiline
+                    />
 
-        <EditableField
-          value={content?.items[index].description || ""}
-          onSave={(newValue) => handleItemsSave(index, "description", newValue)}
-          className="text-md text-white/90 text-center drop-shadow-lg transition-opacity"
-          placeholder="Description de l'image"
-          multiline
-        />
-      </div>
-    </motion.div>
-  </motion.div>
-);
-          }
-        )}
+                    <EditableField
+                      value={content?.items[index].description || ""}
+                      onSave={(newValue) =>
+                        handleItemsSave(index, "description", newValue)
+                      }
+                      className="text-md text-white/90 text-center drop-shadow-lg transition-opacity"
+                      placeholder="Description de l'image"
+                      multiline
+                    />
+                  </div>
+                </motion.div>
+              </motion.div>
+            );
+          })}
+          {isEditEnabled && selectedCategory !== "all" && (
+          <motion.div
+            className="group relative aspect-square bg-gray-200 border-2 border-dashed border-gray-400 rounded-2xl overflow-hidden 
+            flex items-center justify-center cursor-pointer hover:bg-gray-300 transition-colors"
+            whileHover={{ scale: 1.02 }}
+            onClick={handleAddImage}
+          >
+            <div className="text-center p-4">
+              <FaPlus className="w-12 h-12 text-gray-500 mx-auto mb-3" />
+              <span className="font-medium text-gray-700">Ajouter une image</span>
+              <p className="text-sm text-gray-500 mt-1">
+                Catégorie: {categories.find(c => c.id === selectedCategory)?.label}
+              </p>
+            </div>
+          </motion.div>
+      )}
         </motion.div>
+        
 
         {/* Section de call-to-action améliorée */}
         <motion.div

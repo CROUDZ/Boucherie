@@ -3,60 +3,11 @@
   "galleryDescription": "Plongez dans l'univers de notre boucherie artisanale et découvrez notre savoir-faire traditionnel à travers ces moments capturés",
   "items": [
     {
-      "id": 1,
-      "alt": "Vitrine de la boucherie",
-      "category": "boutique",
-      "description": "Notre belle vitrine accueillante",
-      "image": "/uploads/gallery-1752665926687-fb7d2cc5-83b9-4e88-b289-2f8dade28c99.jpg"
-    },
-    {
-      "id": 2,
-      "alt": "Viandes fraîches premium",
+      "id": 1752668783641,
+      "alt": "Nouvelle image",
       "category": "viandes",
-      "description": "Sélection de viandes de première qualité",
-      "image": "/uploads/gallery-1752665938736-c894665d-97e4-4796-a21d-3f597a1e6c03.jpg"
-    },
-    {
-      "id": 3,
-      "alt": "Maître boucher au travail",
-      "category": "savoir-faire",
-      "description": "L'art de la découpe traditionnelle",
-      "image": "/uploads/gallery-1752665940586-5e1de741-b98b-458e-bf22-f9aed7a04484.png"
-    },
-    {
-      "id": 4,
-      "alt": "Charcuteries artisanales",
-      "category": "charcuterie",
-      "description": "Nos spécialités faites maison",
-      "image": "/uploads/gallery-1752665942409-9111e1c7-c57a-405f-b5a6-a453f3a20e47.png"
-    },
-    {
-      "id": 5,
-      "alt": "Volailles fermières",
-      "category": "volailles",
-      "description": "Élevage au grain, qualité supérieure",
-      "image": "/uploads/gallery-1752665944660-c18de66c-6d3d-4c57-9b87-5e0cf41d1df9.png"
-    },
-    {
-      "id": 6,
-      "alt": "Ambiance de notre boutique",
-      "category": "boutique",
-      "description": "Un accueil chaleureux et professionnel",
-      "image": "/uploads/gallery-1752665947235-5a4fa5b6-e3c8-42c8-bd38-3f57ae4d87de.jpg"
-    },
-    {
-      "id": 7,
-      "alt": "Préparation artisanale",
-      "category": "savoir-faire",
-      "description": "Techniques transmises de père en fils",
-      "image": "/uploads/gallery-1752665950361-978d520b-f7b0-45a7-92d4-2ef789c21a20.jpg"
-    },
-    {
-      "id": 8,
-      "alt": "Certification qualité",
-      "category": "viandes",
-      "description": "Garantie halal et traçabilité",
-      "image": "/uploads/gallery-1752665952888-6d1539e6-dc51-45c4-a247-bf4e108f8596.png"
+      "description": "",
+      "image": "/uploads/gallery-1752668783156-2859031a-1354-49b1-ae16-e5449bf5df00.jpg"
     }
   ]
 }

@@ -104,7 +104,11 @@ export const adminRouter = router({
         const publicPath = path.join(publicContentDir, fileName);
         const apiPath = path.join(publicApiContentDir, fileName);
         const jsonContent = JSON.stringify(content, null, 2);
-        console.log("[saveContent] Paths:", { sourcePath, publicPath, apiPath });
+        console.log("[saveContent] Paths:", {
+          sourcePath,
+          publicPath,
+          apiPath,
+        });
         await fs.mkdir(contentDir, { recursive: true });
         await fs.mkdir(publicContentDir, { recursive: true });
         await fs.mkdir(publicApiContentDir, { recursive: true });
@@ -158,13 +162,23 @@ export const adminRouter = router({
         // 1. Analyser le fileName pour extraire le contexte
         const [jsonName, jsonKey] = fileName.split("-");
         const hasValidContext = jsonName && jsonKey;
-        console.log("[uploadImage] hasValidContext:", hasValidContext, "jsonName:", jsonName, "jsonKey:", jsonKey);
+        console.log(
+          "[uploadImage] hasValidContext:",
+          hasValidContext,
+          "jsonName:",
+          jsonName,
+          "jsonKey:",
+          jsonKey,
+        );
 
         // 2. Supprimer l'ancienne image si contexte valide
         if (hasValidContext) {
           const existingFiles = fs.readdirSync(uploadDir);
           const prefix = `${jsonName}-${jsonKey}-`;
-          console.log("[uploadImage] Recherche d'anciennes images avec préfixe:", prefix);
+          console.log(
+            "[uploadImage] Recherche d'anciennes images avec préfixe:",
+            prefix,
+          );
 
           existingFiles.forEach((existingFile) => {
             const filePath = path.join(uploadDir, existingFile);
