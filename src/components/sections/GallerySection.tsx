@@ -23,9 +23,10 @@ interface GalleryImage {
 }
 
 interface GalleryContent {
-  galleryTitle: string;
-  galleryDescription: string;
+  title: string;
+  description: string;
   items: GalleryImage[];
+  callToActionDescription: string;
 }
 
 const GallerySection: React.FC = () => {
@@ -239,7 +240,7 @@ const GallerySection: React.FC = () => {
       ? galleryImages
       : galleryImages.filter((image) => image.category === selectedCategory);
 
-  if (loading) return <div>Chargement...</div>;
+  if (loading || !content) return <div>Chargement...</div>;
   if (error) return <div>Erreur de chargement: {error}</div>;
 
   return (
@@ -273,8 +274,8 @@ const GallerySection: React.FC = () => {
 
           <h2 className="section-title">
             <EditableField
-              value={(content as any)?.galleryTitle || "Notre Galerie"}
-              onSave={(newValue) => handleSave("galleryTitle", newValue)}
+              value={content.title || "Notre Galerie"}
+              onSave={(newValue) => handleSave("title", newValue)}
               className="section-title"
               placeholder="Titre de la galerie"
             />
@@ -285,10 +286,10 @@ const GallerySection: React.FC = () => {
           <p className="section-subtitle">
             <EditableField
               value={
-                (content as any)?.galleryDescription ||
+                content.description ||
                 "Plongez dans l'univers de notre boucherie artisanale et découvrez notre savoir-faire traditionnel à travers ces moments capturés"
               }
-              onSave={(newValue) => handleSave("galleryDescription", newValue)}
+              onSave={(newValue) => handleSave("description", newValue)}
               className="section-subtitle"
               placeholder="Description de la galerie"
               multiline
@@ -374,23 +375,27 @@ const GallerySection: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => {
-                        handleItemsSave(index, "color", isBlack ? "#FFFFFF" : "#000000"); 
+                        setIsBlack(!isBlack);
+                        handleItemsSave(
+                          index,
+                          "color",
+                          isBlack ? "#FFFFFF" : "#000000",
+                        );
                       }}
                       className={`
                         absolute top-2 left-2 flex z-30 items-center w-8 h-8 rounded-full p-1 transition-colors
-                        ${content?.items[index].color === "#000000" ? "bg-black" : "bg-white"}
+                        ${content.items[index].color === "#000000" ? "bg-black" : "bg-white"}
                         focus:outline-none focus:ring-2 border-2 border-blue-500
                       `}
                       aria-label="Basculer entre noir et blanc"
-                    >
-                    </button>
+                    ></button>
                   </>
                 )}
 
                 {/* Image de fond */}
                 <div className="absolute inset-0">
                   <EditableImage
-                    src={content?.items[index].image || "/default-image.webp"}
+                    src={content.items[index].image || "/default-image.webp"}
                     alt="Background Hero"
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     onImageChange={(newImageUrl) =>
@@ -431,18 +436,20 @@ const GallerySection: React.FC = () => {
                   }}
                 >
                   <div className="w-full">
-                    <EditableField
-                      value={content?.items[index].alt || ""}
-                      onSave={(newValue) =>
-                        handleItemsSave(index, "alt", newValue)
-                      }
-                      className={`text-xl font-bold mb-2 text-${content?.items[index].color || "white"} text-center drop-shadow-lg`}
-                      placeholder="Sous-titre de l'image"
-                      multiline
-                    />
+                    <h3>
+                      <EditableField
+                        value={content.items[index].alt || ""}
+                        onSave={(newValue) =>
+                          handleItemsSave(index, "alt", newValue)
+                        }
+                        className={`text-xl font-bold mb-2 text-${content?.items[index].color || "white"} text-center drop-shadow-lg`}
+                        placeholder="Sous-titre de l'image"
+                        multiline
+                      />
+                    </h3>
 
                     <EditableField
-                      value={content?.items[index].description || ""}
+                      value={content.items[index].description || ""}
                       onSave={(newValue) =>
                         handleItemsSave(index, "description", newValue)
                       }
@@ -497,11 +504,18 @@ const GallerySection: React.FC = () => {
               Venez Découvrir <span className="text-secondary">En Réel</span>
             </h3>
 
-            <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
-              Ces images ne représentent qu'un aperçu de notre passion. Venez
-              découvrir nos produits directement en boutique et laissez-vous
-              séduire par la qualité de notre savoir-faire artisanal !
-            </p>
+            <EditableField
+              value={
+                content.callToActionDescription ||
+                "Ces images ne représentent qu'un aperçu de notre passion. Venez découvrir nos produits directement en boutique et laissez-vous séduire par la qualité de notre savoir-faire artisanal !"
+              }
+              onSave={(newValue) =>
+                handleSave("callToActionDescription", newValue)
+              }
+              className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed"
+              placeholder="Description du call-to-action"
+              multiline
+            />
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <motion.a

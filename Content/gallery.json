@@ -1,6 +1,6 @@
 {
-  "galleryTitle": "Notre Galerie",
-  "galleryDescription": "Plongez dans l'univers de notre boucherie artisanale et découvrez notre savoir-faire traditionnel à travers ces moments capturés",
+  "title": "Notre Galerie",
+  "description": "Plongez dans l'univers de notre boucherie artisanale et découvrez notre savoir-faire traditionnel à travers ces moments capturés",
   "items": [
     {
       "id": 1,
@@ -66,5 +66,6 @@
       "image": "/default-image.webp",
       "color": "#FFFFFF"
     }
-  ]
+  ],
+  "callToActionDescription": "Ces images ne représentent qu'un aperçu de notre passion. Venez découvrir nos produits directement en boutique et laissez-vous séduire par la qualité de notre savoir-faire artisanal !"
 }

@@ -1,63 +1,27 @@
 {
-  "galleryTitle": "Notre Galerie",
-  "galleryDescription": "Plongez dans l'univers de notre boucherie artisanale et découvrez notre savoir-faire traditionnel à travers ces moments capturés",
+  "title": "Nos Spécialités",
+  "description": "Découvrez notre sélection de viandes d'exception, préparées selon les règles de l'art.",
   "items": [
     {
       "id": 1,
-      "alt": "Vitrine de la boucherie",
-      "category": "boutique",
-      "description": "Notre belle vitrine accueillante",
-      "image": "/default-image.webp",
-      "color": "#000000"
-    },
-    {
-      "id": 2,
-      "alt": "Viandes fraîches premium",
-      "category": "viandes",
-      "description": "Sélection de viandes de première qualité",
-      "image": "/default-image.webp"
-    },
-    {
-      "id": 3,
-      "alt": "Maître boucher au travail",
-      "category": "savoir-faire",
-      "description": "L'art de la découpe traditionnelle",
+      "name": "Côte de Bœuf",
+      "description": "Pièce noble issue de nos meilleurs élevages, parfaite pour vos repas de fête.",
+      "price": "À partir de 28€/kg",
       "image": "/default-image.webp"
     },
     {
       "id": 4,
-      "alt": "Charcuteries artisanales",
-      "category": "charcuterie",
-      "description": "Nos spécialités faites maison",
+      "name": "Charcuterie Maison",
+      "description": "Pâtés, terrines et saucissons préparés dans notre laboratoire.",
+      "price": "À partir de 18€/kg",
       "image": "/default-image.webp"
     },
     {
-      "id": 5,
-      "alt": "Volailles fermières",
-      "category": "volailles",
-      "description": "Élevage au grain, qualité supérieure",
-      "image": "/default-image.webp"
-    },
-    {
-      "id": 6,
-      "alt": "Ambiance de notre boutique",
-      "category": "boutique",
-      "description": "Un accueil chaleureux et professionnel",
-      "image": "/default-image.webp"
-    },
-    {
-      "id": 7,
-      "alt": "Préparation artisanale",
-      "category": "savoir-faire",
-      "description": "Techniques transmises de père en fils",
-      "image": "/default-image.webp"
-    },
-    {
-      "id": 8,
-      "alt": "Certification qualité",
-      "category": "viandes",
-      "description": "Garantie halal et traçabilité",
-      "image": "/default-image.webp"
+      "id": 1752690148317,
+      "name": "Nouveau produit",
+      "description": "",
+      "image": "/uploads/products-1752690148296-d6306350-3720-4add-8c2e-e33a99f95575.png",
+      "price": "0€"
     }
   ]
 }

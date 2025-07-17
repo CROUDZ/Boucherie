@@ -10,7 +10,6 @@ import {
   FaHandshake,
 } from "react-icons/fa";
 import { useContent } from "@/hooks/useContent";
-import { AboutContent } from "@/types/content";
 import React, { useCallback, useState } from "react";
 import EditableImage from "../ui/EditableImage";
 import EditableField from "../ui/EditableField";
@@ -24,6 +23,19 @@ interface CommitmentCard {
   description: string;
   icon: React.ComponentType<{ className?: string }>;
   gradient: string;
+}
+
+interface AboutContent {
+  title: string;
+  description: string;
+  aboutImage: string;
+  teamImage: string;
+  commitments: {
+    title: string;
+    description: string;
+  }[];
+  promiseTitle: string;
+  promiseDescription: string;
 }
 
 const COMMITMENT_ICONS = [

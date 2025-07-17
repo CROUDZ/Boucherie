@@ -1,31 +1,27 @@
 {
   "title": "Nos Spécialités",
   "description": "Découvrez notre sélection de viandes d'exception, préparées selon les règles de l'art.",
-  "productsImage": "/default-image.webp",
   "items": [
     {
+      "id": 1,
       "name": "Côte de Bœuf",
       "description": "Pièce noble issue de nos meilleurs élevages, parfaite pour vos repas de fête.",
       "price": "À partir de 28€/kg",
-      "image": "/uploads/products-1752664967476-5dd9af00-6a1e-4abb-9e61-aaedb1b0d217.jpg"
+      "image": "/default-image.webp"
     },
     {
-      "name": "Agneau de Lait",
-      "description": "Tendreté exceptionnelle garantie, élevé au lait maternel pendant 6 semaines.",
-      "price": "À partir de 32€/kg",
-      "image": "/uploads/products-1752664969537-29f683bc-e1b2-49f3-976c-129f3550cd5a.png"
-    },
-    {
-      "name": "Volailles Fermières",
-      "description": "Poulets, canards et pintades élevés en plein air par nos producteurs locaux.",
-      "price": "À partir de 15€/kg",
-      "image": "/uploads/products-1752664972060-02f28d47-f013-47ff-920c-70ccd8a14856.png"
-    },
-    {
+      "id": 4,
       "name": "Charcuterie Maison",
       "description": "Pâtés, terrines et saucissons préparés dans notre laboratoire.",
       "price": "À partir de 18€/kg",
-      "image": "/uploads/products-1752664974313-0f57d18b-341d-4b5e-9cda-d09572e08c14.png"
+      "image": "/default-image.webp"
+    },
+    {
+      "id": 477574,
+      "name": "Nouveau produit",
+      "description": "",
+      "image": "/uploads/products-1752690412720-3ce31500-d346-4580-9343-c0f2cebb7a0c.png",
+      "price": "0€"
     }
   ]
 }

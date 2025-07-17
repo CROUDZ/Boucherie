@@ -1,31 +1,41 @@
 {
   "title": "Nos Spécialités",
   "description": "Découvrez notre sélection de viandes d'exception, préparées selon les règles de l'art.",
-  "productsImage": "/default-image.webp",
   "items": [
     {
+      "id": 1,
       "name": "Côte de Bœuf",
       "description": "Pièce noble issue de nos meilleurs élevages, parfaite pour vos repas de fête.",
       "price": "À partir de 28€/kg",
       "image": "/default-image.webp"
     },
     {
+      "id": 2,
       "name": "Agneau de Lait",
       "description": "Tendreté exceptionnelle garantie, élevé au lait maternel pendant 6 semaines.",
       "price": "À partir de 32€/kg",
       "image": "/default-image.webp"
     },
     {
+      "id": 3,
       "name": "Volailles Fermières",
       "description": "Poulets, canards et pintades élevés en plein air par nos producteurs locaux.",
       "price": "À partir de 15€/kg",
       "image": "/default-image.webp"
     },
     {
+      "id": 4,
       "name": "Charcuterie Maison",
       "description": "Pâtés, terrines et saucissons préparés dans notre laboratoire.",
       "price": "À partir de 18€/kg",
       "image": "/default-image.webp"
     }
-  ]
+  ],
+  "valueTitle": "Pourquoi Choisir Notre Boucherie ?",
+  "valueTitle1": "100% Halal",
+  "valueDescription1": "Certification halal garantie sur tous nos produits",
+  "valueTitle2": "Qualité Premium",
+  "valueDescription2": "Sélection rigoureuse de nos fournisseurs locaux",
+  "valueTitle3": "Savoir-faire",
+  "valueDescription3": "Plus de 20 ans d'expérience artisanale"
 }

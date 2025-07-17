@@ -10,67 +10,85 @@ import {
   FaFacebookF,
   FaWhatsapp,
   FaEnvelope,
-  FaUser,
-  FaPaperPlane,
-  FaLocationArrow,
   FaCommentDots,
 } from "react-icons/fa";
 import { useContent } from "@/hooks/useContent";
-import { ContactContent } from "@/types/content";
 import EditableField from "../ui/EditableField";
-import EditableImage from "../ui/EditableImage";
 import { trpc } from "@/lib/trpc";
+import { usePreviewContext } from "@/context/PreviewContext";
 import { withTRPCWrapper } from "@/trpc/client";
 
 const adminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
 
-interface FormData {
-  name: string;
+interface ContactContent {
+  title: string;
+  description: string;
   email: string;
+  address: string;
   phone: string;
-  subject: string;
-  message: string;
+  hours: {
+    monday: string;
+    tuesday: string;
+    wednesday: string;
+    thursday: string;
+    friday: string;
+    saturday: string;
+    sunday: string;
+  };
+  socialLinks: {
+    facebook?: string;
+    instagram?: string;
+    twitter?: string;
+  };
 }
 
 const ContactSection = () => {
   const { content, loading, error, refetch } =
     useContent<ContactContent>("contact.json");
 
+  const { previewMode } = usePreviewContext();
+
+  const isEditEnabled = adminMode && previewMode === "edit";
+
   const saveContentMutation = trpc.admin.saveContent.useMutation();
-  const uploadImageMutation = trpc.admin.uploadImage.useMutation();
 
-  const uploadImage = useCallback(
-    async (file: File) => {
+  const handleHoursSave = useCallback(
+    async (dayKey: string, newValue: string) => {
+      if (!content || !content.hours) return false;
+
+      const updatedHours = {
+        ...content.hours,
+        [dayKey]: newValue,
+      };
+
+      const updatedContent = {
+        ...content,
+        hours: updatedHours,
+      };
+
       try {
-        const arrayBuffer = await file.arrayBuffer();
-        const base64 = Buffer.from(arrayBuffer).toString("base64");
-
-        const fileData = {
-          name: file.name,
-          type: file.type,
-          size: file.size,
-          data: base64,
-        };
-
-        const result = await uploadImageMutation.mutateAsync({
-          file: fileData,
-          fileName: `contact-${Date.now()}`,
+        const response = await saveContentMutation.mutateAsync({
+          fileName: "contact.json",
+          content: updatedContent,
         });
 
-        if (!result.success) {
-          throw new Error(result.message || "Échec de l'upload");
+        if (!response.success) {
+          console.error("❌ Erreur tRPC lors de la sauvegarde des horaires:");
+          return false;
         }
-        return result.path;
+
+        await refetch();
+        return true;
       } catch (error) {
-        console.error("Erreur upload:", error);
-        throw new Error("Échec du téléchargement de l'image");
+        console.error("❌ Erreur lors de la sauvegarde des horaires:", error);
+        return false;
       }
     },
-    [uploadImageMutation],
+    [refetch, saveContentMutation, content],
   );
 
   const handleSave = useCallback(
-    async (field: string, newValue: string) => {
+    async (field: string, newValue: string | { [key: string]: string }) => {
       try {
         const updatedContent = { ...content, [field]: newValue };
 
@@ -95,18 +113,6 @@ const ContactSection = () => {
     [refetch, saveContentMutation, content],
   );
 
-  const [formData, setFormData] = useState<FormData>({
-    name: "",
-    email: "",
-    phone: "",
-    subject: "",
-    message: "",
-  });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<
-    "idle" | "success" | "error"
-  >("idle");
-
   if (loading) {
     return (
       <section className="py-20 bg-gray-50">
@@ -128,98 +134,12 @@ const ContactSection = () => {
     );
   }
 
-  const openingHours = [
-    { day: "Lundi", hours: "Fermé", isToday: false },
-    { day: "Mardi", hours: "8h00 - 12h30 | 15h00 - 19h00", isToday: false },
-    { day: "Mercredi", hours: "8h00 - 12h30 | 15h00 - 19h00", isToday: true },
-    { day: "Jeudi", hours: "8h00 - 12h30 | 15h00 - 19h00", isToday: false },
-    { day: "Vendredi", hours: "8h00 - 12h30 | 15h00 - 19h00", isToday: false },
-    { day: "Samedi", hours: "8h00 - 19h00", isToday: false },
-    { day: "Dimanche", hours: "8h00 - 12h30", isToday: false },
-  ];
-
-  const handleInputChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >,
-  ) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-
-    // Simulation d'envoi du formulaire
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      setSubmitStatus("success");
-      setFormData({
-        name: "",
-        email: "",
-        phone: "",
-        subject: "",
-        message: "",
-      });
-    } catch (err) {
-      console.error("Erreur lors de l'envoi:", err);
-      setSubmitStatus("error");
-    } finally {
-      setIsSubmitting(false);
-      setTimeout(() => setSubmitStatus("idle"), 5000);
-    }
-  };
-
   return (
     <section
       id="contact"
       className="section-padding bg-gradient-to-br from-gray-50 via-white to-gray-100 relative overflow-hidden"
-      onPaste={(e) => {
-        const items = e.clipboardData?.items;
-        if (items) {
-          for (let i = 0; i < items.length; i++) {
-            if (items[i].type.indexOf("image") !== -1) {
-              const file = items[i].getAsFile();
-              if (file) {
-                // Upload direct de l'image collée
-                const uploadImage = async (imageFile: File) => {
-                  if (!imageFile.type.startsWith("image/")) return;
-                  if (imageFile.size > 5 * 1024 * 1024) return;
-
-                  try {
-                    const formData = new FormData();
-                    formData.append("file", imageFile);
-
-                    const response = await fetch("/api/upload-image", {
-                      method: "POST",
-                      body: formData,
-                    });
-
-                    if (response.ok) {
-                      const result = await response.json();
-                      await handleSave("contactImage", result.imageUrl);
-                    }
-                  } catch (error) {
-                    console.error("Erreur upload:", error);
-                  }
-                };
-                uploadImage(file);
-              }
-            }
-          }
-        }
-      }}
     >
-      {/* Éléments décoratifs */}
-      <div className="absolute top-0 right-0 w-64 h-64 bg-secondary/5 rounded-full blur-3xl"></div>
-      <div className="absolute bottom-0 left-0 w-48 h-48 bg-black/5 rounded-full blur-3xl"></div>
-
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* En-tête de section amélioré */}
         <motion.div
           className="text-center mb-20"
           initial={{ opacity: 0, y: 50 }}
@@ -237,304 +157,43 @@ const ContactSection = () => {
             Restons en contact
           </motion.div>
 
-          <h2 className="section-title">{content.title}</h2>
+          <h2 className="section-title">
+            <EditableField
+              value={content.title || "Boucherie"}
+              onSave={(newValue) => handleSave("title", newValue)}
+              className="section-title"
+              placeholder="Titre de la section de contact"
+            />
+          </h2>
 
           <div className="w-24 h-1 bg-gradient-to-r from-secondary to-black mx-auto mb-8"></div>
 
-          <p className="section-subtitle">
-            Retrouvez-nous en boutique ou contactez-nous pour toute information,
-            commande spéciale ou conseil personnalisé
-          </p>
+          <EditableField
+            value={
+              content.description ||
+              "Retrouvez-nous en boutique ou contactez-nous pour toute information, commande spéciale ou conseil personnalisé"
+            }
+            onSave={(newValue) => handleSave("description", newValue)}
+            className="text-lg text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed"
+            placeholder="Description de la section de contact"
+            multiline
+          />
         </motion.div>
 
         <div className="grid lg:grid-cols-3 gap-12">
-          {/* Formulaire de contact amélioré */}
+          {/* Colonne des informations de contact */}
           <motion.div
-            className="lg:col-span-2"
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            className="space-y-8"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
           >
-            <div className="card p-8 lg:p-10">
-              <div className="flex items-center mb-8">
-                <div className="w-12 h-12 bg-gradient-to-br from-secondary to-black rounded-2xl flex items-center justify-center mr-4">
-                  <FaPaperPlane className="w-6 h-6 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-2xl lg:text-3xl font-bold text-black font-display">
-                    Envoyez-nous un message
-                  </h3>
-                  <p className="text-gray-600">
-                    Nous vous répondrons dans les plus brefs délais
-                  </p>
-                </div>
-              </div>
-
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid md:grid-cols-2 gap-6">
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 }}
-                  >
-                    <label
-                      htmlFor="name"
-                      className="block text-sm font-semibold text-gray-700 mb-3"
-                    >
-                      Nom complet *
-                    </label>
-                    <div className="relative group">
-                      <FaUser className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
-                      <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleInputChange}
-                        required
-                        className="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:border-white"
-                        placeholder="Votre nom"
-                      />
-                    </div>
-                  </motion.div>
-
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 }}
-                  >
-                    <label
-                      htmlFor="email"
-                      className="block text-sm font-semibold text-gray-700 mb-3"
-                    >
-                      Email *
-                    </label>
-                    <div className="relative group">
-                      <FaEnvelope className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
-                      <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleInputChange}
-                        required
-                        className="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:border-white"
-                        placeholder="votre.email@exemple.com"
-                      />
-                    </div>
-                  </motion.div>
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-6">
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 }}
-                  >
-                    <label
-                      htmlFor="phone"
-                      className="block text-sm font-semibold text-gray-700 mb-3"
-                    >
-                      Téléphone
-                    </label>
-                    <div className="relative group">
-                      <FaPhone className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
-                      <input
-                        type="tel"
-                        id="phone"
-                        name="phone"
-                        value={formData.phone}
-                        onChange={handleInputChange}
-                        className="w-full pl-12 pr-4 py-4 border-2 border-gray-200 rounded-xl focus:border-white"
-                        placeholder="01 23 45 67 89"
-                      />
-                    </div>
-                  </motion.div>
-
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4 }}
-                  >
-                    <label
-                      htmlFor="subject"
-                      className="block text-sm font-semibold text-gray-700 mb-3"
-                    >
-                      Sujet *
-                    </label>
-                    <select
-                      id="subject"
-                      name="subject"
-                      value={formData.subject}
-                      onChange={handleInputChange}
-                      required
-                      className="w-full px-4 py-4 border-2 border-gray-200 rounded-xl focus:ring-0 focus:border-secondary transition-all duration-300 font-medium"
-                    >
-                      <option value="">Choisissez un sujet</option>
-                      <option value="information">Demande d'information</option>
-                      <option value="commande">Commande spéciale</option>
-                      <option value="reservation">Réservation</option>
-                      <option value="autre">Autre</option>
-                    </select>
-                  </motion.div>
-                </div>
-
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5 }}
-                >
-                  <label
-                    htmlFor="message"
-                    className="block text-sm font-semibold text-gray-700 mb-3"
-                  >
-                    Message *
-                  </label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    value={formData.message}
-                    onChange={handleInputChange}
-                    required
-                    rows={6}
-                    className="w-full px-4 py-4 border-2 border-gray-200 rounded-xl focus:border-white"
-                    placeholder="Décrivez votre demande en détail..."
-                  />
-                </motion.div>
-
-                {submitStatus === "success" && (
-                  <motion.div
-                    className="bg-green-50 border-2 border-green-200 rounded-xl p-4 text-green-700 font-medium"
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                  >
-                    ✓ Votre message a été envoyé avec succès ! Nous vous
-                    répondrons rapidement.
-                  </motion.div>
-                )}
-
-                {submitStatus === "error" && (
-                  <motion.div
-                    className="bg-red-50 border-2 border-red-200 rounded-xl p-4 text-red-700 font-medium"
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                  >
-                    ✗ Une erreur est survenue. Veuillez réessayer ou nous
-                    appeler directement.
-                  </motion.div>
-                )}
-
-                <motion.button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full bg-gradient-to-r from-secondary to-black text-white px-8 py-4 rounded-xl font-semibold text-lg flex items-center justify-center relative overflow-hidden group"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6 }}
-                >
-                  <motion.div
-                    className="absolute inset-0 bg-gradient-to-r from-black to-secondary"
-                    initial={{ x: "100%" }}
-                    whileHover={{ x: 0 }}
-                    transition={{ duration: 0.3 }}
-                  />
-                  <span className="relative z-10 flex items-center">
-                    {isSubmitting ? (
-                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-white mr-2" />
-                    ) : (
-                      <FaPaperPlane className="mr-3" />
-                    )}
-                    {isSubmitting ? "Envoi en cours..." : "Envoyer le message"}
-                  </span>
-                </motion.button>
-              </form>
-            </div>
-            {/* Réseaux sociaux */}
-            <motion.div
-              className="card p-6"
-              initial={{ opacity: 0, x: 50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-            >
-              <h3 className="text-xl font-bold text-black mb-6 font-display">
-                Suivez-nous
-              </h3>
-              <div className="flex space-x-4">
-                {[
-                  {
-                    icon: FaFacebookF,
-                    href: "#",
-                    label: "Facebook",
-                    color: "from-blue-600 to-blue-700",
-                  },
-                  {
-                    icon: FaInstagram,
-                    href: "#",
-                    label: "Instagram",
-                    color: "from-pink-600 to-purple-600",
-                  },
-                  {
-                    icon: FaWhatsapp,
-                    href: "#",
-                    label: "WhatsApp",
-                    color: "from-green-600 to-green-700",
-                  },
-                ].map((social) => (
-                  <motion.a
-                    key={social.label}
-                    href={social.href}
-                    className={`w-12 h-12 bg-gradient-to-br ${social.color} rounded-xl flex items-center justify-center text-white shadow-elegant relative overflow-hidden group`}
-                    whileHover={{ scale: 1.1, y: -2 }}
-                    whileTap={{ scale: 0.9 }}
-                    aria-label={`Suivez-nous sur ${social.label}`}
-                  >
-                    <social.icon className="w-5 h-5 relative z-10" />
-                    <motion.div
-                      className="absolute inset-0 bg-gradient-to-br from-black to-secondary"
-                      initial={{ scale: 0 }}
-                      whileHover={{ scale: 1 }}
-                      transition={{ duration: 0.3 }}
-                    />
-                  </motion.a>
-                ))}
-              </div>
-              <p className="text-sm text-gray-600 mt-4">
-                Retrouvez nos actualités et nos dernières créations
-              </p>
-            </motion.div>
-          </motion.div>
-
-          {/* Informations de contact améliorées */}
-          <div className="space-y-6">
-            {/* Image de contact */}
-            <motion.div
-              className="relative rounded-3xl overflow-hidden shadow-elegant"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8 }}
-            >
-              <EditableImage
-                src={content.contactImage || "/default-image.webp"}
-                alt="Notre boutique"
-                className="w-full h-48 object-cover"
-                placeholder="Cliquer pour changer l'image de la boutique"
-                onImageChange={(newImageUrl) =>
-                  handleSave("heroImage", newImageUrl)
-                }
-                uploadMutation={uploadImage} // Fonction modifiée
-              />
-            </motion.div>
-
             {/* Adresse */}
             <motion.div
               className="card p-6 group"
-              initial={{ opacity: 0, x: 50 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8 }}
             >
@@ -556,13 +215,13 @@ const ContactSection = () => {
                     />
                   </div>
                   <motion.a
-                    href="https://maps.google.com/?q=123+Rue+de+la+Boucherie+Paris"
+                    href={`https://maps.google.com/?q=${encodeURIComponent(content.address?.replace(/\n/g, " ") || "")}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center text-secondary hover:text-black font-semibold"
                     whileHover={{ scale: 1.05 }}
                   >
-                    <FaLocationArrow className="mr-2" />
+                    <FaMapMarkerAlt className="mr-2" />
                     Voir sur Google Maps
                   </motion.a>
                 </div>
@@ -572,8 +231,8 @@ const ContactSection = () => {
             {/* Téléphone */}
             <motion.div
               className="card p-6 group"
-              initial={{ opacity: 0, x: 50 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, delay: 0.1 }}
             >
@@ -585,26 +244,78 @@ const ContactSection = () => {
                   <h3 className="text-xl font-bold text-black mb-3 font-display group-hover:text-secondary transition-colors duration-300">
                     Téléphone
                   </h3>
-                  <div className="text-2xl text-secondary hover:text-black font-bold block mb-2">
+                  <div className="text-gray-600 leading-relaxed mb-4">
                     <EditableField
                       value={content.phone}
                       onSave={(newValue) => handleSave("phone", newValue)}
                       placeholder="Entrez le numéro de téléphone"
-                      className="text-2xl text-secondary hover:text-black font-bold"
+                      className="text-gray-600 leading-relaxed"
                     />
                   </div>
-                  <p className="text-sm text-gray-500">Du mardi au dimanche</p>
+                  <motion.a
+                    href={`tel:${content.phone}`}
+                    className="inline-flex items-center text-secondary hover:text-black font-semibold"
+                    whileHover={{ scale: 1.05 }}
+                  >
+                    <FaPhone className="mr-2" />
+                    Appeler maintenant
+                  </motion.a>
                 </div>
               </div>
             </motion.div>
 
+            {/* Email */}
+            <motion.div
+              className="card p-6 group"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+            >
+              <div className="flex items-start space-x-4">
+                <div className="w-14 h-14 bg-gradient-to-br from-secondary to-black rounded-2xl flex items-center justify-center flex-shrink-0 shadow-elegant">
+                  <FaEnvelope className="text-white w-6 h-6" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-xl font-bold text-black mb-3 font-display group-hover:text-secondary transition-colors duration-300">
+                    Email
+                  </h3>
+                  <div className="text-gray-600 leading-relaxed mb-4">
+                    <EditableField
+                      value={content.email}
+                      onSave={(newValue) => handleSave("email", newValue)}
+                      placeholder="Entrez l'adresse email"
+                      className="text-gray-600 leading-relaxed"
+                    />
+                  </div>
+                  <motion.a
+                    href={`mailto:${content.email}`}
+                    className="inline-flex items-center text-secondary hover:text-black font-semibold"
+                    whileHover={{ scale: 1.05 }}
+                  >
+                    <FaEnvelope className="mr-2" />
+                    Envoyer un email
+                  </motion.a>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+
+          {/* Colonne des horaires */}
+          <motion.div
+            className="space-y-8"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.1 }}
+          >
             {/* Horaires */}
             <motion.div
               className="card p-6"
-              initial={{ opacity: 0, x: 50 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.8, delay: 0.2 }}
+              transition={{ duration: 0.8 }}
             >
               <div className="flex items-center mb-6">
                 <div className="w-14 h-14 bg-gradient-to-br from-secondary to-black rounded-2xl flex items-center justify-center mr-4 shadow-elegant">
@@ -616,39 +327,166 @@ const ContactSection = () => {
               </div>
 
               <div className="space-y-3">
-                {openingHours.map((schedule, index) => (
-                  <motion.div
-                    key={index}
-                    className={`flex justify-between p-3 rounded-lg transition-colors duration-300 ${
-                      schedule.isToday
-                        ? "bg-secondary/10 border-l-4 border-secondary"
-                        : "hover:bg-gray-50"
-                    }`}
-                    initial={{ opacity: 0, x: 20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.05 }}
-                  >
-                    <span
-                      className={`font-semibold ${schedule.isToday ? "text-secondary" : "text-gray-700"}`}
-                    >
-                      {schedule.day}
-                    </span>
-                    <span
-                      className={`font-medium ${
-                        schedule.hours === "Fermé"
-                          ? "text-red-600"
-                          : schedule.isToday
-                            ? "text-secondary"
-                            : "text-gray-600"
+                {[
+                  { key: "monday", label: "Lundi" },
+                  { key: "tuesday", label: "Mardi" },
+                  { key: "wednesday", label: "Mercredi" },
+                  { key: "thursday", label: "Jeudi" },
+                  { key: "friday", label: "Vendredi" },
+                  { key: "saturday", label: "Samedi" },
+                  { key: "sunday", label: "Dimanche" },
+                ].map((day, index) => {
+                  const today = new Date();
+                  const todayIndex =
+                    today.getDay() === 0 ? 6 : today.getDay() - 1;
+                  const isToday = index === todayIndex;
+                  const hoursValue =
+                    content.hours?.[day.key as keyof typeof content.hours] ||
+                    "";
+
+                  return (
+                    <motion.div
+                      key={day.key}
+                      className={`flex justify-between p-3 rounded-lg transition-colors duration-300 ${
+                        isToday
+                          ? "bg-secondary/10 border-l-4 border-secondary"
+                          : "hover:bg-gray-50"
                       }`}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.05 }}
                     >
-                      {schedule.hours}
-                    </span>
-                  </motion.div>
-                ))}
+                      <span
+                        className={`font-semibold ${isToday ? "text-secondary" : "text-gray-700"}`}
+                      >
+                        {day.label}
+                      </span>
+                      <EditableField
+                        value={hoursValue}
+                        onSave={(newValue) =>
+                          handleHoursSave(day.key, newValue)
+                        }
+                        className={`font-medium ${
+                          hoursValue === "Fermé"
+                            ? "text-red-600"
+                            : isToday
+                              ? "text-secondary"
+                              : "text-gray-600"
+                        }`}
+                        placeholder="Horaires"
+                      />
+                    </motion.div>
+                  );
+                })}
               </div>
             </motion.div>
-          </div>
+          </motion.div>
+
+          {/* Colonne des réseaux sociaux */}
+          <motion.div
+            className="space-y-8"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+          >
+            {/* Réseaux sociaux */}
+            <motion.div
+              className="card p-6"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8 }}
+            >
+              <h3 className="text-xl font-bold text-black mb-6 font-display">
+                Suivez-nous
+              </h3>
+              <div className="flex flex-wrap gap-4">
+                {content.socialLinks.facebook && (
+                  <motion.a
+                    key="Facebook"
+                    href={content.socialLinks.facebook}
+                    className="w-16 h-16 bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl flex items-center justify-center text-white shadow-elegant relative overflow-hidden group"
+                    whileHover={{ scale: 1.1, y: -2 }}
+                    whileTap={{ scale: 0.9 }}
+                    aria-label="Suivez-nous sur Facebook"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <FaFacebookF className="w-6 h-6 relative z-10" />
+                    <motion.div
+                      className="absolute inset-0 bg-gradient-to-br from-black to-secondary"
+                      initial={{ scale: 0 }}
+                      whileHover={{ scale: 1 }}
+                      transition={{ duration: 0.3 }}
+                    />
+                  </motion.a>
+                )}
+                {content.socialLinks.instagram && (
+                  <motion.a
+                    key="Instagram"
+                    href={content.socialLinks.instagram}
+                    className="w-16 h-16 bg-gradient-to-br from-pink-600 to-purple-600 rounded-xl flex items-center justify-center text-white shadow-elegant relative overflow-hidden group"
+                    whileHover={{ scale: 1.1, y: -2 }}
+                    whileTap={{ scale: 0.9 }}
+                    aria-label="Suivez-nous sur Instagram"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <FaInstagram className="w-6 h-6 relative z-10" />
+                    <motion.div
+                      className="absolute inset-0 bg-gradient-to-br from-black to-secondary"
+                      initial={{ scale: 0 }}
+                      whileHover={{ scale: 1 }}
+                      transition={{ duration: 0.3 }}
+                    />
+                  </motion.a>
+                )}
+              </div>
+              <p className="text-sm text-gray-600 mt-6">
+                Retrouvez nos actualités et nos dernières créations
+              </p>
+              {isEditEnabled && (
+                <div className="space-y-4 p-4">
+                  <h3 className="text-lg font-semibold text-gray-800">Liens vers les réseaux sociaux</h3>
+                  
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Lien Instagram
+                        <span className="text-gray-400 ml-1">(optionnel)</span>
+                      </label>
+                      <EditableField
+                        value={content.socialLinks?.instagram || ""}
+                        onSave={(newValue) => handleSave("socialLinks", {
+                          ...content.socialLinks,
+                          instagram: newValue
+                        })}
+                        placeholder="https://instagram.com/votre-compte"
+                        className="mt-1"
+                      />
+                    </div>
+                    
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Lien Facebook
+                        <span className="text-gray-400 ml-1">(optionnel)</span>
+                      </label>
+                      <EditableField
+                        value={content.socialLinks?.facebook || ""}
+                        onSave={(newValue) => handleSave("socialLinks", {
+                          ...content.socialLinks,
+                          facebook: newValue
+                        })}
+                        placeholder="https://facebook.com/votre-page"
+                        className="mt-1"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
         </div>
       </div>
     </section>

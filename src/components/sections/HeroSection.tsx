@@ -3,7 +3,6 @@
 import { motion, Variants } from "framer-motion";
 import { FaChevronDown, FaHeart, FaAward, FaUsers } from "react-icons/fa";
 import { useContent } from "@/hooks/useContent";
-import { HomeContent } from "@/types/content";
 import { memo, useCallback, useState, useEffect } from "react";
 import EditableField from "../ui/EditableField";
 import EditableImage from "../ui/EditableImage";
@@ -33,6 +32,17 @@ const itemVariants: Variants = {
     },
   },
 };
+
+interface HomeContent {
+  heroTitle: string;
+  heroSubtitle: string;
+  heroDescription: string;
+  heroButtonText: string;
+  heroImage: string;
+  featuredImage: string;
+  brandName: string;
+  brandSubtitle: string;
+}
 
 const HeroSection = memo(() => {
   const { content, loading, error, refetch } =
