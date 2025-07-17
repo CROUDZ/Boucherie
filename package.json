@@ -9,6 +9,7 @@
     "build": "NEXT_PUBLIC_ADMIN_MODE=true npx next build",
     "start:prod": "npx serve@latest out ",
     "start": "NEXT_PUBLIC_ADMIN_MODE=true npx next start",
+    "copy-build": "cp -r out/* build/",
     "lint": "next lint",
     "format": "prettier --write .",
     "reset": "rm -rf public/content/* public/uploads/* public/api/content/* && cp Content/* public/content/",
@@ -16,6 +17,7 @@
   },
   "dependencies": {
     "@next/third-parties": "^15.3.5",
+    "@trpc/client": "^11.4.3",
     "@trpc/next": "^11.4.3",
     "@trpc/react-query": "^11.4.3",
     "@trpc/server": "^11.4.3",
@@ -36,7 +38,6 @@
     "react-icons": "^5.5.0",
     "resend": "^4.6.0",
     "tailwindcss": "^3.4.17",
-    "trpc": "^0.10.4",
     "typescript": "^5",
     "zod": "^4.0.5"
   },

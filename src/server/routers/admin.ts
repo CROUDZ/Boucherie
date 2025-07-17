@@ -54,87 +54,86 @@ export const adminRouter = router({
     }
   }),
   saveContent: publicProcedure
-    .input(
-      z.object({
-        fileName: z.string(),
-        content: z.any(),
-      }),
-    )
-    .mutation(async ({ input }) => {
-      const fs = require("fs/promises");
-      const path = require("path");
-      try {
-        console.log("[saveContent] input:", input);
-        if (process.env.NEXT_PUBLIC_ADMIN_MODE !== "true") {
-          console.log("[saveContent] Admin mode requis, accès refusé.");
-          return {
-            success: false,
-            error: "Mode admin requis pour sauvegarder le contenu",
-            status: 403,
-          };
-        }
-        const { fileName, content } = input;
-        console.log("[saveContent] Fichier:", fileName, "Contenu:", content);
-        const validFiles = [
-          "home.json",
-          "about.json",
-          "products.json",
-          "contact.json",
-          "header.json",
-          "footer.json",
-          "gallery.json",
-        ];
-        if (!validFiles.includes(fileName)) {
-          console.log(`[saveContent] Fichier non autorisé: ${fileName}`);
-          return {
-            success: false,
-            error: `Fichier non autorisé. Fichiers valides: ${validFiles.join(", ")}`,
-            status: 400,
-          };
-        }
-        const contentDir = path.join(process.cwd(), "content");
-        const publicContentDir = path.join(process.cwd(), "public", "content");
-        const publicApiContentDir = path.join(
-          process.cwd(),
-          "public",
-          "api",
-          "content",
-        );
-        const sourcePath = path.join(contentDir, fileName);
-        const publicPath = path.join(publicContentDir, fileName);
-        const apiPath = path.join(publicApiContentDir, fileName);
-        const jsonContent = JSON.stringify(content, null, 2);
-        console.log("[saveContent] Paths:", {
-          sourcePath,
-          publicPath,
-          apiPath,
-        });
-        await fs.mkdir(contentDir, { recursive: true });
-        await fs.mkdir(publicContentDir, { recursive: true });
-        await fs.mkdir(publicApiContentDir, { recursive: true });
-        await Promise.all([
-          fs.writeFile(sourcePath, jsonContent, "utf8"),
-          fs.writeFile(publicPath, jsonContent, "utf8"),
-          fs.writeFile(apiPath, jsonContent, "utf8"),
-        ]);
-        console.log(`[saveContent] Contenu sauvegardé pour ${fileName}`);
-        return {
-          success: true,
-          message: `Contenu de ${fileName} sauvegardé avec succès`,
-          timestamp: new Date().toISOString(),
-        };
-      } catch (error) {
-        console.error("[saveContent] Erreur:", error);
+  .input(
+    z.object({
+      fileName: z.string(),
+      content: z.any(),
+    }),
+  )
+  .mutation(async ({ input }) => {
+    const fs = require("fs/promises");
+    const path = require("path");
+
+    try {
+      console.log("[saveContent] input:", input);
+      if (process.env.NEXT_PUBLIC_ADMIN_MODE !== "true") {
+        console.log("[saveContent] Admin mode requis, accès refusé.");
         return {
           success: false,
-          error:
-            error instanceof Error
-              ? error.message
-              : "Erreur inconnue lors de la sauvegarde",
-          status: 500,
+          error: "Mode admin requis pour sauvegarder le contenu",
+          status: 403,
         };
       }
-    }),
+
+      const { fileName, content } = input;
+      console.log("[saveContent] Fichier:", fileName, "Contenu:", content);
+
+      const validFiles = [
+        "home.json",
+        "about.json",
+        "products.json",
+        "contact.json",
+        "header.json",
+        "footer.json",
+        "gallery.json",
+      ];
+
+      if (!validFiles.includes(fileName)) {
+        console.log(`[saveContent] Fichier non autorisé: ${fileName}`);
+        return {
+          success: false,
+          error: `Fichier non autorisé. Fichiers valides: ${validFiles.join(", ")}`,
+          status: 400,
+        };
+      }
+
+      const contentDir = path.join(process.cwd(), "content");
+      const publicContentDir = path.join(process.cwd(), "public", "content");
+      const sourcePath = path.join(contentDir, fileName);
+      const publicPath = path.join(publicContentDir, fileName);
+      const jsonContent = JSON.stringify(content, null, 2);
+
+      console.log("[saveContent] Paths:", {
+        sourcePath,
+        publicPath,
+      });
+
+      await fs.mkdir(contentDir, { recursive: true });
+      await fs.mkdir(publicContentDir, { recursive: true });
+
+      await Promise.all([
+        fs.writeFile(sourcePath, jsonContent, "utf8"),
+        fs.writeFile(publicPath, jsonContent, "utf8"),
+      ]);
+
+      console.log(`[saveContent] Contenu sauvegardé pour ${fileName}`);
+      return {
+        success: true,
+        message: `Contenu de ${fileName} sauvegardé avec succès`,
+        timestamp: new Date().toISOString(),
+      };
+    } catch (error) {
+      console.error("[saveContent] Erreur:", error);
+      return {
+        success: false,
+        error:
+          error instanceof Error
+            ? error.message
+            : "Erreur inconnue lors de la sauvegarde",
+        status: 500,
+      };
+    }
+  }),
   uploadImage: publicProcedure
     .input(
       z.object({
