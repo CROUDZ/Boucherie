@@ -190,7 +190,6 @@ const Footer = () => {
                         placeholder="Nom de la marque"
                       />
                     </h3>
-                    <p className="text-white/80 font-medium">
                       <EditableField
                         value={(content as any)?.brandSubtitle || "Artisanale"}
                         onSave={(newValue) =>
@@ -199,11 +198,10 @@ const Footer = () => {
                         className="text-white/80 font-medium"
                         placeholder="Sous-titre"
                       />
-                    </p>
                   </div>
                 </div>
 
-                <p className="text-white/80 leading-relaxed mb-6 max-w-md">
+             
                   <EditableField
                     value={
                       (content as any)?.footerDescription ||
@@ -216,7 +214,7 @@ const Footer = () => {
                     placeholder="Description du footer"
                     multiline
                   />
-                </p>
+                
               </motion.div>
 
               {/* Liens rapides */}
@@ -264,7 +262,6 @@ const Footer = () => {
                 <div className="space-y-4">
                   <div>
                     <p className="text-white/60 text-sm mb-1">Adresse</p>
-                    <p className="text-white/80">
                       <EditableField
                         value={
                           content?.address ||
@@ -275,7 +272,7 @@ const Footer = () => {
                         placeholder="Adresse complète"
                         multiline
                       />
-                    </p>
+                    
                   </div>
 
                   <div>
@@ -367,11 +364,11 @@ const Footer = () => {
         )}
       </AnimatePresence>
 
-      {/* Modal mentions légales améliorée */}
+      {/* Modal mentions légales optimisée */}
       <AnimatePresence>
         {showLegalModal && (
           <motion.div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -379,10 +376,14 @@ const Footer = () => {
           >
             <motion.div
               className="bg-white rounded-2xl max-w-4xl w-full max-h-[85vh] overflow-hidden"
-              initial={{ scale: 0.8, opacity: 0, y: 50 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.8, opacity: 0, y: 50 }}
-              transition={{ duration: 0.3 }}
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              transition={{ 
+                type: "spring",
+                damping: 20,
+                stiffness: 300
+              }}
               onClick={(e) => e.stopPropagation()}
             >
               {/* En-tête de la modal */}
@@ -402,148 +403,129 @@ const Footer = () => {
                 </div>
               </div>
 
-              {/* Contenu de la modal */}
+              {/* Contenu de la modal simplifié */}
               <div className="p-6 lg:p-8 max-h-[60vh] overflow-y-auto">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <motion.div
-                    className="space-y-6"
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.1 }}
-                  >
-                    {/* Raison sociale */}
-                    <div className="bg-gray-50 rounded-xl p-6">
-                      <h3 className="font-bold text-black mb-3 text-lg">
-                        Raison sociale
-                      </h3>
-                      <EditableField
-                        value={content?.legal?.companyName || "Boucherie Artisanale SARL"}
-                        onSave={(newValue) => handleSave("legal.companyName", newValue)}
-                        className="text-gray-700"
-                        placeholder="Raison sociale"
-                      />
-                    </div>
+                <div className="space-y-6">
+                  {/* Raison sociale */}
+                  <div className="bg-gray-50 rounded-xl p-6">
+                    <h3 className="font-bold text-black mb-3 text-lg">
+                      Raison sociale
+                    </h3>
+                    <EditableField
+                      value={content?.legal?.companyName || "Boucherie Artisanale SARL"}
+                      onSave={(newValue) => handleSave("legal.companyName", newValue)}
+                      className="text-gray-700"
+                      placeholder="Raison sociale"
+                    />
+                  </div>
 
-                    {/* Forme juridique */}
-                    <div className="bg-gray-50 rounded-xl p-6">
-                      <h3 className="font-bold text-black mb-3 text-lg">
-                        Forme juridique
-                      </h3>
-                      <EditableField
-                        value={content?.legal?.legalForm || "SARL (Société à Responsabilité Limitée)"}
-                        onSave={(newValue) => handleSave("legal.legalForm", newValue)}
-                        className="text-gray-700"
-                        placeholder="Forme juridique"
-                      />
-                    </div>
+                  {/* Forme juridique */}
+                  <div className="bg-gray-50 rounded-xl p-6">
+                    <h3 className="font-bold text-black mb-3 text-lg">
+                      Forme juridique
+                    </h3>
+                    <EditableField
+                      value={content?.legal?.legalForm || "SARL (Société à Responsabilité Limitée)"}
+                      onSave={(newValue) => handleSave("legal.legalForm", newValue)}
+                      className="text-gray-700"
+                      placeholder="Forme juridique"
+                    />
+                  </div>
 
-                    {/* Adresse du siège social */}
-                    <div className="bg-gray-50 rounded-xl p-6">
-                      <h3 className="font-bold text-black mb-3 text-lg">
-                        Adresse du siège social
-                      </h3>
-                      <EditableField
-                        value={content?.legal?.headquarters || "123 Rue de la Boucherie\n75001 Paris, France"}
-                        onSave={(newValue) => handleSave("legal.headquarters", newValue)}
-                        className="text-gray-700"
-                        placeholder="Adresse complète"
-                        multiline
-                      />
-                    </div>
+                  {/* Adresse du siège social */}
+                  <div className="bg-gray-50 rounded-xl p-6">
+                    <h3 className="font-bold text-black mb-3 text-lg">
+                      Adresse du siège social
+                    </h3>
+                    <EditableField
+                      value={content?.legal?.headquarters || "123 Rue de la Boucherie\n75001 Paris, France"}
+                      onSave={(newValue) => handleSave("legal.headquarters", newValue)}
+                      className="text-gray-700"
+                      placeholder="Adresse complète"
+                      multiline
+                    />
+                  </div>
 
-                    {/* Numéro SIRET */}
-                    <div className="bg-gray-50 rounded-xl p-6">
-                      <h3 className="font-bold text-black mb-3 text-lg">
-                        Numéro SIRET
-                      </h3>
-                      <EditableField
-                        value={content?.legal?.siret || "123 456 789 00012"}
-                        onSave={(newValue) => handleSave("legal.siret", newValue)}
-                        className="text-gray-700 font-mono"
-                        placeholder="Numéro SIRET"
-                      />
-                    </div>
-                  </motion.div>
+                  {/* Numéro SIRET */}
+                  <div className="bg-gray-50 rounded-xl p-6">
+                    <h3 className="font-bold text-black mb-3 text-lg">
+                      Numéro SIRET
+                    </h3>
+                    <EditableField
+                      value={content?.legal?.siret || "123 456 789 00012"}
+                      onSave={(newValue) => handleSave("legal.siret", newValue)}
+                      className="text-gray-700 font-mono"
+                      placeholder="Numéro SIRET"
+                    />
+                  </div>
 
-                  <motion.div
-                    className="space-y-6"
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.2 }}
-                  >
-                    {/* Email de contact */}
-                    <div className="bg-gray-50 rounded-xl p-6">
-                      <h3 className="font-bold text-black mb-3 text-lg">
-                        Email de contact
-                      </h3>
-                      <EditableField
-                        value={content?.legal?.contactEmail || "contact@boucherie-artisanale.fr"}
-                        onSave={(newValue) => handleSave("legal.contactEmail", newValue)}
-                        className="text-gray-700"
-                        placeholder="Email de contact"
-                      />
-                    </div>
+                  {/* Email de contact */}
+                  <div className="bg-gray-50 rounded-xl p-6">
+                    <h3 className="font-bold text-black mb-3 text-lg">
+                      Email de contact
+                    </h3>
+                    <EditableField
+                      value={content?.legal?.contactEmail || "contact@boucherie-artisanale.fr"}
+                      onSave={(newValue) => handleSave("legal.contactEmail", newValue)}
+                      className="text-gray-700"
+                      placeholder="Email de contact"
+                    />
+                  </div>
 
-                    {/* Responsable de la publication */}
-                    <div className="bg-gray-50 rounded-xl p-6">
-                      <h3 className="font-bold text-black mb-3 text-lg">
-                        Responsable de la publication
-                      </h3>
-                      <EditableField
-                        value={content?.legal?.publicationManager || "M. Jean Dupont, Gérant"}
-                        onSave={(newValue) => handleSave("legal.publicationManager", newValue)}
-                        className="text-gray-700"
-                        placeholder="Responsable de publication"
-                      />
-                    </div>
+                  {/* Responsable de la publication */}
+                  <div className="bg-gray-50 rounded-xl p-6">
+                    <h3 className="font-bold text-black mb-3 text-lg">
+                      Responsable de la publication
+                    </h3>
+                    <EditableField
+                      value={content?.legal?.publicationManager || "M. Jean Dupont, Gérant"}
+                      onSave={(newValue) => handleSave("legal.publicationManager", newValue)}
+                      className="text-gray-700"
+                      placeholder="Responsable de publication"
+                    />
+                  </div>
 
-                    {/* Hébergeur */}
-                    <div className="bg-gray-50 rounded-xl p-6">
-                      <h3 className="font-bold text-black mb-3 text-lg">
-                        Hébergeur
-                      </h3>
-                      <EditableField
-                        value={content?.legal?.host || "Vercel Inc.\n340 S Lemon Ave #4133\nWalnut, CA 91789, USA"}
-                        onSave={(newValue) => handleSave("legal.host", newValue)}
-                        className="text-gray-700"
-                        placeholder="Hébergeur"
-                        multiline
-                      />
-                    </div>
+                  {/* Hébergeur */}
+                  <div className="bg-gray-50 rounded-xl p-6">
+                    <h3 className="font-bold text-black mb-3 text-lg">
+                      Hébergeur
+                    </h3>
+                    <EditableField
+                      value={content?.legal?.host || "Vercel Inc.\n340 S Lemon Ave #4133\nWalnut, CA 91789, USA"}
+                      onSave={(newValue) => handleSave("legal.host", newValue)}
+                      className="text-gray-700"
+                      placeholder="Hébergeur"
+                      multiline
+                    />
+                  </div>
 
-                    {/* Numéro RCS */}
-                    <div className="bg-gray-50 rounded-xl p-6">
-                      <h3 className="font-bold text-black mb-3 text-lg">
-                        Numéro RCS
-                      </h3>
-                      <EditableField
-                        value={content?.legal?.rcs || "Paris B 123 456 789"}
-                        onSave={(newValue) => handleSave("legal.rcs", newValue)}
-                        className="text-gray-700 font-mono"
-                        placeholder="Numéro RCS"
-                      />
-                    </div>
-                  </motion.div>
+                  {/* Numéro RCS */}
+                  <div className="bg-gray-50 rounded-xl p-6">
+                    <h3 className="font-bold text-black mb-3 text-lg">
+                      Numéro RCS
+                    </h3>
+                    <EditableField
+                      value={content?.legal?.rcs || "Paris B 123 456 789"}
+                      onSave={(newValue) => handleSave("legal.rcs", newValue)}
+                      className="text-gray-700 font-mono"
+                      placeholder="Numéro RCS"
+                    />
+                  </div>
+
+                  {/* Section protection des données */}
+                  <div className="bg-gradient-to-r from-secondary/10 to-black/10 rounded-xl p-6">
+                    <h3 className="font-bold text-black mb-3 text-lg">
+                      Protection des données
+                    </h3>
+                    <EditableField
+                      value={content?.legal?.dataProtection || "Conformément au Règlement Général sur la Protection des Données (RGPD), vous disposez d'un droit d'accès, de rectification et de suppression des données vous concernant. Pour exercer ces droits, contactez-nous à l'adresse email ci-dessus."}
+                      onSave={(newValue) => handleSave("legal.dataProtection", newValue)}
+                      className="text-gray-700 leading-relaxed"
+                      placeholder="Texte de protection des données"
+                      multiline
+                    />
+                  </div>
                 </div>
-
-                {/* Section protection des données */}
-                <motion.div
-                  className="mt-8 bg-gradient-to-r from-secondary/10 to-black/10 rounded-xl p-6"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 }}
-                >
-                  <h3 className="font-bold text-black mb-3 text-lg">
-                    Protection des données
-                  </h3>
-                  <EditableField
-                    value={content?.legal?.dataProtection || "Conformément au Règlement Général sur la Protection des Données (RGPD), vous disposez d'un droit d'accès, de rectification et de suppression des données vous concernant. Pour exercer ces droits, contactez-nous à l'adresse email ci-dessus."}
-                    onSave={(newValue) => handleSave("legal.dataProtection", newValue)}
-                    className="text-gray-700 leading-relaxed"
-                    placeholder="Texte de protection des données"
-                    multiline
-                  />
-                </motion.div>
               </div>
 
               {/* Pied de la modal */}

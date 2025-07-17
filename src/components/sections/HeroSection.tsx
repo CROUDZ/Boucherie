@@ -47,7 +47,7 @@ interface HomeContent {
 const HeroSection = memo(() => {
   const { content, loading, error, refetch } =
     useContent<HomeContent>("home.json");
-  const [isEditingBg, setIsEditingBg] = useState(false);
+  console.log("HeroSection content:", content);
   const { previewMode } = usePreviewContext();
 
   const saveContentMutation = trpc.admin.saveContent.useMutation();
@@ -116,13 +116,7 @@ const HeroSection = memo(() => {
     element?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
 
-  useEffect(() => {
-    if (previewMode !== "edit") {
-      setIsEditingBg(false);
-    }
-  }, [previewMode]);
-
-  if (loading) {
+  if (loading || !content) {
     return (
       <section
         id="accueil"
@@ -136,7 +130,7 @@ const HeroSection = memo(() => {
     );
   }
 
-  if (error || !content) {
+  if (error) {
     return (
       <section
         id="accueil"

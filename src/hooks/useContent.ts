@@ -25,7 +25,6 @@ export function useContent<T = ContentData>(
   );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [tempChanges] = useState(new Map()); // tu sembles ne pas l’utiliser ailleurs
 
   const loadContent = useCallback(
     async (forceRefresh = false) => {
@@ -33,14 +32,16 @@ export function useContent<T = ContentData>(
         setLoading(true);
         setError(null);
 
-        let rawContent: T;
-
-
-        // Côté client : si des tempChanges valides existent, les appliquer, sinon prendre rawContent
-        if (typeof window !== "undefined" && tempChanges.size > 0) {
-          console.log("🔄 Application des changements temporaires");
-          setContent(tempChanges as unknown as T);
+        // Chargement effectif du fichier JSON
+        const timestamp = forceRefresh ? `?t=${Date.now()}` : "";
+        const response = await fetch(`/content/${contentFile}${timestamp}`);
+        
+        if (!response.ok) {
+          throw new Error(`Failed to load ${contentFile}`);
         }
+        
+        const data: T = await response.json();
+        setContent(data);
         
       } catch (err) {
         setError(err instanceof Error ? err.message : "Unknown error");
@@ -49,7 +50,7 @@ export function useContent<T = ContentData>(
         setLoading(false);
       }
     },
-    [contentFile, isArrayType, tempChanges],
+    [contentFile],
   );
 
   useEffect(() => {
@@ -62,11 +63,11 @@ export function useContent<T = ContentData>(
 
   return useMemo(
     () => ({
-      content: isArrayType && !content ? ([] as unknown as T) : content,
+      content,
       loading,
       error,
       refetch,
     }),
-    [content, loading, error, refetch, isArrayType],
+    [content, loading, error, refetch],
   );
 }

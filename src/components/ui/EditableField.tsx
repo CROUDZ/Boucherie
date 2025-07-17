@@ -28,7 +28,7 @@ export default function EditableField({
 }: EditableFieldProps) {
   const { previewMode } = usePreviewContext();
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
-  console.log("EditableField rendered", value);
+
   const editingEnabled =
     adminMode && !disabled && previewMode === "edit" && !!onSave;
 
