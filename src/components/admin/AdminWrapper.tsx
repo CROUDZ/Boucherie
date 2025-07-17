@@ -100,7 +100,7 @@ const AdminMenu = () => {
     try {
       await downloadBuildMutation.mutateAsync();
     } catch (error) {
-      // Les erreurs sont déjà gérées dans onError
+      console.error("Erreur lors du téléchargement du build:", error);
     }
   };
 

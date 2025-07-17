@@ -9,6 +9,21 @@ import EditableField from "../ui/EditableField";
 import { trpc } from "@/lib/trpc";
 import { usePreviewContext } from "@/context/PreviewContext";
 import { withTRPCWrapper } from "@/trpc/client";
+import dynamic from "next/dynamic";
+
+const Loading = dynamic(() => import("@/app/loading"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center min-h-screen bg-gray-100">
+      Chargement...
+    </div>
+  ),
+});
+
+const GlobalError = dynamic(() => import("@/app/global-error"), {
+  ssr: false,
+  loading: () => <Loading />,
+});
 
 const adminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
 
@@ -226,18 +241,6 @@ const ProductsSection = () => {
     );
   }
 
-  // Vérifier que content.items est un tableau
-  if (!Array.isArray(content.items)) {
-    return (
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 text-center text-red-600">
-          <p>
-            Erreur: Structure de données invalide (items doit être un tableau)
-          </p>
-        </div>
-      </section>
-    );
-  }
 
   const products: Product[] = content.items.map((item, index) => ({
     id: item.id || index + 1,
@@ -247,6 +250,19 @@ const ProductsSection = () => {
     image: item.image,
   }));
 
+
+  // Vérifier que content.items est un tableau
+  if (!Array.isArray(content.items) && !content && loading) {
+    return (
+      <Loading />
+    );
+  }
+
+  if (error) {
+    return (
+      <GlobalError error={error} reset={refetch} />
+    );
+  }
   return (
     <section id="produits" className="section-padding bg-white relative">
       {/* Message de succès */}

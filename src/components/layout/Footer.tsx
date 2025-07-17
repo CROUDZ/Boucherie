@@ -10,12 +10,26 @@ import { usePreviewContext } from "@/context/PreviewContext";
 import { trpc } from "@/lib/trpc";
 import { withTRPCWrapper } from "@/trpc/client";
 import dynamic from "next/dynamic";
-import Loading from "@/app/loading";
 
 const Modal = dynamic(() => import("./Modal"), {
   ssr: false,
   loading: () => <Loading />,
 });
+
+const Loading = dynamic(() => import("@/app/loading"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center min-h-screen bg-gray-100">
+      Chargement...
+    </div>
+  ),
+});
+
+const GlobalError = dynamic(() => import("@/app/global-error"), {
+  ssr: false,
+  loading: () => <Loading />,
+});
+
 
 const adminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
 
@@ -150,6 +164,13 @@ const Footer = () => {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  if (error) {
+    return <GlobalError error={error} reset={refetch} />;
+  }
+  if (loading || !content) {
+    return <Loading />;
+  }
 
   return (
     <>
@@ -365,7 +386,6 @@ const Footer = () => {
       {showLegalModal && content && (
         <Modal
           content={content}
-          handleSave={handleSave}
           handleSaveFields={handleSaveFields}
           showLegalModal={showLegalModal}
           setShowLegalModal={setShowLegalModal}

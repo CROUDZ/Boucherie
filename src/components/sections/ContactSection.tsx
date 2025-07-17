@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   FaPhone,
@@ -17,6 +17,21 @@ import EditableField from "../ui/EditableField";
 import { trpc } from "@/lib/trpc";
 import { usePreviewContext } from "@/context/PreviewContext";
 import { withTRPCWrapper } from "@/trpc/client";
+import dynamic from "next/dynamic";
+
+const Loading = dynamic(() => import("@/app/loading"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center min-h-screen bg-gray-100">
+      Chargement...
+    </div>
+  ),
+});
+
+const GlobalError = dynamic(() => import("@/app/global-error"), {
+  ssr: false,
+  loading: () => <Loading />,
+});
 
 const adminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
 
@@ -115,22 +130,13 @@ const ContactSection = () => {
 
   if (loading) {
     return (
-      <section className="py-20 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-secondary mx-auto"></div>
-          <p className="mt-4 text-gray-600">Chargement...</p>
-        </div>
-      </section>
+      <Loading />
     );
   }
 
   if (error || !content) {
     return (
-      <section className="py-20 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 text-center text-red-600">
-          <p>Erreur lors du chargement du contenu</p>
-        </div>
-      </section>
+      <GlobalError error={error ?? ""} reset={refetch} />
     );
   }
 

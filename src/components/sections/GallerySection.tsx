@@ -7,9 +7,23 @@ import { useContent } from "@/hooks/useContent";
 import { usePreviewContext } from "@/context/PreviewContext";
 import EditableField from "../ui/EditableField";
 import EditableImage from "../ui/EditableImage";
-
 import { trpc } from "@/lib/trpc";
 import { withTRPCWrapper } from "@/trpc/client";
+import dynamic from "next/dynamic";
+
+const Loading = dynamic(() => import("@/app/loading"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center min-h-screen bg-gray-100">
+      Chargement...
+    </div>
+  ),
+});
+
+const GlobalError = dynamic(() => import("@/app/global-error"), {
+  ssr: false,
+  loading: () => <Loading />,
+});
 
 const adminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
 
@@ -240,8 +254,8 @@ const GallerySection: React.FC = () => {
       ? galleryImages
       : galleryImages.filter((image) => image.category === selectedCategory);
 
-  if (loading || !content) return <div>Chargement...</div>;
-  if (error) return <div>Erreur de chargement: {error}</div>;
+  if (loading || !content) return <Loading />;
+  if (error) return <GlobalError error={error} reset={refetch} />;
 
   return (
     <section

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FaTimes, FaPlus, FaTrash } from "react-icons/fa";
 import EditableField from "../ui/EditableField";
@@ -12,7 +12,6 @@ interface LegalField {
 
 interface ModalProps {
   content: { legal?: { fields?: any } };
-  handleSave: (field: string, value: string) => Promise<boolean>;
   handleSaveFields: (fields: LegalField[]) => Promise<boolean>;
   showLegalModal: boolean;
   setShowLegalModal: (show: boolean) => void;
@@ -21,7 +20,6 @@ interface ModalProps {
 
 const Modal: React.FC<ModalProps> = ({
   content,
-  handleSave,
   handleSaveFields,
   showLegalModal,
   setShowLegalModal,

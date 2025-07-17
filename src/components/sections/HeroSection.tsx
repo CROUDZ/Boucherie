@@ -9,6 +9,21 @@ import EditableImage from "../ui/EditableImage";
 import { usePreviewContext } from "@/context/PreviewContext";
 import { trpc } from "@/lib/trpc";
 import { withTRPCWrapper } from "@/trpc/client";
+import dynamic from "next/dynamic";
+
+const Loading = dynamic(() => import("@/app/loading"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center min-h-screen bg-gray-100">
+      Chargement...
+    </div>
+  ),
+});
+
+const GlobalError = dynamic(() => import("@/app/global-error"), {
+  ssr: false,
+  loading: () => <Loading />,
+});
 
 // Variants d'animation optimisées
 const containerVariants: Variants = {
@@ -118,28 +133,13 @@ const HeroSection = memo(() => {
 
   if (loading || !content) {
     return (
-      <section
-        id="accueil"
-        className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 via-white to-gray-100 pt-20"
-      >
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-secondary mx-auto"></div>
-          <p className="mt-4 text-gray-600">Chargement...</p>
-        </div>
-      </section>
+      <Loading />
     );
   }
 
   if (error) {
     return (
-      <section
-        id="accueil"
-        className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 via-white to-gray-100 pt-20"
-      >
-        <div className="text-center text-red-600">
-          <p>Erreur lors du chargement du contenu</p>
-        </div>
-      </section>
+      <GlobalError error={error} reset={refetch} />
     );
   }
 

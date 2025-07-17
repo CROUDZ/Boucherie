@@ -8,8 +8,7 @@ import EditableField from "../ui/EditableField";
 import EditableImage from "../ui/EditableImage";
 import { trpc } from "@/lib/trpc";
 import { withTRPCWrapper } from "@/trpc/client";
-
-const adminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
+import dynamic from "next/dynamic";
 
 interface MenuItem {
   label: string;
@@ -21,6 +20,20 @@ interface HeaderContent {
   title?: string;
   subtitle?: string;
 }
+
+const Loading = dynamic(() => import("@/app/loading"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center min-h-screen bg-gray-100">
+      Chargement...
+    </div>
+  ),
+});
+
+const GlobalError = dynamic(() => import("@/app/global-error"), {
+  ssr: false,
+  loading: () => <Loading />,
+});
 
 const defaultMenuItems: MenuItem[] = [
   { label: "Accueil", href: "#accueil" },
@@ -107,6 +120,13 @@ const Header = () => {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  if (error) {
+    return <GlobalError error={error} reset={refetch} />;
+  }
+  if (loading || !content) {
+    return <Loading />;
+  }
 
   return (
     <motion.header

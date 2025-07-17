@@ -10,7 +10,7 @@ export default function GlobalError({
   error,
   reset,
 }: {
-  error: Error & { digest?: string };
+  error: Error & { digest?: string } | string;
   reset: () => void;
 }) {
   useEffect(() => {
@@ -67,8 +67,7 @@ export default function GlobalError({
             Une erreur est survenue
           </h2>
           <p className="text-lg text-gray-600 max-w-lg mx-auto leading-relaxed">
-            Nous nous excusons pour cette interruption. Notre équipe technique a
-            été notifiée et travaille à résoudre ce problème.
+            Nous nous excusons pour cette interruption.
           </p>
         </motion.div>
 
