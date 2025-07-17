@@ -21,7 +21,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <meta name="msapplication-TileColor" content="#722F37" />
         <meta name="msapplication-config" content="/browserconfig.xml" />
         <title>Boucherie</title>
-        <meta name="description" content="Découvrez votre boucherie de confiance : viandes fraîches, charcuteries artisanales, conseils personnalisés et produits locaux pour tous vos repas. Qualité, tradition et saveurs au rendez-vous." />
+        <meta name="description" content="Découvrez votre boucherie de confiance : viandes fraîches, charcuteries artisanales, conseils personnalisés et produits locaux pour tous vos repas. Qualité, tradition et saveurs au rendez-vous." />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"

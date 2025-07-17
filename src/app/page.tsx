@@ -123,15 +123,12 @@ const AdminPanel = () => {
                     autoFocus
                   />
                   <button
-                    type="button" 
+                    type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="text-gray-400 hover:text-gray-300 transition-colors p-1"
+                    aria-label={showPassword ? "Cacher le mot de passe" : "Afficher le mot de passe"}
                   >
-                    {showPassword ? (
-                      <FiEyeOff size={18} />
-                    ) : (
-                      <FiEye size={18} />
-                    )}
+                    {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
                   </button>
                 </motion.div>
 
