@@ -33,7 +33,7 @@ const itemVariants: Variants = {
   },
 };
 
-interface HomeContent {
+export interface HomeContent {
   heroTitle: string;
   heroSubtitle: string;
   heroDescription: string;

@@ -1,6 +1,8 @@
+
 import React, { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import "../styles/globals.css";
+
 import { PreviewProvider } from "@/context/PreviewContext";
 
 export const viewport: Viewport = {
@@ -18,6 +20,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <meta name="msapplication-TileColor" content="#722F37" />
         <meta name="msapplication-config" content="/browserconfig.xml" />
+        <title>Boucherie</title>
 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link

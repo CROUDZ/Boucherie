@@ -123,7 +123,7 @@ const AdminPanel = () => {
                     autoFocus
                   />
                   <button
-                    type="button" // Important pour éviter la soumission du formulaire
+                    type="button" 
                     onClick={() => setShowPassword(!showPassword)}
                     className="text-gray-400 hover:text-gray-300 transition-colors p-1"
                   >
