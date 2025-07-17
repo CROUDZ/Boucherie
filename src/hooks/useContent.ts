@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { getStaticContent, loadContentClientSide } from "../lib/static-content";
 
 interface ContentData {
   [key: string]: unknown;
@@ -36,47 +35,13 @@ export function useContent<T = ContentData>(
 
         let rawContent: T;
 
-        if (typeof window === "undefined") {
-          rawContent = getStaticContent<T>(contentFile);
-        } else {
-          try {
-            if (forceRefresh) {
-              const response = await fetch(`/content/${contentFile}`, {
-                cache: "no-store",
-                headers: {
-                  "Cache-Control": "no-cache",
-                  Pragma: "no-cache",
-                },
-              });
-
-              if (response.ok) {
-                rawContent = (await response.json()) as T;
-              } else {
-                throw new Error("Failed to fetch from API");
-              }
-            } else {
-              rawContent = await loadContentClientSide<T>(contentFile);
-            }
-          } catch (clientError) {
-            console.warn(
-              "[BUILD SYNC] ⚠️ Fallback vers contenu statique:",
-              clientError,
-            );
-            rawContent = getStaticContent<T>(contentFile);
-          }
-        }
 
         // Côté client : si des tempChanges valides existent, les appliquer, sinon prendre rawContent
         if (typeof window !== "undefined" && tempChanges.size > 0) {
           console.log("🔄 Application des changements temporaires");
           setContent(tempChanges as unknown as T);
-        } else {
-          setContent(
-            isArrayType && Array.isArray(rawContent)
-              ? rawContent
-              : (rawContent ?? ([] as unknown as T)),
-          );
         }
+        
       } catch (err) {
         setError(err instanceof Error ? err.message : "Unknown error");
         console.error("Error loading content:", err);

@@ -194,15 +194,14 @@ const CommitmentsSection: React.FC = () => {
 
           <div className="w-24 h-1 bg-gradient-to-r from-secondary to-black mx-auto my-6" />
 
-          <p className="text-lg text-gray-700 max-w-3xl mx-auto">
             <EditableField
               value={localContent.description || "Nos valeurs fondamentales"}
               onSave={(val) => handleSave("description", val)}
               placeholder="Description de la section"
               multiline
-              className="text-lg text-gray-700"
+              className="text-lg text-gray-700 max-w-3xl mx-auto"
             />
-          </p>
+
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
@@ -267,7 +266,6 @@ const CommitmentsSection: React.FC = () => {
                           className="text-lg font-bold text-gray-900"
                         />
                       </h3>
-                      <p className="text-gray-700 text-base">
                         <EditableField
                           value={
                             commitment.description ||
@@ -280,7 +278,7 @@ const CommitmentsSection: React.FC = () => {
                           multiline
                           className="text-gray-700 text-base"
                         />
-                      </p>
+                     
                     </div>
                   </div>
                 </div>
@@ -315,7 +313,6 @@ const CommitmentsSection: React.FC = () => {
                 />
               </h3>
 
-              <p className="text-lg text-gray-700 max-w-4xl mx-auto mb-8">
                 <EditableField
                   value={
                     localContent.promiseDescription ||
@@ -324,9 +321,9 @@ const CommitmentsSection: React.FC = () => {
                   onSave={(val) => handleSave("promiseDescription", val)}
                   placeholder="Description promesse"
                   multiline
-                  className="text-lg text-gray-700"
+                  className="text-lg text-gray-700 max-w-4xl mx-auto mb-8"
                 />
-              </p>
+
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto">
                 {[1, 2, 3].map((statIndex) => (

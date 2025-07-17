@@ -283,7 +283,6 @@ const GallerySection: React.FC = () => {
 
           <div className="w-24 h-1 bg-gradient-to-r from-secondary to-black mx-auto mb-8"></div>
 
-          <p className="section-subtitle">
             <EditableField
               value={
                 content.description ||
@@ -294,7 +293,7 @@ const GallerySection: React.FC = () => {
               placeholder="Description de la galerie"
               multiline
             />
-          </p>
+          
         </motion.div>
 
         {/* Filtres de catégories améliorés */}

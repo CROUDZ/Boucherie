@@ -150,14 +150,12 @@ const Header = () => {
                   placeholder="Nom de la marque"
                 />
               </h1>
-              <p className="text-sm text-secondary font-medium -mt-1">
                 <EditableField
                   value={content?.subtitle || "Artisanale"}
                   onSave={(newValue) => handleSave("subtitle", newValue)}
                   className="text-sm text-secondary font-medium -mt-1"
                   placeholder="Sous-titre de la marque"
                 />
-              </p>
             </div>
           </div>
 
