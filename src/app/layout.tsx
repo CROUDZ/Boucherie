@@ -3,8 +3,6 @@ import type { Metadata, Viewport } from "next";
 import "../styles/globals.css";
 import { PreviewProvider } from "@/context/PreviewContext";
 
-const AdminMode = process.env.NEXT_PUBLIC_ADMIN_MODE === "true";
-
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -13,7 +11,6 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-
   return (
     <html lang="fr">
       <head>
@@ -38,8 +35,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="prefetch" href="/content/header.json" />
         <link rel="prefetch" href="/content/home.json" />
         <link rel="prefetch" href="/content/products.json" />
-
-       
       </head>
       <body>
         <PreviewProvider>{children}</PreviewProvider>

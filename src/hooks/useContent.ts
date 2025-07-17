@@ -35,14 +35,13 @@ export function useContent<T = ContentData>(
         // Chargement effectif du fichier JSON
         const timestamp = forceRefresh ? `?t=${Date.now()}` : "";
         const response = await fetch(`/content/${contentFile}${timestamp}`);
-        
+
         if (!response.ok) {
           throw new Error(`Failed to load ${contentFile}`);
         }
-        
+
         const data: T = await response.json();
         setContent(data);
-        
       } catch (err) {
         setError(err instanceof Error ? err.message : "Unknown error");
         console.error("Error loading content:", err);

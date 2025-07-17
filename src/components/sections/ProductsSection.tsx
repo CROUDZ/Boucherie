@@ -360,20 +360,18 @@ const ProductsSection = () => {
                     />
                   </h3>
 
-
-                    <EditableField
-                      value={
-                        content.items[index]?.description ||
-                        "Description du produit"
-                      }
-                      onSave={(newValue) =>
-                        handleItemsSave(index, "description", newValue)
-                      }
-                      className="text-gray-600 leading-relaxed mb-6 flex-grow"
-                      placeholder="Description du produit"
-                      multiline
-                    />
-
+                  <EditableField
+                    value={
+                      content.items[index]?.description ||
+                      "Description du produit"
+                    }
+                    onSave={(newValue) =>
+                      handleItemsSave(index, "description", newValue)
+                    }
+                    className="text-gray-600 leading-relaxed mb-6 flex-grow"
+                    placeholder="Description du produit"
+                    multiline
+                  />
 
                   {/* Caractéristiques avec design amélioré */}
                   <div className="space-y-3">

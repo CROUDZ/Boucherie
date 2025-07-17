@@ -283,17 +283,16 @@ const GallerySection: React.FC = () => {
 
           <div className="w-24 h-1 bg-gradient-to-r from-secondary to-black mx-auto mb-8"></div>
 
-            <EditableField
-              value={
-                content.description ||
-                "Plongez dans l'univers de notre boucherie artisanale et découvrez notre savoir-faire traditionnel à travers ces moments capturés"
-              }
-              onSave={(newValue) => handleSave("description", newValue)}
-              className="section-subtitle"
-              placeholder="Description de la galerie"
-              multiline
-            />
-          
+          <EditableField
+            value={
+              content.description ||
+              "Plongez dans l'univers de notre boucherie artisanale et découvrez notre savoir-faire traditionnel à travers ces moments capturés"
+            }
+            onSave={(newValue) => handleSave("description", newValue)}
+            className="section-subtitle"
+            placeholder="Description de la galerie"
+            multiline
+          />
         </motion.div>
 
         {/* Filtres de catégories améliorés */}

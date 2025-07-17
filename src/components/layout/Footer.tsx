@@ -36,16 +36,20 @@ interface FooterContent {
   legal?: LegalContent;
 }
 
-function setDeepValue<T extends Record<string, any>>(obj: T, path: string, value: any): T {
+function setDeepValue<T extends Record<string, any>>(
+  obj: T,
+  path: string,
+  value: any,
+): T {
   if (!obj) {
     obj = {} as T;
   }
   const clone = { ...obj };
-  const parts = path.split('.');
+  const parts = path.split(".");
   let current: any = clone;
   for (let i = 0; i < parts.length - 1; i++) {
     const part = parts[i];
-    if (current[part] === null || typeof current[part] !== 'object') {
+    if (current[part] === null || typeof current[part] !== "object") {
       current[part] = {};
     } else {
       current[part] = current[part] ? { ...current[part] } : {};
@@ -56,7 +60,6 @@ function setDeepValue<T extends Record<string, any>>(obj: T, path: string, value
   current[lastKey] = value;
   return clone;
 }
-
 
 const Footer = () => {
   const [showLegalModal, setShowLegalModal] = useState(false);
@@ -190,31 +193,29 @@ const Footer = () => {
                         placeholder="Nom de la marque"
                       />
                     </h3>
-                      <EditableField
-                        value={(content as any)?.brandSubtitle || "Artisanale"}
-                        onSave={(newValue) =>
-                          handleSave("brandSubtitle", newValue)
-                        }
-                        className="text-white/80 font-medium"
-                        placeholder="Sous-titre"
-                      />
+                    <EditableField
+                      value={(content as any)?.brandSubtitle || "Artisanale"}
+                      onSave={(newValue) =>
+                        handleSave("brandSubtitle", newValue)
+                      }
+                      className="text-white/80 font-medium"
+                      placeholder="Sous-titre"
+                    />
                   </div>
                 </div>
 
-             
-                  <EditableField
-                    value={
-                      (content as any)?.footerDescription ||
-                      "Votre boucherie de confiance depuis plus de 20 ans. Nous mettons notre savoir-faire artisanal au service de la qualité et du respect des traditions halal."
-                    }
-                    onSave={(newValue) =>
-                      handleSave("footerDescription", newValue)
-                    }
-                    className="text-white/80 leading-relaxed mb-6 max-w-md"
-                    placeholder="Description du footer"
-                    multiline
-                  />
-                
+                <EditableField
+                  value={
+                    (content as any)?.footerDescription ||
+                    "Votre boucherie de confiance depuis plus de 20 ans. Nous mettons notre savoir-faire artisanal au service de la qualité et du respect des traditions halal."
+                  }
+                  onSave={(newValue) =>
+                    handleSave("footerDescription", newValue)
+                  }
+                  className="text-white/80 leading-relaxed mb-6 max-w-md"
+                  placeholder="Description du footer"
+                  multiline
+                />
               </motion.div>
 
               {/* Liens rapides */}
@@ -262,17 +263,16 @@ const Footer = () => {
                 <div className="space-y-4">
                   <div>
                     <p className="text-white/60 text-sm mb-1">Adresse</p>
-                      <EditableField
-                        value={
-                          content?.address ||
-                          "123 Rue de la Boucherie\n75001 Paris"
-                        }
-                        onSave={(newValue) => handleSave("address", newValue)}
-                        className="text-white/80"
-                        placeholder="Adresse complète"
-                        multiline
-                      />
-                    
+                    <EditableField
+                      value={
+                        content?.address ||
+                        "123 Rue de la Boucherie\n75001 Paris"
+                      }
+                      onSave={(newValue) => handleSave("address", newValue)}
+                      className="text-white/80"
+                      placeholder="Adresse complète"
+                      multiline
+                    />
                   </div>
 
                   <div>
@@ -379,10 +379,10 @@ const Footer = () => {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              transition={{ 
+              transition={{
                 type: "spring",
                 damping: 20,
-                stiffness: 300
+                stiffness: 300,
               }}
               onClick={(e) => e.stopPropagation()}
             >
@@ -412,8 +412,13 @@ const Footer = () => {
                       Raison sociale
                     </h3>
                     <EditableField
-                      value={content?.legal?.companyName || "Boucherie Artisanale SARL"}
-                      onSave={(newValue) => handleSave("legal.companyName", newValue)}
+                      value={
+                        content?.legal?.companyName ||
+                        "Boucherie Artisanale SARL"
+                      }
+                      onSave={(newValue) =>
+                        handleSave("legal.companyName", newValue)
+                      }
                       className="text-gray-700"
                       placeholder="Raison sociale"
                     />
@@ -425,8 +430,13 @@ const Footer = () => {
                       Forme juridique
                     </h3>
                     <EditableField
-                      value={content?.legal?.legalForm || "SARL (Société à Responsabilité Limitée)"}
-                      onSave={(newValue) => handleSave("legal.legalForm", newValue)}
+                      value={
+                        content?.legal?.legalForm ||
+                        "SARL (Société à Responsabilité Limitée)"
+                      }
+                      onSave={(newValue) =>
+                        handleSave("legal.legalForm", newValue)
+                      }
                       className="text-gray-700"
                       placeholder="Forme juridique"
                     />
@@ -438,8 +448,13 @@ const Footer = () => {
                       Adresse du siège social
                     </h3>
                     <EditableField
-                      value={content?.legal?.headquarters || "123 Rue de la Boucherie\n75001 Paris, France"}
-                      onSave={(newValue) => handleSave("legal.headquarters", newValue)}
+                      value={
+                        content?.legal?.headquarters ||
+                        "123 Rue de la Boucherie\n75001 Paris, France"
+                      }
+                      onSave={(newValue) =>
+                        handleSave("legal.headquarters", newValue)
+                      }
                       className="text-gray-700"
                       placeholder="Adresse complète"
                       multiline
@@ -465,8 +480,13 @@ const Footer = () => {
                       Email de contact
                     </h3>
                     <EditableField
-                      value={content?.legal?.contactEmail || "contact@boucherie-artisanale.fr"}
-                      onSave={(newValue) => handleSave("legal.contactEmail", newValue)}
+                      value={
+                        content?.legal?.contactEmail ||
+                        "contact@boucherie-artisanale.fr"
+                      }
+                      onSave={(newValue) =>
+                        handleSave("legal.contactEmail", newValue)
+                      }
                       className="text-gray-700"
                       placeholder="Email de contact"
                     />
@@ -478,8 +498,13 @@ const Footer = () => {
                       Responsable de la publication
                     </h3>
                     <EditableField
-                      value={content?.legal?.publicationManager || "M. Jean Dupont, Gérant"}
-                      onSave={(newValue) => handleSave("legal.publicationManager", newValue)}
+                      value={
+                        content?.legal?.publicationManager ||
+                        "M. Jean Dupont, Gérant"
+                      }
+                      onSave={(newValue) =>
+                        handleSave("legal.publicationManager", newValue)
+                      }
                       className="text-gray-700"
                       placeholder="Responsable de publication"
                     />
@@ -491,7 +516,10 @@ const Footer = () => {
                       Hébergeur
                     </h3>
                     <EditableField
-                      value={content?.legal?.host || "Vercel Inc.\n340 S Lemon Ave #4133\nWalnut, CA 91789, USA"}
+                      value={
+                        content?.legal?.host ||
+                        "Vercel Inc.\n340 S Lemon Ave #4133\nWalnut, CA 91789, USA"
+                      }
                       onSave={(newValue) => handleSave("legal.host", newValue)}
                       className="text-gray-700"
                       placeholder="Hébergeur"
@@ -518,8 +546,13 @@ const Footer = () => {
                       Protection des données
                     </h3>
                     <EditableField
-                      value={content?.legal?.dataProtection || "Conformément au Règlement Général sur la Protection des Données (RGPD), vous disposez d'un droit d'accès, de rectification et de suppression des données vous concernant. Pour exercer ces droits, contactez-nous à l'adresse email ci-dessus."}
-                      onSave={(newValue) => handleSave("legal.dataProtection", newValue)}
+                      value={
+                        content?.legal?.dataProtection ||
+                        "Conformément au Règlement Général sur la Protection des Données (RGPD), vous disposez d'un droit d'accès, de rectification et de suppression des données vous concernant. Pour exercer ces droits, contactez-nous à l'adresse email ci-dessus."
+                      }
+                      onSave={(newValue) =>
+                        handleSave("legal.dataProtection", newValue)
+                      }
                       className="text-gray-700 leading-relaxed"
                       placeholder="Texte de protection des données"
                       multiline

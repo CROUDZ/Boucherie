@@ -448,8 +448,10 @@ const ContactSection = () => {
               </p>
               {isEditEnabled && (
                 <div className="space-y-4 p-4">
-                  <h3 className="text-lg font-semibold text-gray-800">Liens vers les réseaux sociaux</h3>
-                  
+                  <h3 className="text-lg font-semibold text-gray-800">
+                    Liens vers les réseaux sociaux
+                  </h3>
+
                   <div className="space-y-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -458,15 +460,17 @@ const ContactSection = () => {
                       </label>
                       <EditableField
                         value={content.socialLinks?.instagram || ""}
-                        onSave={(newValue) => handleSave("socialLinks", {
-                          ...content.socialLinks,
-                          instagram: newValue
-                        })}
+                        onSave={(newValue) =>
+                          handleSave("socialLinks", {
+                            ...content.socialLinks,
+                            instagram: newValue,
+                          })
+                        }
                         placeholder="https://instagram.com/votre-compte"
                         className="mt-1"
                       />
                     </div>
-                    
+
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Lien Facebook
@@ -474,10 +478,12 @@ const ContactSection = () => {
                       </label>
                       <EditableField
                         value={content.socialLinks?.facebook || ""}
-                        onSave={(newValue) => handleSave("socialLinks", {
-                          ...content.socialLinks,
-                          facebook: newValue
-                        })}
+                        onSave={(newValue) =>
+                          handleSave("socialLinks", {
+                            ...content.socialLinks,
+                            facebook: newValue,
+                          })
+                        }
                         placeholder="https://facebook.com/votre-page"
                         className="mt-1"
                       />
