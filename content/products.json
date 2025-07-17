@@ -10,18 +10,32 @@
       "image": "/default-image.webp"
     },
     {
-      "id": 4,
-      "name": "Charcuterie Maison",
-      "description": "Pâtés, terrines et saucissons préparés dans notre laboratoire.",
-      "price": "À partir de 18€/kg",
-      "image": "/default-image.webp"
+      "id": 2,
+      "name": "Agneau de Lait",
+      "description": "Tendreté exceptionnelle garantie, élevé au lait maternel pendant 6 semaines.",
+      "price": "À partir de 32€/kg",
+      "image": "/uploads/products-1752779035286-8d893914-c406-4fa9-923a-9c94a3d3eb9d.png"
     },
     {
-      "id": 477574,
+      "id": 3,
+      "name": "Volailles Fermières",
+      "description": "Poulets, canards et pintades élevés en plein air par nos producteurs locaux.",
+      "price": "À partir de 15€/kg",
+      "image": "/uploads/products-1752779036692-48f41864-79c3-43d2-b7f3-56d59ddc4091.png"
+    },
+    {
+      "id": 332087,
       "name": "Nouveau produit",
       "description": "",
-      "image": "/uploads/products-1752690412720-3ce31500-d346-4580-9343-c0f2cebb7a0c.png",
+      "image": "/uploads/products-1752779032692-22a8a234-496c-4662-a8a5-9a4c88f0d184.png",
       "price": "0€"
     }
-  ]
+  ],
+  "valueTitle": "  \"items\": [],",
+  "valueTitle1": "100% Halal",
+  "valueDescription1": "Certification halal garantie sur tous nos produits",
+  "valueTitle2": "Qualité Premium",
+  "valueDescription2": "Sélection rigoureuse de nos fournisseurs locaux",
+  "valueTitle3": "Savoir-faire",
+  "valueDescription3": "Plus de 20 ans d'expérience artisanale"
 }

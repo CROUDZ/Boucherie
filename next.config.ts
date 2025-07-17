@@ -22,10 +22,11 @@ const nextConfig: NextConfig = {
     ignoreDuringBuilds: true,
   },
 
-  // Ignore les erreurs TypeScript lors du build (à utiliser prudemment !)
-  /*typescript: {
-    ignoreBuildErrors: true,
-  },*/
+  experimental: {
+    optimizeCss: true,
+  },
+
+  transpilePackages: [],
 };
 
 export default nextConfig;

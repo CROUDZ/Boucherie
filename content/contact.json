@@ -1,20 +1,20 @@
 {
-  "title": "Boucherie",
-  "description": "Retrouvez-nous en boutique ou contactez-nous pour toute information, commande spéciale ou conseil personnalisé.",
-  "email": "contact@boucherieartisanale.com",
-  "address": "123 Rue de la Boucherie, 75000 Paris",
-  "phone": "+33 1 23 45 67 89",
+  "title": "teste ",
+  "description": "teste ",
+  "email": "teste ",
+  "address": "teste ",
+  "phone": "teste ",
   "hours": {
     "monday": "Fermé",
-    "tuesday": "8h00 - 19h30",
-    "wednesday": "8h00 - 19h30",
-    "thursday": "8h00 - 19h30",
-    "friday": "8h00 - 19h30",
-    "saturday": "8h00 - 19h30",
-    "sunday": "8h00 - 13h00"
+    "tuesday": "teste ",
+    "wednesday": "teste ",
+    "thursday": "teste ",
+    "friday": "teste ",
+    "saturday": "teste ",
+    "sunday": "teste "
   },
   "socialLinks": {
-    "facebook": "https://www.facebook.com/boucherieartisanale",
-    "instagram": "eee"
+    "facebook": "",
+    "instagram": "teste "
   }
 }

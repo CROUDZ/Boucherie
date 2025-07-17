@@ -1,10 +1,17 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Header from "@/components/layout/Header";
-import HeroSection from "@/components/sections/HeroSection";
 
-// Lazy loading des composants non-critiques avec Suspense
+const Header = dynamic(() => import("@/components/layout/Header"), {
+  loading: () => <div className="h-16 bg-gray-50 animate-pulse rounded-lg" />,
+  ssr: true,
+});
+
+const HeroSection = dynamic(() => import("@/components/sections/HeroSection"), {
+  loading: () => <div className="h-64 bg-gray-50 animate-pulse rounded-lg" />,
+  ssr: true,
+});
+
 const ProductsSection = dynamic(
   () => import("@/components/sections/ProductsSection"),
   {

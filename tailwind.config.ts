@@ -37,18 +37,8 @@ export default {
         },
       },
       fontFamily: {
-        sans: [
-          "Inter",
-          "system-ui",
-          "-apple-system",
-          "BlinkMacSystemFont",
-          "Segoe UI",
-          "Roboto",
-          "Helvetica Neue",
-          "Arial",
-          "sans-serif",
-        ],
-        display: ["Playfair Display", "Georgia", "serif"],
+        sans: ["Roboto", "Inter", "system-ui", "sans-serif"],
+        display: ["Playfair", "Georgia", "serif"],
       },
       animation: {
         "bounce-slow": "bounce 3s infinite",

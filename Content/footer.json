@@ -9,14 +9,6 @@
   "footerDescription": "Votre boucherie de confiance depuis plus de 20 ans. Nous mettons notre savoir-faire artisanal au service de la qualité et du respect des traditions halal.",
   "copyright": "© 2025 Boucherie Artisanale.",
   "legal": {
-    "companyName": "Boucherie Artisanale SARL",
-    "legalForm": "SARL (Société à Responsabilité Limitée)",
-    "headquarters": "123 Rue de la Boucherie\n75001 Paris, France",
-    "siret": "123 456 789 00012",
-    "contactEmail": "contact@boucherie-artisanale.fr",
-    "publicationManager": "M. Jean Dupont, Gérant",
-    "host": "Vercel Inc.\n340 S Lemon Ave #4133\nWalnut, CA 91789, USA",
-    "rcs": "Paris B 123 456 789",
-    "dataProtection": "Conformément au Règlement Général sur la Protection des Données (RGPD), vous disposez d'un droit d'accès, de rectification et de suppression des données vous concernant. Pour exercer ces droits, contactez-nous à l'adresse email ci-dessus."
+    "companyName": "Boucherie Artisanale SARL"
   }
 }
